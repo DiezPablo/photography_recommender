@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30T11:06:13+00:00",
+ "actualizado": "2026-11-30T14:11:23+00:00",
  "ficheros": {
   "safaris_recientes.json": "b5190e9cacfb",
   "safaris.json": "3843840dca83",
@@ -38,6 +38,6 @@
   "fauna_cuadricula.json": "a07db997ae95",
   "acceso.json": "f456e228b245",
   "spots.csv": "a214fdfc9a07",
-  "fauna_actividad.json": "cb5ab394026b"
+  "fauna_actividad.json": "ca8da9b407e6"
  }
 }
