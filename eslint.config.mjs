@@ -13,6 +13,7 @@ const config = [
       "capturas/**",
       "test-results/**",
       "cache/**",
+      ".venv/**",
       "next-env.d.ts",
     ],
   },
