@@ -22,6 +22,21 @@ Se evalúa en el **pico de color**: 15 min antes de salir el sol y 15 min despu�
 | Relieve | Si una montaña tapa el sol, se esconde antes y se pierde la luz rasante |
 | Otros | Lluvia, visibilidad, reflejos en el agua sin viento |
 
+**Cada factor con nombre, valor y estado** (spec 027c, decisión 0030). El informe lleva, en cada factor,
+`nombre` («Nubes bajas»), `valor` («40 %», «3,1 km», «zona 3») y `estado` (`bien`, `regular`, `mal`), y los
+factores principales salen siempre aunque sumen 0: lienzo, camino del sol, nubes bajas, aire, lluvia,
+visibilidad y relieve (este último solo si se conoce); reflejos solo con agua y sin viento. Umbrales del estado
+(`notas/base.py`):
+
+| Tipo de factor | bien | regular | mal |
+|---|---|---|---|
+| Multiplicativo (`Acumulador.paso`: camino, nubes bajas, aire, lluvia, visibilidad, relieve): cociente después/antes | ≥ 0,9 | ≥ 0,6 | < 0,6 |
+| Aditivo (lienzo, reflejos, Vía Láctea): fracción de su máximo (7, 0,4 y 1) | ≥ 2/3 | ≥ 1/3 | < 1/3 |
+
+Sin datos del camino del sol, el estado es `regular` y el valor «sin datos». Puntos y nota no cambian
+(`tests/test_notas_factores.py` lo comprueba con entradas grabadas). Los factores nuevos de cualquier nota
+necesitan nombre, valor y estado. Niebla y luna no los llevan: la web deduce el estado del signo de los puntos.
+
 Confianza: la misma nota con las nubes de un segundo modelo (ECMWF IFS). Si difieren mucho, «previsión dudosa».
 
 ## Noche y Vía Láctea (`notas/noche.py`)
@@ -29,7 +44,8 @@ Confianza: la misma nota con las nubes de un segundo modelo (ECMWF IFS). Si difi
 Calidad hora a hora (oscuridad × cielo despejado) y se queda la **mejor ventana de 3 h**, multiplicada por la
 transparencia (vapor de agua en columna, aerosoles, humedad) y la contaminación lumínica: la del spot (atlas de
 D. Lorenz 2025) y la cúpula de luz hacia donde se mira (núcleo de la Vía Láctea o el sur). Suma si el núcleo
-está alto sin luna; restan las rachas de viento; aviso de rocío.
+está alto sin luna; restan las rachas de viento; aviso de rocío. Siempre salen, con nombre, valor y estado,
+nubes en la ventana, luna, transparencia, contaminación lumínica, cúpula, rachas y Vía Láctea (umbrales arriba).
 
 ## Niebla y mar de nubes (`notas/niebla.py`)
 

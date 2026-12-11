@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .base import Acumulador, Nota, clamp, por_tramos, valor
+from .base import Acumulador, Nota, clamp, estado_fraccion, num, por_tramos, valor
 
 
 # ==================================================== noche / Vía Láctea ====
@@ -77,38 +77,66 @@ def nota_astro(
     fin = horas[i + ventana]["t"] if i + ventana < len(horas) else "fin de la noche"
     n.extra = {"ventana": [tramo[0]["t"], fin], "horas_buenas": sum(1 for x in q if x >= 0.6)}
 
+    # Cada factor principal sale siempre, aunque sume 0, con nombre, valor y estado (decisión 0030, spec 027c)
     nubes_media = sum(valor(h, "nubes") for h in tramo) / ventana
-    total = a.paso(f"Nubes en la mejor ventana ({tramo[0]['t']}–{fin}): {nubes_media:.0f} %", 10.0, 10.0 * cielo)
-    if oscuridad < 0.99:
-        total = a.paso("Luz de la luna en esa ventana", total, total * oscuridad)
+    total = a.paso(
+        f"Nubes en la mejor ventana ({tramo[0]['t']}–{fin}): {nubes_media:.0f} %",
+        10.0,
+        10.0 * cielo,
+        0,
+        "Nubes en la ventana",
+        f"{nubes_media:.0f} %",
+    )
+    luna_media = (1 - oscuridad) / 0.75
+    total = a.paso(
+        "Luz de la luna en esa ventana",
+        total,
+        total * oscuridad if oscuridad < 0.99 else total,
+        0,
+        "Luna",
+        f"{luna_media * 100:.0f} %",
+    )
     k, motivos = factor_transparencia(vapor_mm, aod, humedad, elevacion)
     if abs(k - 1) > 0.01:
-        total = a.paso(
-            "Transparencia: " + (", ".join(motivos) if motivos else "spot alto, sobre la bruma"), total, total * k
-        )
+        texto = "Transparencia: " + (", ".join(motivos) if motivos else "spot alto, sobre la bruma")
+    else:
+        texto, k = "Transparencia: aire limpio y seco", 1.0
+    valor_transp = f"vapor {vapor_mm:.0f} mm" if vapor_mm is not None else f"humedad {humedad:.0f} %"
+    total = a.paso(texto, total, total * k, 0, "Transparencia", valor_transp)
     f = factor_sqm(sqm)
-    if f < 0.99:
-        total = a.paso(f"Contaminación lumínica local (zona {zona_lp or '?'}, {sqm or 0:.2f} mag/″²)", total, total * f)
+    total = a.paso(
+        f"Contaminación lumínica local (zona {zona_lp or '?'}, {sqm or 0:.2f} mag/″²)",
+        total,
+        total * f if f < 0.99 else total,
+        0,
+        "Contaminación lumínica",
+        f"zona {zona_lp}" if zona_lp else "sin datos",
+    )
     if cupula and cupula.get("zona"):
         z = cupula["zona"]
         penal = {"5": 0.93, "6": 0.85, "7": 0.75}.get(z[0], 1.0)
-        if penal < 1:
-            total = a.paso(
-                f"Cúpula de luz hacia {cupula.get('hacia', 'el sur')} (zona {z} a {cupula['km']} km)",
-                total,
-                total * penal,
-            )
-    if rachas > 30:
         total = a.paso(
-            f"Rachas de {rachas:.0f} km/h: trípode inestable",
+            f"Cúpula de luz hacia {cupula.get('hacia', 'el sur')} (zona {z} a {cupula['km']} km)",
             total,
-            total * por_tramos(rachas, [(30, 0.95), (50, 0.8), (70, 0.65), (90, 0.5)]),
+            total * penal,
+            0,
+            "Cúpula de luz",
+            f"zona {z} a {cupula['km']} km",
         )
+    else:
+        total = a.paso("Cúpula de luz: sin ciudades grandes cercanas", total, total, 0, "Cúpula de luz", "sin cúpula")
+    if rachas > 30:
+        mult = por_tramos(rachas, [(30, 0.95), (50, 0.8), (70, 0.65), (90, 0.5)])
+        texto = f"Rachas de {rachas:.0f} km/h: trípode inestable"
+    else:
+        mult, texto = 1.0, f"Rachas de {rachas:.0f} km/h: trípode estable"
+    total = a.paso(texto, total, total * mult, 0, "Rachas", f"{rachas:.0f} km/h")
     if vl_horas_sin_luna >= 1 and cielo > 0.5:
         bonus = 0.5 + 0.5 * clamp(((vl_altura_max or 10) - 10) / 15)
-        n.suma(
-            f"Núcleo de la Vía Láctea fotografiable {vl_horas_sin_luna:.1f} h (hasta {vl_altura_max or 0:.0f}°)", bonus
-        )
+        texto = f"Núcleo de la Vía Láctea fotografiable {vl_horas_sin_luna:.1f} h (hasta {vl_altura_max or 0:.0f}°)"
+    else:
+        bonus, texto = 0.0, "Núcleo de la Vía Láctea no fotografiable esta noche"
+    n.suma(texto, bonus, 0, "Vía Láctea", f"{num(vl_horas_sin_luna, 1)} h", estado_fraccion(bonus, 1.0))
     if margen_rocio < 2:
         n.avisos.append("rocio")
     return n

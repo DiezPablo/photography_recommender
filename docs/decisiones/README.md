@@ -43,3 +43,5 @@ Consecuencias: qué implica y qué queda descartado.
 - [0026](0026-alinear-la-luna.md) — Un planificador mínimo: la luna llena sobre un objeto (modifica en parte la 0013)
 - [0027](0027-via-lactea-sobre-un-objeto.md) — El núcleo de la Vía Láctea sobre un objeto (amplía la 0026)
 - [0028](0028-coordinador-y-subagentes.md) — Un coordinador ligero y subagentes con el modelo justo
+- [0029](0029-luz-por-momento.md) — `/luz` se lee por momento: Amanecer, Atardecer, Noche (proxy + cookie, sin JS)
+- [0030](0030-factores-con-estado.md) — Cada factor de la nota lleva nombre, valor y estado ✓/~/✗ (amplía la 0003)
