@@ -9,6 +9,7 @@ function veredicto(tarjeta: HTMLElement) {
   const titulo = tarjeta.dataset.vTitulo;
   const cifra = tarjeta.querySelector(".cifra");
   if (!caja || !titulo || !cifra) return;
+  if (original === null) original = caja.innerHTML;
   const poner = (k: string, texto: string | undefined) => {
     const el = caja.querySelector<HTMLElement>(`[data-v="${k}"]`);
     if (el) el.textContent = texto ?? "";
@@ -39,21 +40,36 @@ function veredicto(tarjeta: HTMLElement) {
   );
 }
 
+// Lo que el servidor puso en la caja, guardado la primera vez para poder volver a ello.
+let original: string | null = null;
+
+function restablecer() {
+  const caja = document.querySelector<HTMLElement>("[data-veredicto]");
+  if (!caja || original === null) return;
+  caja.innerHTML = original;
+}
+
 export default function AbrirFragmento() {
   useEffect(() => {
     function abrir() {
       const id = decodeURIComponent(window.location.hash.slice(1));
-      if (!id) return;
-      const destino = document.getElementById(id);
+      const destino = id ? document.getElementById(id) : null;
       const dia = destino?.closest("details");
-      if (!destino || !dia) return;
+      if (!destino || !dia) {
+        // el fragmento ya no es una tarjeta (o se quitó): el veredicto vuelve a lo mejor de hoy
+        restablecer();
+        return;
+      }
       if (!dia.open) dia.open = true;
       veredicto(destino);
       destino.scrollIntoView({ block: "start" });
     }
     abrir();
     window.addEventListener("hashchange", abrir);
-    return () => window.removeEventListener("hashchange", abrir);
+    return () => {
+      window.removeEventListener("hashchange", abrir);
+      original = null;
+    };
   }, []);
   return null;
 }

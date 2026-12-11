@@ -644,6 +644,19 @@ details.dia:has(.nota-tarjeta:target)::details-content {
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
+.veredicto-foto {
+  flex: none;
+  margin: 0;
+  width: 88px;
+  display: grid;
+  gap: 2px;
+}
+.veredicto-foto figcaption {
+  font-size: var(--t-pequeno);
+  line-height: 1.2;
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
 .veredicto-nombre img {
   flex: none;
   width: 72px;
@@ -767,4 +780,11 @@ details.dia:has(.nota-tarjeta:target)::details-content {
 }
 .mas-dia {
   margin-top: var(--e-3);
+}
+
+.nota-dato {
+  display: block;
+  margin-top: 2px;
+  font: 400 var(--t-pequeno) var(--f-cuerpo);
+  color: var(--texto-2);
 }

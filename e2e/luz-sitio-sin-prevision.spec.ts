@@ -3,6 +3,7 @@
 import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { idSinPrevision } from "../playwright.config";
 
 function leer<T>(nombre: string): T | null {
   const gz = `datos/${nombre}.gz`;
@@ -19,16 +20,17 @@ test("/fuentes: línea genérica de los mapas, sin nombres de mapas ni autores",
 });
 
 test("la ficha de un sitio sin previsión responde 200, sin «Lo habitual» ni previsión", async ({ page }) => {
-  const informe = leer<{ spots: { id: string }[] }>("informe.json");
+  // el servidor de pruebas (playwright.config.ts) trata como sitio sin previsión un spot que tiene ficha de
+  // descubrimiento: así la prueba corre siempre, haya o no sitios añadidos en los datos publicados
+  const id = idSinPrevision();
+  expect(id, "datos publicados para forzar un sitio sin previsión").not.toBeNull();
   const geo = leer<{ features: { properties: { id: string; nombre: string } }[] }>("spots.geojson");
-  const enInforme = new Set((informe?.spots ?? []).map((s) => s.id));
-  // sitios añadidos (prevision: false) o cualquier spot del catálogo que el informe no traiga; aún no hay ninguno
-  // hasta la primera publicación de `sitios unir`
-  const sitio = (geo?.features ?? []).find((f) => !enInforme.has(f.properties.id))?.properties;
-  if (!sitio) return;
-  const r = await page.goto(`/luz/spot/${sitio.id}`);
+  const sitio = geo!.features.find((f) => f.properties.id === id)!.properties;
+  const r = await page.goto(`/luz/spot/${id}`);
   expect(r?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(sitio.nombre);
+  await expect(page.locator(".veredicto-vacio")).toContainText("Sin previsión");
+  await expect(page.getByRole("heading", { name: "Mapa" })).toBeVisible();
   const texto = await page.locator("main").innerText();
   for (const ausente of ["Lo habitual", "Previsión día a día", "Para las nubes"]) expect(texto).not.toContain(ausente);
 });

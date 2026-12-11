@@ -271,3 +271,30 @@ export const IconoTema = (p: P) => (
     <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" />
   </Svg>
 );
+
+// Categorías de eventos de naturaleza (calendarios): forma propia además del color.
+export const IconoFlora = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 12a3 3 0 1 0 0-.01M12 9c0-3 1-5 3-6 1 3 0 5-3 6ZM15 12c3 0 5 1 6 3-3 1-5 0-6-3ZM12 15c0 3-1 5-3 6-1-3 0-5 3-6ZM9 12c-3 0-5-1-6-3 3-1 5 0 6 3Z" />
+  </Svg>
+);
+export const IconoOtono = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 21V10M12 10c-5 0-8-3-8-7 5 0 8 2 8 7ZM12 14c4 0 7-2 8-6-5 0-8 2-8 6Z" />
+  </Svg>
+);
+export const IconoPaisaje = (p: P) => (
+  <Svg {...p}>
+    <path d="M2 20 9 7l4 7 3-4 6 10ZM16 5.5a1.5 1.5 0 1 0 0-.01" />
+  </Svg>
+);
+export const IconoAgua = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z" />
+  </Svg>
+);
+export const IconoNieve = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />
+  </Svg>
+);

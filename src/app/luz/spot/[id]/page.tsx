@@ -78,7 +78,12 @@ export default async function PaginaSpot({ params }: Props) {
         rotulo={[spot.tipo, provincia].filter(Boolean).join(" · ")}
         nombre={spot.nombre}
         miniatura={
-          portada ? { src: miniatura(portada.url, 120) ?? portada.url, alt: portada.titulo || spot.nombre } : null
+          portada
+            ? {
+                src: miniatura(portada.url, 120) ?? portada.url,
+                credito: { autor: portada.autor, licencia: portada.licencia, enlace: portada.enlace },
+              }
+            : null
         }
         nota={mejorHoy?.nota.nota}
         titulo={mejorHoy ? `${NOMBRE_CORTO[mejorHoy.momento]} de hoy` : undefined}

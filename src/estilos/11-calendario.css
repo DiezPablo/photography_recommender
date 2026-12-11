@@ -164,14 +164,6 @@
 .naturaleza-mes > h2 {
   padding: 0 4px;
 }
-.grupo-categoria {
-  display: grid;
-  gap: 10px;
-}
-.titulo-categoria {
-  font: 650 1rem var(--f-cuerpo);
-  padding: 4px 4px 0;
-}
 .rejilla-eventos {
   display: grid;
   gap: 12px;
@@ -843,4 +835,100 @@ button.quitar {
 .nota-etapa {
   font-size: 0.9rem;
   color: var(--texto-2);
+}
+
+/* Agenda: eventos por fecha y semana (030i) */
+.agenda {
+  display: grid;
+  gap: var(--e-5);
+}
+.agenda-titulo {
+  font: 650 var(--t-pequeno) var(--f-cuerpo);
+  color: var(--texto-2);
+  padding-bottom: var(--e-1);
+  border-bottom: 1px solid var(--borde);
+}
+.agenda-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.agenda-evento {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: var(--e-3) var(--e-3) var(--e-3) var(--e-4);
+  border-bottom: 1px solid var(--borde);
+  border-left: 3px solid var(--c-cat, var(--borde-control));
+}
+.agenda-evento:hover {
+  background: var(--superficie-2);
+}
+.agenda-cat {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+  margin: 0;
+}
+.agenda-icono {
+  display: inline-flex;
+  color: var(--c-cat, var(--texto-2));
+}
+.agenda-nombre {
+  margin: 0;
+  font: 680 1.05rem/1.3 var(--f-cuerpo);
+}
+.agenda-nombre a {
+  color: var(--texto);
+  text-decoration: none;
+}
+.agenda-nombre a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.agenda-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--e-3);
+  margin: 0;
+  font-size: var(--t-pequeno);
+  color: var(--texto-2);
+}
+.agenda-donde {
+  margin: 0;
+  font: 650 var(--t-pequeno) var(--f-cuerpo);
+  color: var(--texto);
+}
+
+.subtitulo-ficha {
+  font: 650 var(--t-pequeno) var(--f-cuerpo);
+  color: var(--texto-2);
+  margin: var(--e-4) 0 var(--e-1);
+}
+
+/* Índice de una página larga (Método) */
+.indice {
+  margin: 0 0 var(--e-5);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.indice ol {
+  margin: var(--e-2) 0 0;
+  padding-left: var(--e-5);
+  display: grid;
+  gap: 0;
+}
+.indice li {
+  margin: 0;
+}
+.indice a {
+  display: inline-block;
+  padding: var(--e-2) 0;
+  min-height: 24px;
+  overflow-wrap: anywhere;
 }

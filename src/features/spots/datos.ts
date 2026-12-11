@@ -21,7 +21,11 @@ export function cargar() {
   );
   const porId = new Map<string, SpotDescubierto>();
   for (const f of geo?.features ?? []) porId.set(f.properties.id, f.properties);
-  const spots: Spot[] = (informe?.spots ?? []).map((s) => ({ ...s, descubierto: porId.get(s.id) ?? null }));
+  // solo para las pruebas E2E: trata un spot del informe como sitio sin previsión (ver playwright.config.ts)
+  const forzado = process.env.RASANTE_PRUEBA_SIN_PREVISION;
+  const spots: Spot[] = (informe?.spots ?? [])
+    .filter((s) => s.id !== forzado)
+    .map((s) => ({ ...s, descubierto: porId.get(s.id) ?? null }));
   // lo que está en spots.geojson y no en el informe (los sitios añadidos, spec 028): ficha sin previsión
   const enInforme = new Set(spots.map((s) => s.id));
   const sitios = new Map<string, SitioSinPrevision>();

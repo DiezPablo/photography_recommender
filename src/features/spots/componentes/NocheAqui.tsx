@@ -30,20 +30,24 @@ export default function NocheAqui({
       </h2>
       <dl className="ficha-datos">
         {cielo && (
-          <div
-            title={`Zona ${cielo.zona} del atlas de D. Lorenz (brillo en el cénit); Bortle es una equivalencia aproximada`}
-          >
+          <div>
             <dt>Cielo</dt>
             <dd>
               Bortle ≈{cielo.bortle} · {cielo.sqm.toFixed(2)}
+              <small className="nota-dato">
+                Zona {cielo.zona} del atlas de D. Lorenz (brillo en el cénit); Bortle es una equivalencia aproximada.
+              </small>
             </dd>
           </div>
         )}
         {starlight && (
-          <div title="Zona aproximada: la Fundación Starlight publica el nombre, no los límites">
+          <div>
             <dt>Cielo certificado</dt>
             <dd className="sello-starlight">
               {starlight.tipo === "reserva" ? "Reserva" : "Destino"} Starlight · {starlight.nombre}
+              <small className="nota-dato">
+                Zona aproximada: la Fundación Starlight publica el nombre, no los límites.
+              </small>
             </dd>
           </div>
         )}

@@ -263,4 +263,21 @@ test("con JavaScript, entrar por #d1-atardecer pone el veredicto en «Atardecer 
   test.skip((await tarjeta.count()) === 0, "el spot no trae atardecer de mañana");
   await expect(tarjeta).toBeVisible();
   await expect(page.locator("[data-v=titulo]")).toHaveText("Atardecer de mañana");
+  // un fragmento que no es una tarjeta devuelve el veredicto a lo mejor de hoy
+  await page.evaluate(() => {
+    window.location.hash = "otro-sitio";
+  });
+  await expect(page.locator("[data-v=kicker]")).toHaveText("Lo mejor de hoy");
+  await expect(page.locator("[data-v=titulo]")).not.toHaveText("Atardecer de mañana");
+});
+
+test("la miniatura del veredicto es decorativa y lleva su crédito de Commons visible", async ({ page }) => {
+  await page.goto("/luz/dia/0/atardecer");
+  const href = await page.locator(".ranking .fila").first().getAttribute("href");
+  await page.goto(href!.split("#")[0]);
+  const foto = page.locator(".veredicto-foto");
+  test.skip((await foto.count()) === 0, "el primer spot del ranking no trae foto de Commons");
+  await expect(foto.locator("img")).toHaveAttribute("alt", "");
+  await expect(foto.locator("figcaption")).toContainText("©");
+  await expect(foto.locator("figcaption")).toBeVisible();
 });
