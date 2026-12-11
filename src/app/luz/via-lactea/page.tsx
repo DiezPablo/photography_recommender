@@ -123,7 +123,7 @@ function Resultado({ lat, lon, spotId, noche }: { lat: number; lon: number; spot
       <Calendario meses={meses} nubes={clima?.noche ?? null} p={punto} />
       <p className="nota-pie">
         <Link href={enlaceObjeto}>Sobre un objeto</Link>: la Vía Láctea justo encima de un edificio o un pico. Noche
-        cerrada es el sol a más de 18° bajo el horizonte; el núcleo cuenta a partir de 8° (o del relieve) y la luna, si
+        cerrada es el sol a más de 18° bajo el horizonte; el núcleo cuenta a partir de 10° (o del relieve) y la luna, si
         está sobre el horizonte con más del 15 % iluminado, estropea la noche. Las nubes son solo la estadística del mes
         (2021-2025): para una noche concreta, mira la previsión unos días antes.
         {rejilla?.atribucion ? ` ${rejilla.atribucion}.` : ""}

@@ -1,5 +1,5 @@
 // Las noches de un punto en que se ve el núcleo de la Vía Láctea (spec 029b). Minutos «útiles» de cada noche: sol a
-// −18° o menos, núcleo a 8° o más (o sobre el relieve en su azimut, si se conoce) y luna bajo el horizonte o con menos
+// −18° o menos, núcleo a 10° o más (o sobre el relieve en su azimut, si se conoce) y luna bajo el horizonte o con menos
 // del 15 % iluminado. Se muestrea cada 20 min y los cruces se afinan por bisección. Puro.
 import { Body, Illumination } from "astronomy-engine";
 import { posicion } from "@/features/alinear/calculo";
@@ -35,7 +35,7 @@ export function inicioVentana(fecha: string, lon: number): number {
   return Date.parse(`${fecha}T12:00:00Z`) - (lon / 15) * 3600e3;
 }
 
-/** Umbral de altura del núcleo en un instante: 8° o el relieve en su azimut, el mayor. */
+/** Umbral de altura del núcleo en un instante: 10° o el relieve en su azimut, el mayor. */
 function nucleoVisible(lat: number, lon: number, t: Date, hz: Horizonte | null) {
   const p = posicionNucleo(lat, lon, t);
   const umbral = hz ? Math.max(ALTURA_MINIMA_NUCLEO, horizonteEn(hz, p.az)) : ALTURA_MINIMA_NUCLEO;

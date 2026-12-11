@@ -1,6 +1,6 @@
 # 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches
 
-Estado: en curso (029a hecha; 029b pendiente)
+Estado: hecha
 Modo: Luz
 Situación del fotógrafo: un finde | un viaje (también la víspera de una noche concreta)
 
@@ -50,7 +50,7 @@ Funciona sin JavaScript. Dos PR:
     catálogo con Bortle ≤ 3 más cercano (hasta 150 km), enlazado a su «La Vía Láctea aquí».
 - **Calendario de los próximos 12 meses** (desde el mes actual, como la 026): una celda por noche (fecha de la
   tarde), con color y, por accesibilidad, también símbolo o texto (no solo color):
-  - Minutos útiles de una noche: sol a −18° o menos, núcleo a 8° o más (o por encima del relieve en su azimut, si se
+  - Minutos útiles de una noche: sol a −18° o menos, núcleo a 10° o más (o por encima del relieve en su azimut, si se
     conoce) y luna bajo el horizonte o con menos del 15 % iluminado. Mismas constantes que `via.ts`
     (`ALTURA_MINIMA_NUCLEO`, `SOL_NOCHE`, `LUNA_MAXIMA`), exportadas, no copiadas.
   - Noche **buena**: 2 h útiles o más y el núcleo a 15° o más en ellas. **Corta**: de 30 min a 2 h, o buena pero con
@@ -67,7 +67,7 @@ Funciona sin JavaScript. Dos PR:
   «regular»; sin ninguna, «En los próximos doce meses no hay noches buenas desde aquí» y el cielo más oscuro cerca.
 - **Detalle de una noche** (`noche=AAAA-MM-DD`; cada celda enlaza aquí, con anterior y siguiente):
   - Noche cerrada de HH:MM a HH:MM.
-  - Cuándo aparece el núcleo (cruza 8° o el relieve), cuándo está más alto y cuándo deja de servir (se oculta o
+  - Cuándo aparece el núcleo (cruza 10° o el relieve), cuándo está más alto y cuándo deja de servir (se oculta o
     amanece), cada uno con hora, altura y hacia dónde mirar en palabras y grados («sudeste, 135°»; `rumboTexto` de
     `calculo.ts`).
   - La luna: «no molesta en toda la noche», «molesta hasta las 0:30, cuando se pone» o «desde las 2:10, cuando
@@ -93,7 +93,7 @@ Funciona sin JavaScript. Dos PR:
 
 ### 029b
 - [x] Test (puro, astronomía real): en Madrid, la noche de luna nueva de julio de 2027 es buena y la de luna llena,
-      nada; ninguna noche de diciembre tiene minutos útiles; en las noches útiles el núcleo está a ≥ 8° y el sol a
+      nada; ninguna noche de diciembre tiene minutos útiles; en las noches útiles el núcleo está a ≥ 10° y el sol a
       ≤ −18° en los extremos del tramo (±2 min).
 - [x] Test: en un año, La Palma (Fuencaliente) tiene más noches buenas que Oviedo.
 - [x] Test (rejilla sintética): Bortle 2 → muy bien, 3 → bien, 4 → regular, 6 → mal; una celda de Bortle 8 a 20 km
@@ -135,7 +135,7 @@ Funciona sin JavaScript. Dos PR:
 ## Diseño
 Hecho sin `diseno` (029b): titular con ✓/~/✗ como la 0030, calendario por meses con casillas de 7 columnas (día,
 símbolo ✓ ~ – y `aria-label`, no solo color), mapa Leaflet bajo el formulario. Una noche es «buena» si tiene 2 h útiles
-y el núcleo llega a 15° en ellas; el umbral del núcleo es el mayor entre 8° y el relieve del spot en su azimut. Pendiente
+y el núcleo llega a 15° en ellas; el umbral del núcleo es el mayor entre 10° y el relieve del spot en su azimut. Pendiente
 de `diseno` (revisión): titular de nivel con motivos (¿mismos ✓/~/✗ de la 0030?), calendario de 365
 celdas legible en móvil y sin depender del color, línea de nubes por mes, frase de ventanas, detalle de noche y mapa
 para elegir punto. Reutilizar `.dia-plan`, `.item-plan` y `.destacada` de las 025/026 donde encajen.

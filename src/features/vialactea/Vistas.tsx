@@ -196,7 +196,7 @@ export function Detalle({
             </li>
           </>
         ) : (
-          <li>El núcleo no sale por encima de 8° (o del relieve) esa noche.</li>
+          <li>El núcleo no sale por encima de 10° (o del relieve) esa noche.</li>
         )}
         <li>La luna {d.luna}.</li>
         <li>

@@ -38,7 +38,7 @@ test("Madrid: ninguna noche de diciembre tiene minutos útiles, y en las útiles
     for (const t of [x.ini, x.fin]) {
       // ±2 min: dentro de los extremos se cumple todo; justo fuera, deja de cumplirse algo
       for (const dentro of [new Date(t.getTime() + (t === x.ini ? 120e3 : -120e3))]) {
-        expect(posicionNucleo(MADRID.lat, MADRID.lon, dentro).alt).toBeGreaterThanOrEqual(7.9);
+        expect(posicionNucleo(MADRID.lat, MADRID.lon, dentro).alt).toBeGreaterThanOrEqual(9.9);
         expect(posicion("sol", MADRID.lat, MADRID.lon, dentro).alt).toBeLessThanOrEqual(-17.9);
       }
     }
