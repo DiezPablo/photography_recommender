@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { rumboTexto } from "@/features/alinear/calculo";
 import type { CieloCerca } from "@/features/alinear/datos";
+import Aviso from "@/ui/Aviso";
+import CalendarioNoches, { type MesNoches } from "@/ui/CalendarioNoches";
+import { MESES } from "@/lib/fechas";
 import type { DireccionVia, VentanaVia } from "@/features/alinear/via";
 
 const coord = (x: number) => x.toFixed(5);
@@ -30,10 +33,10 @@ function Cielo({ cielo }: { cielo: CieloCerca | null }) {
     );
   const donde = `${cielo.nombre}, a ${cielo.km.toLocaleString("es-ES", { maximumFractionDigits: 0 })} km`;
   return cielo.bortle >= 5 ? (
-    <p className="vacio" role="note">
+    <Aviso tipo="atencion">
       Cielo de la zona ≈ Bortle {cielo.bortle} ({cielo.descripcion}), según el spot más cercano ({donde}): con tanta luz
       el núcleo apenas se verá. Busca un objeto en un sitio más oscuro.
-    </p>
+    </Aviso>
   ) : (
     <p className="nota-pie">
       Cielo de la zona ≈ Bortle {cielo.bortle} ({cielo.descripcion}), según el spot más cercano ({donde}).
@@ -60,12 +63,56 @@ function Direccion({ d }: { d: DireccionVia }) {
   );
 }
 
+/** Los doce meses desde `desde`, con las noches de las ventanas como buenas y el resto sin noche útil. */
+function mesesDeVentanas(ventanas: VentanaVia[], desde: string): { meses: MesNoches[]; avisos: string[] } {
+  const buenas = new Set<string>();
+  for (const v of ventanas)
+    for (let t = Date.parse(`${v.inicio}T12:00:00Z`); t <= Date.parse(`${v.fin}T12:00:00Z`); t += 864e5)
+      buenas.add(new Date(t).toISOString().slice(0, 10));
+  const [a0, m0] = desde.split("-").map(Number);
+  const meses: MesNoches[] = [];
+  for (let k = 0; k < 12; k++) {
+    const mes = (m0 - 1 + k) % 12;
+    const anio = a0 + Math.floor((m0 - 1 + k) / 12);
+    const n = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
+    const dias = Array.from({ length: n }, (_, i) => {
+      const fecha = `${anio}-${String(mes + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
+      const ok = buenas.has(fecha);
+      return {
+        fecha,
+        estado: ok ? ("buena" as const) : ("nada" as const),
+        texto: ok ? "el núcleo pasa sobre el objeto" : "sin noche útil",
+      };
+    });
+    meses.push({ mes, anio, dias, vacio: !dias.some((d) => d.estado === "buena") });
+  }
+  const sin = meses.filter((m) => m.vacio).map((m) => MESES[m.mes]);
+  return { meses, avisos: sin.length ? [`Sin noches con el núcleo sobre el objeto en ${sin.join(", ")}`] : [] };
+}
+
+function Noches({ ventanas, desde }: { ventanas: VentanaVia[]; desde: string }) {
+  const { meses, avisos } = mesesDeVentanas(ventanas, desde);
+  return (
+    <CalendarioNoches
+      meses={meses}
+      avisos={avisos}
+      titulo="Las noches del año"
+      leyenda={[
+        ["buena", "el núcleo pasa sobre el objeto"],
+        ["nada", "sin noche útil"],
+      ]}
+    />
+  );
+}
+
 export default function ResultadoVia({
   direcciones,
   ventanas,
   cielo,
   tz,
+  desde,
 }: {
+  desde: string;
   direcciones: DireccionVia[];
   ventanas: VentanaVia[];
   cielo: CieloCerca | null;
@@ -89,6 +136,7 @@ export default function ResultadoVia({
           ))}
         </ol>
       </section>
+      {ventanas.length > 0 && <Noches ventanas={ventanas} desde={desde} />}
       {ventanas.length ? (
         ventanas.map((v) => (
           <article key={v.inicio} className="dia-plan" aria-labelledby={`via-${v.inicio}`}>

@@ -88,28 +88,26 @@ export default async function PaginaAlinear({ searchParams }: Props) {
         <p className="rotulo">{via ? "Núcleo de la Vía Láctea" : "Luna llena"} · los próximos doce meses</p>
         <h1>{titulo(c.astro, c.nombre)}</h1>
         <p className="entradilla">
-          {via
-            ? "Dinos dónde está el edificio o el pico y cuánto mide: te decimos hacia dónde mirar, desde dónde y qué noches sin luna pasa el núcleo de la Vía Láctea justo encima."
-            : "Dinos dónde está el edificio o el pico y cuánto mide: te decimos qué días sale o se pone la luna llena justo encima y dónde ponerte, según lo lejos que quieras estar."}
+          Dinos qué quieres fotografiar y su altura: te decimos qué días y desde dónde sale la luna llena o el núcleo de
+          la Vía Láctea justo encima.
         </p>
       </header>
+      <p className="ejemplos">
+        <span className="rotulo">Ejemplos</span>
+        <Link className="pastilla" href={urlAlinear(EJEMPLO)}>
+          La luna sobre las {EJEMPLO.nombre.split(" (")[0]}
+        </Link>
+        <Link className="pastilla" href={urlAlinear(EJEMPLO_VIA)}>
+          La Vía Láctea sobre {EJEMPLO_VIA.nombre}
+        </Link>
+      </p>
       <FormularioAlinear c={c} />
       {c.error && (
         <p className="vacio" role="alert">
           {c.error}
         </p>
       )}
-      {!listo && !c.error && (
-        <p className="nota-pie">
-          Ejemplos: la luna sobre las{" "}
-          <Link href={urlAlinear(EJEMPLO)}>
-            {EJEMPLO.nombre}, {EJEMPLO.altura} m
-          </Link>
-          ; la Vía Láctea sobre <Link href={urlAlinear(EJEMPLO_VIA)}>{EJEMPLO_VIA.nombre} (La Palma)</Link>. Las
-          coordenadas se copian de cualquier mapa (en Google Maps, con un clic derecho sobre el sitio).
-        </p>
-      )}
-      {v && <ResultadoVia {...v} cielo={cieloCerca(c.lat!, c.lon!)} tz={tz} />}
+      {v && <ResultadoVia {...v} cielo={cieloCerca(c.lat!, c.lon!)} tz={tz} desde={c.desde} />}
       {listo &&
         !via &&
         (r.length ? (

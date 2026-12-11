@@ -12,6 +12,7 @@ import PuntoSelector from "@/features/vialactea/PuntoSelector";
 import { calendario, fraseNubes, mejoresVentanas } from "@/features/vialactea/resumen";
 import { bortleDe } from "@/features/vialactea/rejilla";
 import { Calendario, Detalle, Titular, Ventanas } from "@/features/vialactea/Vistas";
+import Aviso from "@/ui/Aviso";
 import { fechaLocal, zonaHoraria } from "@/lib/sol";
 
 export const dynamic = "force-dynamic";
@@ -25,10 +26,10 @@ export const metadata: Metadata = {
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const TEXTO_NIVEL: Record<Nivel, string> = {
-  "muy bien": "✓ Se ve muy bien",
-  bien: "✓ Se ve bien",
-  regular: "~ Se ve regular",
-  mal: "✗ Se ve mal",
+  "muy bien": "Se ve muy bien",
+  bien: "Se ve bien",
+  regular: "Se ve regular",
+  mal: "Se ve mal",
 };
 
 const dia = (f: string, d: number) => new Date(Date.parse(`${f}T12:00:00Z`) + d * 864e5).toISOString().slice(0, 10);
@@ -46,22 +47,18 @@ export default async function PaginaVia({ searchParams }: Props) {
           luna, la oscuridad del cielo y el relieve.
         </p>
       </header>
+      <p className="ejemplos">
+        <span className="rotulo">Ejemplos</span>
+        {EJEMPLOS.map((e) => (
+          <Link key={e.punto} className="pastilla" href={`/luz/via-lactea?punto=${encodeURIComponent(e.punto)}`}>
+            {e.nombre}
+          </Link>
+        ))}
+      </p>
       <PuntoSelector punto={c.punto} spot={c.spot || undefined} />
       {c.error && (
         <p className="vacio" role="alert">
           {c.error}
-        </p>
-      )}
-      {!listo && !c.error && (
-        <p className="nota-pie">
-          Ejemplos:{" "}
-          {EJEMPLOS.map((e, i) => (
-            <span key={e.punto}>
-              {i > 0 && "; "}
-              <Link href={`/luz/via-lactea?punto=${encodeURIComponent(e.punto)}`}>{e.nombre}</Link>
-            </span>
-          ))}
-          . Las coordenadas también se pegan de cualquier mapa.
         </p>
       )}
       {listo && <Resultado lat={c.lat!} lon={c.lon!} spotId={c.spot} noche={c.noche} />}
@@ -105,22 +102,18 @@ function Resultado({ lat, lon, spotId, noche }: { lat: number; lon: number; spot
   const meses = calendario(lat, lon, hoy, v.nivel, hz);
   return (
     <>
-      <Titular
-        v={v}
-        oscuro={oscuro}
-        nivelTexto={v.nivel ? TEXTO_NIVEL[v.nivel] : "~ No sabemos cómo es el cielo aquí"}
-      />
+      <Titular v={v} oscuro={oscuro} nivelTexto={v.nivel ? TEXTO_NIVEL[v.nivel] : "No sabemos cómo es el cielo aquí"} />
       {!v.nivel && (
-        <p className="nota-pie">
+        <Aviso tipo="info">
           Mira el{" "}
           <a href="https://djlorenz.github.io/astronomy/lp/" rel="noopener">
             atlas de contaminación lumínica
           </a>{" "}
           antes de ir.
-        </p>
+        </Aviso>
       )}
       <Ventanas ventanas={mejoresVentanas(meses)} nivel={v.nivel} tz={tz} p={punto} oscuro={oscuro} />
-      <Calendario meses={meses} nubes={clima?.noche ?? null} p={punto} />
+      <Calendario meses={meses} nubes={clima?.noche ?? null} p={punto} hoy={hoy} />
       <p className="nota-pie">
         <Link href={enlaceObjeto}>Sobre un objeto</Link>: la Vía Láctea justo encima de un edificio o un pico. Noche
         cerrada es el sol a más de 18° bajo el horizonte; el núcleo cuenta a partir de 10° (o del relieve) y la luna, si

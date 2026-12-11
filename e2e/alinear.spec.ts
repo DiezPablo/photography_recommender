@@ -120,14 +120,16 @@ test.describe("sin JavaScript, la Vía Láctea", () => {
     await page.getByRole("link", { name: /faro de Fuencaliente/ }).click();
     await expect(page).toHaveURL(/astro=via/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("La Vía Láctea sobre el faro de Fuencaliente");
-    await expect(page.getByLabel("Sobre el objeto")).toHaveValue("via");
+    await expect(page.getByLabel("Vía Láctea", { exact: true })).toBeChecked();
     await expect(page.getByRole("heading", { name: "Dónde ponerte" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Las noches del año" })).toBeVisible();
+    expect(await page.locator(".calendario-noches").innerHTML()).not.toMatch(/[✓✗]/);
     await expect(page.getByText(/Mirando al sur:/).first()).toBeVisible();
     await expect(page.getByText(/Bortle 2/)).toBeVisible();
   });
 
   test("en ciudad avisa de que el núcleo apenas se verá", async ({ page }) => {
     await page.goto("/luz/alinear?astro=via&punto=40.4773,-3.6874&altura=249");
-    await expect(page.getByRole("note")).toContainText("apenas se verá");
+    await expect(page.getByRole("note").filter({ hasText: "apenas se verá" })).toBeVisible();
   });
 });

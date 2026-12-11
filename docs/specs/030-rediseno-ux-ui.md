@@ -705,7 +705,12 @@ Si 028c/028d no están en main al llegar a 030f/030g, esos PR dejan el hueco y l
 - Criterios: fila 01 sin JS dentro de la primera pantalla; ningún spot repetido entre destacado y lista; el
   enlace «lo habitual» lleva el momento de la URL; criterios de 027a en verde.
 
-### 030g — Luz · Noche, La Vía Láctea aquí, Sobre un objeto
+### 030g — Luz · Noche, La Vía Láctea aquí, Sobre un objeto (hecha)
+- Hecho (12-2026): `/luz/noche` completa (luna y noche cerrada, tres filas de «Esta noche», las dos tarjetas arriba para
+  llegar en dos toques, próximas noches señaladas); `ui/CalendarioNoches.tsx` con iconos SVG en `/luz/via-lactea` y
+  `/luz/alinear`; ejemplos de un clic arriba; `ListaPorQue` con el cielo de la Vía Láctea; selector Luna llena | Vía
+  Láctea en pastillas (radios, sin JS). No hecho: «Sitios para la noche» (028c no está en main); las próximas noches
+  enlazan al calendario del mes porque meteoros, eclipses y luna nueva no tienen ficha propia.
 - Alcance: `/luz/noche` completa (luna, esta noche, sitios para la noche si 028c está, eventos); `CalendarioNoches`
   usado en `/luz/via-lactea` y `/luz/alinear`; titular de la Vía Láctea con `Escala` + `ListaPorQue`; ejemplos
   arriba en los dos formularios.
