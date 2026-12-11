@@ -6,13 +6,6 @@
   font: 0.74rem/1.6 var(--f-cuerpo);
   margin-top: 24px;
 }
-.pie div {
-  max-width: var(--ancho);
-  margin: 0 auto;
-  padding: 22px 20px 32px;
-  display: grid;
-  gap: 6px;
-}
 .pie b {
   color: var(--texto);
   font: 800 0.9rem var(--f-cuerpo);

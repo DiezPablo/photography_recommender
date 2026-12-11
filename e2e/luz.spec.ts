@@ -122,7 +122,7 @@ test("funciona sin JavaScript: ranking y filtros son enlaces", async ({ browser,
   const page = await ctx.newPage();
   await page.goto("/luz");
   await expect(page.locator(".ranking .fila").first()).toBeVisible();
-  await page.getByRole("link", { name: "Noche" }).first().click();
+  await page.locator("#contenido").getByRole("link", { name: "Noche" }).first().click();
   await expect(page).toHaveURL(/\/luz\/dia\/0\/astro$/);
   await page.locator(".ranking .fila").first().click();
   await expect(page.locator("details.dia").first()).toBeVisible();
@@ -292,6 +292,8 @@ test("fuentes y licencias: una página para los dos modos, enlazada desde el pie
   await page.goto("/luz/metodo");
   await expect(page.locator(".tabla-fuentes")).toContainText("Iowa Environmental Mesonet");
   await expect(page.locator(".tabla-fuentes")).toContainText("NOAA Space Weather Prediction Center");
+  // el pie es de una línea: se prueba en una página corta (en la de Método, larga, el clic en móvil cae fuera)
+  await page.goto("/luz/mas");
   await page.locator(".pie").getByRole("link", { name: "Fuentes y licencias" }).click();
   await expect(page).toHaveURL(/\/fuentes$/);
   await expect(page.locator("h1")).toHaveText("Fuentes y licencias");
