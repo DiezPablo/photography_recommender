@@ -109,9 +109,9 @@ texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
 - **FilaSpot / FilaLugar**: posición · cifra + escala · nombre · (momento) hora · km o provincia · un motivo en una
   línea · miniatura 56 px. Toda la fila es un enlace. La fila 01 lleva la foto grande encima (no hay «destacado»
   aparte). Sitios sin previsión: cifra en contorno, sin hora.
-- **FiltroZona**: «En toda España ▾»; sin JS, formulario GET de comunidad; con JS, cerca de mí (25 · 50 · 100 km)
+- **FiltroZona** (`features/consulta/FiltroZona.tsx`, 030d; cookie `rasante_ccaa` desde el proxy): «En toda España ▾»; sin JS, formulario GET de comunidad; con JS, cerca de mí (25 · 50 · 100 km)
   y orden.
-- **Mapa**: marcadores con el número de la fila (huecos los sin previsión), líneas con trazo propio (sol continua,
+- **Mapa** (030d): marcadores con el número de la fila (huecos los sin previsión), líneas con trazo propio (sol continua,
   puesta discontinua larga, Vía Láctea punteada, vista discontinua corta) y leyenda que dibuja el trazo. Sin JS:
   coordenadas y enlaces. Teselas solo al entrar en vista. En móvil, después de la lista y plegable.
 - **Veredicto** (cabecera de ficha, sin foto de fondo): migas · tipo y provincia · nombre (+ miniatura) · caja con

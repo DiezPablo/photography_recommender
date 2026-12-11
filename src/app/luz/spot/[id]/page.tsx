@@ -6,6 +6,7 @@ import AbrirFragmento from "@/features/spots/componentes/AbrirFragmento";
 import Desglose from "@/features/spots/componentes/Desglose";
 import { mejorMomento, textoPrevision } from "@/features/spots/ficha";
 import PlanDelDia from "@/features/spots/componentes/PlanDelDia";
+import LeyendaMapa from "@/ui/mapa/LeyendaMapa";
 import MapaSpot from "@/features/spots/componentes/MapaSpot";
 import { filasRanking, TOP_HTML } from "@/features/spots/ranking";
 import EventosCerca from "@/features/eventos/componentes/EventosCerca";
@@ -373,13 +374,15 @@ export default async function PaginaSpot({ params }: Props) {
       azimut: hoy.sol.az_amanecer,
       km: 6,
       color: "var(--sol)",
+      trazo: "continua",
       etiqueta: `Salida del sol (${rumbo(hoy.sol.az_amanecer)})`,
     });
   if (hoy?.sol.az_atardecer != null)
     lineas.push({
       azimut: hoy.sol.az_atardecer,
       km: 6,
-      color: "var(--n-top)",
+      color: "var(--sol)",
+      trazo: "larga",
       etiqueta: `Puesta del sol (${rumbo(hoy.sol.az_atardecer)})`,
     });
   if (hoy?.noche.via_lactea.azimut_max != null)
@@ -388,7 +391,7 @@ export default async function PaginaSpot({ params }: Props) {
       km: 4,
       color: "var(--vl)",
       etiqueta: "Núcleo de la Vía Láctea en su punto más alto",
-      discontinua: true,
+      trazo: "punteada",
     });
   if (vista !== null)
     lineas.push({
@@ -396,7 +399,7 @@ export default async function PaginaSpot({ params }: Props) {
       km: 3,
       color: "var(--texto-2)",
       etiqueta: "Orientación de la vista (OSM)",
-      discontinua: true,
+      trazo: "corta",
     });
   const portada = desc?.galeria?.[0] ?? null;
   // el veredicto de la cabecera (sistema de diseño): el mejor momento de hoy, con su hora y su porqué
@@ -567,32 +570,17 @@ export default async function PaginaSpot({ params }: Props) {
 
       <div className="ficha-grid">
         <section>
-          <MapaSpot
-            punto={{ id: spot.id, nombre: spot.nombre, lat: spot.lat, lon: spot.lon, clase: "n-top" }}
-            lineas={lineas}
+          <MapaSpot punto={{ id: spot.id, nombre: spot.nombre, lat: spot.lat, lon: spot.lon }} lineas={lineas} />
+          <LeyendaMapa
+            entradas={[
+              { trazo: "continua", color: "var(--sol)", texto: `Salida del sol ${rumbo(hoy?.sol.az_amanecer)}` },
+              { trazo: "larga", color: "var(--sol)", texto: `Puesta ${rumbo(hoy?.sol.az_atardecer)}` },
+              ...(hoy?.noche.via_lactea.azimut_max != null
+                ? [{ trazo: "punteada" as const, color: "var(--vl)", texto: "Vía Láctea" }]
+                : []),
+              ...(vista !== null ? [{ trazo: "corta" as const, color: "var(--texto-2)", texto: "Vista (OSM)" }] : []),
+            ]}
           />
-          <div className="leyenda-mapa">
-            <span>
-              <i style={{ background: "var(--sol)" }} />
-              Salida del sol {rumbo(hoy?.sol.az_amanecer)}
-            </span>
-            <span>
-              <i style={{ background: "var(--n-top)" }} />
-              Puesta {rumbo(hoy?.sol.az_atardecer)}
-            </span>
-            {hoy?.noche.via_lactea.azimut_max != null && (
-              <span>
-                <i style={{ background: "var(--vl)" }} />
-                Vía Láctea
-              </span>
-            )}
-            {vista !== null && (
-              <span>
-                <i style={{ background: "var(--texto-2)" }} />
-                Vista (OSM)
-              </span>
-            )}
-          </div>
         </section>
         <section className="seccion">
           <h2 className="rotulo">Lo que fotografía la gente</h2>

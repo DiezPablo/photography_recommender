@@ -5,9 +5,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { NOMBRE_CORTO } from "@/features/spots/modelo";
-import { filtrar, POR_PAGINA, RADIOS_CERCA, useFiltroCerca } from "@/features/spots/filtro";
+import FiltroZona from "@/features/consulta/FiltroZona";
+import { filtrar, ordenar, POR_PAGINA, useFiltroCerca } from "@/features/spots/filtro";
 import { useHidratado } from "@/lib/almacen";
-import { guardarUbicacion, pedirUbicacion, useUbicacion } from "@/lib/ubicacion";
+import { useUbicacion } from "@/lib/ubicacion";
 import Cifra from "@/ui/Cifra";
 import type { FilaRanking } from "@/features/spots/tipos";
 
@@ -18,6 +19,8 @@ export default function Ranking({
   urlTodos,
   comunidades,
   mostrarMomento,
+  fecha,
+  momento,
 }: {
   filas: FilaRanking[];
   /** día del informe: la ficha se abre en la tarjeta de ese día y momento (`#d<d>-<m>`) */
@@ -26,22 +29,15 @@ export default function Ranking({
   urlTodos: string;
   comunidades: string[];
   mostrarMomento: boolean;
+  /** para el formulario de comunidad sin JavaScript */
+  fecha?: string;
+  momento?: string;
 }) {
   const js = useHidratado();
   const ubic = useUbicacion();
-  const { radio, cambiarRadio, ccaa, guardarCcaa } = useFiltroCerca();
+  const { radio, ccaa, orden } = useFiltroCerca();
   const [todas, setTodas] = useState<FilaRanking[] | null>(null);
   const [limite, setLimite] = useState(POR_PAGINA);
-  const [orden, setOrden] = useState<"nota" | "distancia">("nota");
-  const [estado, setEstado] = useState<string>("");
-
-  async function buscarUbicacion() {
-    setEstado("Buscando tu ubicación…");
-    const r = await pedirUbicacion();
-    if (!r.ok) return setEstado(r.error);
-    cambiarRadio(100); // lo que se espera de «cerca de mí»: lo bueno a una distancia razonable (por defecto, 100 km)
-    setEstado("");
-  }
 
   // La lista completa solo hace falta al filtrar: se pide entonces (es un JSON estático y pequeño)
   const necesitaTodas = !!ubic || !!ccaa || limite > POR_PAGINA;
@@ -53,74 +49,20 @@ export default function Ranking({
       .catch(() => {});
   }, [necesitaTodas, todas, urlTodos]);
 
-  function cambiarCcaa(c: string) {
-    guardarCcaa(c);
-    setLimite(POR_PAGINA);
-  }
-
   const { visibles, coinciden } = useMemo(() => {
     const base = todas ?? filas;
-    const filtradas = filtrar(base, ubic, radio, ccaa);
-    if (orden === "distancia" && ubic) filtradas.sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
+    const filtradas = ordenar(filtrar(base, ubic, radio, ccaa), ubic ? orden : "nota");
     return { visibles: filtradas.slice(0, limite), coinciden: filtradas.length };
   }, [filas, todas, ubic, radio, ccaa, orden, limite]);
 
   return (
     <>
-      {js && (
-        <div className="herramientas">
-          {comunidades.length > 1 && (
-            <label>
-              <span className="sr">Comunidad autónoma</span>
-              <select className="boton" value={ccaa} onChange={(e) => cambiarCcaa(e.target.value)}>
-                <option value="">Toda España</option>
-                {comunidades.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {ubic ? (
-            <>
-              <label>
-                <span className="sr">Distancia máxima</span>
-                <select className="boton" value={radio} onChange={(e) => cambiarRadio(Number(e.target.value))}>
-                  {RADIOS_CERCA.map((r) => (
-                    <option key={r} value={r}>
-                      A menos de {r} km
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span className="sr">Ordenar por</span>
-                <select
-                  className="boton"
-                  value={orden}
-                  onChange={(e) => setOrden(e.target.value as "nota" | "distancia")}
-                >
-                  <option value="nota">Por nota</option>
-                  <option value="distancia">Por cercanía</option>
-                </select>
-              </label>
-              <button type="button" className="boton" onClick={() => guardarUbicacion(null)}>
-                Olvidar ubicación
-              </button>
-            </>
-          ) : (
-            <button type="button" className="boton" onClick={buscarUbicacion}>
-              Cerca de mí
-            </button>
-          )}
-          {estado && (
-            <span role="status" className="estado-ubic">
-              {estado}
-            </span>
-          )}
-        </div>
-      )}
+      <FiltroZona
+        comunidades={comunidades}
+        fecha={fecha}
+        momento={momento}
+        onCambiaZona={() => setLimite(POR_PAGINA)}
+      />
       {js && ubic && (
         <p className="resumen-cerca" aria-live="polite">
           {!todas

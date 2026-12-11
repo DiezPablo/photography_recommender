@@ -13,6 +13,7 @@ import {
 import CieloNocheMes from "@/features/eventos/componentes/CieloNocheMes";
 import Mapa from "@/features/spots/componentes/MapaSpots";
 import Ranking from "@/features/spots/componentes/Ranking";
+import MapaPlegable from "@/ui/mapa/MapaPlegable";
 import { TOP_HTML } from "@/features/spots/ranking";
 import { MESES } from "@/lib/fechas";
 
@@ -78,19 +79,20 @@ export default function VistaHabitual({ mes, tipo }: { mes: number; tipo: TipoHa
         )}
       </div>
       {filas.length > 0 && (
-        <Mapa
-          puntos={top.map((f) => ({
-            id: f.id,
-            nombre: f.nombre,
-            lat: f.lat,
-            lon: f.lon,
-            nota: f.nota,
-            cifra: f.cifra,
-            clase: f.clase,
-            texto: `${NOMBRE_HABITUAL[tipo]} · ${MESES[mes]}`,
-          }))}
-          urlTodos={urlHabitual(mes, tipo)}
-        />
+        <MapaPlegable>
+          <Mapa
+            puntos={top.map((f) => ({
+              id: f.id,
+              nombre: f.nombre,
+              lat: f.lat,
+              lon: f.lon,
+              nota: f.nota,
+              cifra: f.cifra,
+              texto: `${NOMBRE_HABITUAL[tipo]} · ${MESES[mes]}`,
+            }))}
+            urlTodos={urlHabitual(mes, tipo)}
+          />
+        </MapaPlegable>
       )}
     </main>
   );

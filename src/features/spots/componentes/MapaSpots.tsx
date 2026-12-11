@@ -3,9 +3,12 @@
 // ficha, un spot con las direcciones del sol, la Vía Láctea y la vista.
 import type { LayerGroup } from "leaflet";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { filtrar, POR_PAGINA, useFiltroCerca } from "@/features/spots/filtro";
+import { escalaHabitual, escalaNota, type Nivel } from "@/features/escala";
+import { filtrar, ordenar, POR_PAGINA, useFiltroCerca } from "@/features/spots/filtro";
 import { NOMBRE_CORTO } from "@/features/spots/modelo";
 import { useUbicacion } from "@/lib/ubicacion";
+import { useHidratado } from "@/lib/almacen";
+import { TRAZO_DASH, type Trazo } from "@/ui/mapa/trazos";
 import { colorCss, escaparHtml as esc, useMapaBase } from "@/ui/mapa/useMapaBase";
 
 export interface PuntoMapa {
@@ -14,9 +17,10 @@ export interface PuntoMapa {
   lat: number;
   lon: number;
   nota?: number;
-  /** en «lo habitual» no hay nota: este texto («38 %») va en su lugar y el marcador no lleva número */
+  /** en «lo habitual» no hay nota (es el porcentaje entre 10): este texto («38 %») va en su lugar */
   cifra?: string;
-  clase?: string;
+  /** sitio sin previsión (spec 028): marcador hueco, sin nivel */
+  sinPrevision?: boolean;
   texto?: string;
   /** solo en el JSON del ranking: para seguir el filtro por comunidad */
   ccaa?: string | null;
@@ -30,12 +34,19 @@ function valor(p: PuntoMapa): string {
   return p.nota !== undefined ? ` · ${p.nota.toFixed(1)}/10` : "";
 }
 
+/** Peldaño del marcador (los mismos umbrales que la `Escala`); sin valor, sin peldaño. */
+function nivelDe(p: PuntoMapa): Nivel | null {
+  if (p.sinPrevision || p.nota === undefined) return null;
+  return (p.cifra ? escalaHabitual(p.nota * 10) : escalaNota(p.nota)).nivel;
+}
+
 export interface LineaMapa {
   azimut: number;
   km: number;
   color: string; // variable CSS, p. ej. "var(--sol)"
   etiqueta: string;
-  discontinua?: boolean;
+  /** cada línea con su trazo (la leyenda dibuja el mismo) */
+  trazo: Trazo;
 }
 
 function destino(lat: number, lon: number, az: number, km: number): [number, number] {
@@ -73,18 +84,19 @@ export default function MapaSpots({
   const ubic = useUbicacion();
   const capa = useRef<LayerGroup | null>(null);
   const [todos, setTodos] = useState<PuntoMapa[]>([]);
-  const { radio, ccaa } = useFiltroCerca();
+  const { radio, ccaa, orden } = useFiltroCerca();
+  const js = useHidratado();
   // Con ubicación o comunidad elegidas, el mapa resalta los mismos spots que la lista (spec 027b)
   const seguir = !!urlTodos && enlazar && todos.length > 0 && (!!ubic || !!ccaa);
   const resaltados = useMemo(() => {
     if (!seguir) return puntos;
-    return filtrar(todos, ubic, radio, ccaa)
+    return ordenar(filtrar(todos, ubic, radio, ccaa), ubic ? orden : "nota")
       .slice(0, POR_PAGINA)
       .map((p) => ({
         ...p,
         texto: p.momento && p.hora ? `${NOMBRE_CORTO[p.momento]} · ${p.hora}` : undefined,
       }));
-  }, [seguir, puntos, todos, ubic, radio, ccaa]);
+  }, [seguir, puntos, todos, ubic, radio, ccaa, orden]);
 
   useEffect(() => {
     if (!urlTodos) return;
@@ -114,7 +126,7 @@ export default function MapaSpots({
           radius: 4,
           weight: 1,
           color: colorCss("var(--superficie)"),
-          fillColor: colorCss(`var(--${(p.clase ?? "n-floja").replace("n-", "n-")})`),
+          fillColor: colorCss(`var(--${nivelDe(p) ? `nivel-${nivelDe(p)}` : "texto-3"})`),
           fillOpacity: 0.9,
         })
           .bindPopup(
@@ -124,27 +136,28 @@ export default function MapaSpots({
           .addTo(g);
       }
     }
-    for (const p of resaltados) {
+    resaltados.forEach((p, i) => {
       for (const l of lineas) {
         const fin = destino(p.lat, p.lon, l.azimut, l.km);
         L.polyline([[p.lat, p.lon], fin], {
           color: colorCss(l.color),
           weight: 3,
           opacity: 0.9,
-          dashArray: l.discontinua ? "6 6" : undefined,
+          dashArray: TRAZO_DASH[l.trazo],
+          lineCap: "round",
         })
           .bindTooltip(l.etiqueta, { sticky: true })
           .addTo(g);
         limites.push(fin);
       }
-      // En el mapa general los spots flojos son puntos pequeños: destacan los que merecen la pena
-      const pequeno = enlazar && p.nota !== undefined && p.nota < 6.5;
-      const lado = pequeno ? 14 : p.cifra ? 18 : enlazar ? 26 : 30;
+      // El marcador lleva el número de su fila en la lista (spec 030d); los sitios sin previsión, huecos
+      const nivel = nivelDe(p);
+      const numero = enlazar && puntos.length > 1 ? String(i + 1) : "";
+      const lado = enlazar ? 28 : 30;
+      const clase = p.sinPrevision ? "hueco" : nivel ? `n-${nivel}` : "neutro";
       const icono = L.divIcon({
         className: "",
-        html: `<div data-spot="${esc(p.id)}" class="marcador ${pequeno ? "pequeno " : ""}${p.clase ?? "n-floja"}" style="width:${lado}px;height:${lado}px">${
-          !pequeno && !p.cifra && p.nota !== undefined ? p.nota.toFixed(0) : ""
-        }</div>`,
+        html: `<div data-spot="${esc(p.id)}" class="marcador ${clase}" style="width:${lado}px;height:${lado}px">${numero}</div>`,
         iconSize: [lado, lado],
         iconAnchor: [lado / 2, lado / 2],
       });
@@ -161,7 +174,7 @@ export default function MapaSpots({
         );
       }
       limites.push([p.lat, p.lon]);
-    }
+    });
     if (ubic) {
       L.circleMarker([ubic.lat, ubic.lon], {
         radius: 7,
@@ -197,7 +210,35 @@ export default function MapaSpots({
 
   return (
     <div ref={caja} className="mapa-caja" role="region" aria-label={etiqueta} data-listo={listo ? "si" : "no"}>
-      {!listo && <div className="mapa-vacio">Cargando mapa…</div>}
+      {!listo && js && <div className="mapa-vacio">Cargando mapa…</div>}
+      <noscript>
+        <div className="mapa-sin-js">
+          {puntos.length === 1 ? (
+            <>
+              <p>
+                El mapa necesita JavaScript. Coordenadas de {puntos[0].nombre}:{" "}
+                <span className="dato-mono">
+                  {puntos[0].lat.toFixed(5)}, {puntos[0].lon.toFixed(5)}
+                </span>
+              </p>
+              <p>
+                <a
+                  href={`https://www.openstreetmap.org/?mlat=${puntos[0].lat}&mlon=${puntos[0].lon}#map=14/${puntos[0].lat}/${puntos[0].lon}`}
+                >
+                  Verlo en OpenStreetMap ↗
+                </a>{" "}
+                <a href={`https://www.google.com/maps/search/?api=1&query=${puntos[0].lat},${puntos[0].lon}`}>
+                  Verlo en Google Maps ↗
+                </a>
+              </p>
+            </>
+          ) : (
+            <p>
+              El mapa necesita JavaScript. La lista tiene los mismos spots, cada uno con su ficha y sus coordenadas.
+            </p>
+          )}
+        </div>
+      </noscript>
     </div>
   );
 }

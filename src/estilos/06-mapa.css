@@ -66,22 +66,101 @@
 .mapa-caja .leaflet-bar a:hover {
   background: var(--superficie-2);
 }
+/* Marcador: el número de su fila en la lista; el peldaño de la escala da el color (spec 030d) */
 .marcador {
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: var(--color-nota);
-  font: 650 11px var(--f-cuerpo);
-  color: #1d1608;
-  border: 2px solid var(--superficie);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
-}
-.marcador.n-top {
+  font: 700 12px var(--f-datos);
   color: var(--n-top-texto);
+  border: 2px solid var(--superficie);
 }
-.marcador.pequeno {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
-  border-width: 1.5px;
+.marcador.neutro {
+  background: var(--texto);
+  color: var(--fondo);
+}
+/* sitio sin previsión: hueco, en contorno */
+.marcador.hueco {
+  background: var(--superficie);
+  color: var(--texto);
+  border: 2px solid var(--texto-2);
+}
+
+/* Leyenda que dibuja el trazo de cada línea */
+.leyenda-trazos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1) var(--e-4);
+  list-style: none;
+  margin: var(--e-2) 0 0;
+  padding: 0;
+  font-size: var(--t-pequeno, 0.875rem);
+  color: var(--texto-2);
+}
+.leyenda-trazos li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+/* Sin JavaScript: coordenadas y enlaces en lugar del mapa */
+.mapa-sin-js {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: var(--e-4);
+  font-size: var(--t-pequeno, 0.875rem);
+  color: var(--texto-2);
+}
+.mapa-sin-js p {
+  margin: 0 0 var(--e-2);
+}
+.mapa-sin-js a {
+  margin-right: var(--e-3);
+  text-decoration: underline;
+}
+
+/* Mapa plegable: en móvil se pliega con su rótulo; desde 1000 px, siempre a la vista */
+.mapa-plegable > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font: 650 var(--t-pequeno, 0.875rem) var(--f-cuerpo);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+@media (min-width: 1000px) {
+  .mapa-plegable > summary {
+    display: none;
+  }
+  .mapa-plegable::details-content {
+    content-visibility: visible;
+  }
+}
+
+/* Filtro de zona: «En toda España ▾» */
+.filtro-zona > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--texto);
+}
+.filtro-zona-cuerpo {
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-2) 0 var(--e-3);
+}
+.filtro-zona-cuerpo form,
+.filtro-zona-cerca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
 }
 
 /* «Nubes ahora»: capa del satélite */

@@ -11,10 +11,12 @@
 .columna {
   display: contents;
 }
-.portada > .mapa-caja {
+.portada > .mapa-plegable {
+  order: 6; /* en móvil, después de la lista (030d) */
+}
+.portada .mapa-plegable > .mapa-caja {
   height: 58vh;
   min-height: 300px;
-  order: 4;
 }
 .titular {
   order: 1;
@@ -41,11 +43,13 @@
     align-content: start;
     min-width: 0;
   }
-  .portada > .mapa-caja {
+  .portada > .mapa-plegable {
     position: sticky;
     top: 84px;
-    height: calc(100vh - 108px);
     order: 2;
+  }
+  .portada .mapa-plegable > .mapa-caja {
+    height: calc(100vh - 108px);
   }
 }
 
