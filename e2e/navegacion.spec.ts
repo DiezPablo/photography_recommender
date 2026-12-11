@@ -15,7 +15,7 @@ test.describe("sin JavaScript", () => {
     ["/luz/dia/0/astro", "luz", "Noche", "Luz"],
     ["/luz/mas", "luz", "Más", "Luz"],
     ["/fauna", "fauna", "Dónde ir", "Fauna"],
-    ["/fauna/mapa", "fauna", "Mapa", "Fauna"],
+    ["/fauna/carta", "fauna", "Mapa", "Fauna"],
     ["/fauna/hides", "fauna", "Más", "Fauna"],
     ["/fauna/calendario", "fauna", "Calendario", "Fauna"],
     ["/fauna/mas", "fauna", "Más", "Fauna"],

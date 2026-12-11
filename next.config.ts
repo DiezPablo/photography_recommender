@@ -51,7 +51,7 @@ const config: NextConfig = {
       // secciones retiradas (decisión 0016)
       { source: "/fauna/mis-especies", destination: "/fauna", permanent: false },
       { source: "/fauna/diario", destination: "/fauna", permanent: false },
-      ...dePortada(["especie", "celda", "mes", "fecha", "c", "z", "sin"], "/fauna/mapa"),
+      ...dePortada(["especie", "celda", "mes", "fecha", "c", "z", "sin"], "/fauna/carta"),
       // un solo calendario .ics, el de toda España (spec 022): los de cada comunidad llevan a él
       {
         source: "/luz/alertas/:zona((?!espana\\.ics$).+\\.ics)",
@@ -134,7 +134,7 @@ const config: NextConfig = {
       "./datos/informe.json.gz",
       "./datos/spots.geojson.gz",
     ],
-    "/fauna/mapa": ["./datos/fauna_cuadricula.json.gz", "./datos/eventos.json.gz"],
+    "/fauna/carta": ["./datos/fauna_cuadricula.json.gz", "./datos/eventos.json.gz"],
     // la consulta común (spec 012): luz con previsión o lo habitual, y fauna cerca
     "/buscar": [
       "./datos/informe.json.gz",

@@ -1,10 +1,10 @@
-// Las URLs antiguas de /fauna (spec 030j): la carta pasó a /fauna/mapa y la herramienta de cliente a /fauna/aqui.
+// Las URLs antiguas de /fauna (spec 030j): la carta pasó a /fauna/carta y la herramienta de cliente a /fauna/aqui.
 import { MESES } from "@/lib/fechas";
 
 type Q = Record<string, string | string[] | undefined>;
 const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-// parámetros de la carta (antes en /fauna): llevan a /fauna/mapa
+// parámetros de la carta (antes en /fauna): llevan a /fauna/carta
 const DE_LA_CARTA = ["especie", "celda", "mes", "fecha", "c", "z", "sin"];
 
 /** Las URLs antiguas de /fauna llevan a su sitio; devuelve null si la URL es de la lista. */
@@ -21,7 +21,7 @@ export function redireccion(q: Q): string | null {
     if (k && /^\d+$/.test(k)) p.set("especie", k);
     const mes = Number(un(q.mes));
     if (un(q.mes) !== undefined && Number.isInteger(mes) && mes >= 0 && mes < 12) p.set("mes", MESES[mes]);
-    return p.size ? `/fauna/mapa?${p}` : "/fauna/mapa";
+    return p.size ? `/fauna/carta?${p}` : "/fauna/carta";
   }
   if (modo === "finde") {
     // un punto (?lat=&lon=) pasa a «cerca de mí»; si no, la lista del finde
@@ -37,7 +37,7 @@ export function redireccion(q: Q): string | null {
   }
   if (DE_LA_CARTA.some((k) => q[k] !== undefined)) {
     const p = resto([]);
-    return `/fauna/mapa?${p}`;
+    return `/fauna/carta?${p}`;
   }
   return null;
 }

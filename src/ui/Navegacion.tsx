@@ -51,7 +51,7 @@ const EXTRA_LUZ: Extra[] = [
 
 const FAUNA: Seccion[] = [
   { href: "/fauna", texto: "Dónde ir", Icono: IconoMarcador, activa: (r) => r === "/fauna" || en(r, "/fauna/lugar") },
-  { href: "/fauna/mapa", texto: "Mapa", Icono: IconoCarta, activa: (r) => en(r, "/fauna/mapa", "/fauna/especie") },
+  { href: "/fauna/carta", texto: "Mapa", Icono: IconoCarta, activa: (r) => en(r, "/fauna/carta", "/fauna/especie") },
   {
     href: "/fauna/calendario",
     texto: "Calendario",

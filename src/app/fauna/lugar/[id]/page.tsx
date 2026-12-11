@@ -27,6 +27,7 @@ import {
   contornoDe,
   lugarPorId,
   lugaresCerca,
+  esperadasLugar,
   rarezasCerca,
   claveDe,
   recientesLugar,
@@ -76,8 +77,8 @@ export default async function PaginaLugar({ params }: Props) {
     .slice(0, 8);
   const acceso = accesoDe("fauna", l.id);
   // el nivel de la escala: especies esperadas del lugar entre las de los lugares de España en el mes (cuartiles)
-  const propio = lugaresCerca(l.lat, l.lon, mesHoy, 25, 0).find((x) => x.id === l.id);
-  const peldano = propio ? escalaCuartil(nivelDe(propio.esperadas, mesHoy)) : undefined;
+  const esperadas = esperadasLugar(l, mesHoy);
+  const peldano = esperadas > 0 ? escalaCuartil(nivelDe(esperadas, mesHoy)) : undefined;
   const hides = hidesCerca(l.lat, l.lon, 60).slice(0, 6);
   const actividad = actividadPunto(l.id);
   const region = actividadRegion(actividad?.r);

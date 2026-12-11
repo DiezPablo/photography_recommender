@@ -1,16 +1,26 @@
 // «Dónde ir» en fauna (spec 030j), en el servidor: los lugares de una comunidad (o de toda España) con lo que se ve en
-// el mes, ordenados por especies esperadas, y su nivel de la escala por cuartiles entre los lugares de ese mes.
-// Los lugares de fauna no llevan comunidad: se toma la del spot más cercano a menos de 80 km (aproximación; el
-// pipeline no calcula la comunidad de un lugar de fauna). Solo zonas y lugares, nunca puntos de especies sensibles (0011).
+// el mes, ordenados por especies esperadas (rarefacción a 100 registros), y su nivel de la escala por cuartiles entre
+// todos los lugares de España con datos ese mes. Todo sale de un precálculo en memoria por mes (una pasada por los
+// lugares, sin dependencias de dónde se mire): determinista, y en frío es una sola pasada por mes y proceso.
+// Los lugares de fauna no llevan comunidad: se toma la del spot más cercano a menos de 80 km (decisión 0034), y solo se
+// calcula para los lugares que se recorren al llenar una lista. Los nombres de especies sensibles nunca se destacan
+// (decisión 0011; ver `aLugarCerca`).
 import "server-only";
 import type { Nivel } from "@/features/escala";
-import { type LugarCerca, cargarLugares, lugaresCerca } from "@/features/fauna/datos";
+import {
+  type LugarCerca,
+  actividadPunto,
+  aLugarCerca,
+  cargarLugares,
+  esperadasLugar,
+  lugaresCerca,
+} from "@/features/fauna/datos";
 import type { LugarFauna } from "@/features/fauna/zonas";
 import { cargar } from "@/features/spots/datos";
+import { celda } from "@/lib/rejilla";
 import { distanciaKm } from "@/lib/fechas";
 
 const KM_CCAA = 80;
-const MAX_CANDIDATOS = 90;
 
 const ccaaCache = new Map<string, string | null>();
 
@@ -33,51 +43,76 @@ export function ccaaDeLugar(l: Pick<LugarFauna, "id" | "lat" | "lon">): string |
   return mejor;
 }
 
-/** Orden de interés al elegir candidatos: destacados, espacios y observatorios, y los puntos de eBird con más especies. */
-function prioridad(l: LugarFauna): number {
-  if (l.id.startsWith("zona-")) return 3e6;
-  if (!l.id.startsWith("eb-")) return 2e6 + (l.e ?? 0);
-  return l.e ?? 0;
+interface Evaluado {
+  l: LugarFauna;
+  esperadas: number;
+}
+interface DelMes {
+  /** de más a menos esperadas; a igualdad, por id (orden estable) */
+  orden: Evaluado[];
+  /** las esperadas de los que tienen datos, de menor a mayor, para el nivel */
+  valores: number[];
 }
 
-const porMes = new Map<number, LugarCerca[]>();
+const porMes = new Map<number, DelMes>();
 
-/** Lugares evaluados en un mes en toda España (los candidatos más interesantes, con sus especies esperadas). */
-function evaluados(mes: number): LugarCerca[] {
+/** Un punto de eBird por cuadrícula (el de más listas en 30 días y, a igualdad, el de más especies): los de una misma
+ * cuadrícula tienen los mismos datos y en una ciudad llenarían la lista de plazas. Igual que `lugaresCerca`. */
+function sinRepetirCuadricula(todos: LugarFauna[]): LugarFauna[] {
+  const peso = (l: LugarFauna): [number, number] => [actividadPunto(l.id)?.l30 ?? 0, l.e ?? 0];
+  const mejor = new Map<string, LugarFauna>();
+  for (const l of todos) {
+    if (!l.id.startsWith("eb-")) continue;
+    const c = celda(l.lat, l.lon);
+    const ya = mejor.get(c);
+    if (!ya) mejor.set(c, l);
+    else {
+      const [a30, aE] = peso(l);
+      const [b30, bE] = peso(ya);
+      if (a30 > b30 || (a30 === b30 && (aE > bE || (aE === bE && l.id < ya.id)))) mejor.set(c, l);
+    }
+  }
+  return todos.filter((l) => !l.id.startsWith("eb-") || mejor.get(celda(l.lat, l.lon)) === l);
+}
+
+function delMes(mes: number): DelMes {
   const ya = porMes.get(mes);
   if (ya) return ya;
-  const todos = cargarLugares();
-  const candidatos = [...todos].sort((a, b) => prioridad(b) - prioridad(a));
-  const res = new Map<string, LugarCerca>();
-  // por comunidad se reservan sitios: si no, las mejores de España se llevarían todo el cupo
-  const porCcaa = new Map<string, number>();
-  for (const l of candidatos) {
-    if (res.size >= MAX_CANDIDATOS * 6) break;
-    const c = ccaaDeLugar(l) ?? "";
-    if ((porCcaa.get(c) ?? 0) >= MAX_CANDIDATOS) continue;
-    const r = lugaresCerca(l.lat, l.lon, mes, 25, 0).find((x) => x.id === l.id);
-    if (!r) continue;
-    porCcaa.set(c, (porCcaa.get(c) ?? 0) + 1);
-    res.set(l.id, r);
-  }
-  const lista = [...res.values()];
-  porMes.set(mes, lista);
-  return lista;
+  const orden = sinRepetirCuadricula(cargarLugares())
+    .map((l) => ({ l, esperadas: esperadasLugar(l, mes) }))
+    .sort((a, b) => b.esperadas - a.esperadas || (a.l.id < b.l.id ? -1 : 1));
+  const valores = orden
+    .filter((x) => x.esperadas > 0)
+    .map((x) => x.esperadas)
+    .reverse();
+  const r = { orden, valores };
+  porMes.set(mes, r);
+  return r;
 }
 
-/** Umbrales de los cuartiles de especies esperadas entre los lugares evaluados del mes. */
-export function umbralesMes(mes: number): [number, number, number] {
-  const v = evaluados(mes)
-    .map((l) => l.esperadas)
-    .sort((a, b) => a - b);
-  const q = (p: number) => v[Math.min(v.length - 1, Math.floor(p * v.length))] ?? 0;
-  return [q(0.25), q(0.5), q(0.75)];
+/** Primera posición de `valores` (ordenado) con valor >= v, y con valor > v. */
+function limites(valores: number[], v: number): [number, number] {
+  const buscar = (estricto: boolean) => {
+    let a = 0;
+    let b = valores.length;
+    while (a < b) {
+      const m = (a + b) >> 1;
+      if (estricto ? valores[m] <= v : valores[m] < v) a = m + 1;
+      else b = m;
+    }
+    return a;
+  };
+  return [buscar(false), buscar(true)];
 }
 
-/** El nivel 1-4 (cuartil del lugar entre los de su mes). */
+/** El nivel 1-4: el cuartil del lugar entre los lugares de España con datos ese mes. Los empates cuentan por la mitad
+ * (rango medio), así que iguales dan siempre el mismo nivel; sin datos (0 esperadas), 1. */
 export function nivelDe(esperadas: number, mes: number): Nivel {
-  const [a, b, c] = umbralesMes(mes);
-  return esperadas >= c ? 4 : esperadas >= b ? 3 : esperadas >= a ? 2 : 1;
+  const { valores } = delMes(mes);
+  if (esperadas <= 0 || !valores.length) return 1;
+  const [debajo, hasta] = limites(valores, esperadas);
+  const p = (debajo + hasta) / 2 / valores.length;
+  return p >= 0.75 ? 4 : p >= 0.5 ? 3 : p >= 0.25 ? 2 : 1;
 }
 
 export interface FilaLugarFauna {
@@ -86,14 +121,21 @@ export interface FilaLugarFauna {
   ccaa: string | null;
 }
 
+const fila = (x: Evaluado, mes: number, km = 0): FilaLugarFauna => ({
+  l: aLugarCerca(x.l, km, mes),
+  nivel: nivelDe(x.esperadas, mes),
+  ccaa: ccaaDeLugar(x.l),
+});
+
 /** Los lugares de una comunidad (o de toda España) en un mes, de más a menos especies esperadas. */
 export function listaLugares(zona: string | null, mes: number, max = 15): FilaLugarFauna[] {
-  return evaluados(mes)
-    .map((l) => ({ l, ccaa: ccaaDeLugar(l) }))
-    .filter((x) => !zona || x.ccaa === zona)
-    .sort((a, b) => b.l.esperadas - a.l.esperadas)
-    .slice(0, max)
-    .map((x) => ({ ...x, nivel: nivelDe(x.l.esperadas, mes) }));
+  const elegidos: Evaluado[] = [];
+  // la comunidad solo se calcula para los que se recorren hasta llenar la lista
+  for (const x of delMes(mes).orden) {
+    if (elegidos.length >= max || x.esperadas <= 0) break;
+    if (!zona || ccaaDeLugar(x.l) === zona) elegidos.push(x);
+  }
+  return elegidos.map((x) => fila(x, mes));
 }
 
 /** Los lugares a menos de `km` de un punto, con su nivel. */
@@ -101,6 +143,6 @@ export function listaCerca(lat: number, lon: number, mes: number, km: number, ma
   return lugaresCerca(lat, lon, mes, max, km).map((l) => ({
     l,
     ccaa: ccaaDeLugar(l),
-    nivel: nivelDe(l.esperadas, mes),
+    nivel: nivelDe(esperadasLugar(l, mes), mes),
   }));
 }

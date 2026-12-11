@@ -143,13 +143,13 @@ misma línea. El conmutador Luz/Fauna es un `<nav>` de dos enlaces con `aria-cur
 | Sección | Ruta | Qué responde | Contiene |
 |---|---|---|---|
 | **Dónde ir** | `/fauna` (pasa a ser lista del servidor) | ¿A qué lugar voy hoy, el finde o este mes? | Selector **Hoy · Este finde · Este mes** (enlaces `?cuando=hoy|finde|mes`), comunidad (GET) o «Cerca de mí» (JS), lista de lugares + mapa, fenómenos en temporada. |
-| **Mapa** | `/fauna/mapa` (la carta, con sus parámetros) | ¿Dónde se ve esta especie este mes? | La carta por cuadrícula actual. |
+| **Mapa** | `/fauna/carta` (la carta, con sus parámetros) | ¿Dónde se ve esta especie este mes? | La carta por cuadrícula actual. |
 | **Calendario** | `/fauna/calendario` | ¿Cuándo es la berrea, las grullas…? | Fenómenos por fecha; ficha de evento. |
 | **Más** | `/fauna/mas` (nueva) | — | Hides, Rarezas de la semana, Normas, «Qué veo aquí un día» (la herramienta cliente, en `/fauna/aqui`), Fuentes. |
 
-- Redirecciones (308, en `next.config.ts` o en la página): `/fauna?especie=…|mes=…` → `/fauna/mapa?…`;
+- Redirecciones (308, en `next.config.ts` o en la página): `/fauna?especie=…|mes=…` → `/fauna/carta?…`;
   `/fauna?modo=aqui&lat=…` y `/fauna?lat=…|zona=…` → `/fauna/aqui?…`; `/fauna?modo=finde` →
-  `/fauna?cuando=finde`; `/fauna?modo=donde` → `/fauna/mapa`. Hoy `/fauna/mapa` redirige a `/fauna`: se invierte.
+  `/fauna?cuando=finde`; `/fauna?modo=donde` → `/fauna/carta`. Hoy `/fauna/carta` redirige a `/fauna`: se invierte.
 - Con las secciones en el **path**, la navegación solo necesita `usePathname` (sin `useSearchParams`) y sale en el
   HTML estático: arregla G1.
 
@@ -756,22 +756,22 @@ Si 028c/028d no están en main al llegar a 030f/030g, esos PR dejan el hueco y l
 ### 030j — Fauna · Dónde ir, ficha de lugar, especie y evento (hecha)
 - Hecho (12-2026): `/fauna` es la lista del servidor (`?cuando=hoy|finde|mes`, `?ccaa=` o la cookie `rasante_ccaa`, que el
   proxy escribe también desde `/fauna`; `?cerca=lat,lon` con JS) con `FilaLugar` y los fenómenos en marcha, sin llamadas
-  a Open-Meteo. La carta está en `/fauna/mapa`; `/fauna/aqui` es la herramienta de cliente (y, con `?modo=finde`, «Este
+  a Open-Meteo. La carta está en `/fauna/carta`; `/fauna/aqui` es la herramienta de cliente (y, con `?modo=finde`, «Este
   finde» con previsión, que la 0033 daba por retirado: se conserva enlazado desde la lista del finde). Redirecciones en
   `features/fauna/redirecciones.ts` y `next.config.ts`. `aria-current` de la barra con las rutas finales. Fichas de
   lugar, especie y fenómeno con `VeredictoFauna` (misma caja que Luz, con la escala de fauna). La escala se calcula con
   los cuartiles de especies esperadas entre los lugares evaluados de España en el mes (`features/fauna/lista.ts`); la
-  portada la usa. Los lugares de fauna no llevan comunidad: se toma la del spot más cercano a menos de 80 km (decisión
+  portada la usa; la población son todos los lugares de España con datos (un punto de eBird por cuadrícula) y los empates cuentan por rango medio. La escala de la ficha de especie usa `escalaFilaDias` (mes frente a su mejor mes) a propósito: es una curva, no una población. `/fauna/mapa` redirige (307) a `/fauna/carta`: la antigua redirección permanente a `/fauna` está en la caché de los navegadores. Los nombres de especies sensibles no se destacan en las filas (`features/fauna/sensibles.ts`). Los lugares de fauna no llevan comunidad: se toma la del spot más cercano a menos de 80 km (decisión
   0034). Fuera `safaris`, `.ficha-veredicto` y `.num-fauna`. No hecho: «Cerca de mí» sin JS solo filtra por comunidad
   (no hay ubicación sin JS); `FichaEvento` (evento de un solo lugar) no cambia de orden.
-- Alcance: `/fauna` como lista del servidor con `?cuando=` y `FiltroZona`; la carta a `/fauna/mapa`; `/fauna/aqui`
+- Alcance: `/fauna` como lista del servidor con `?cuando=` y `FiltroZona`; la carta a `/fauna/carta`; `/fauna/aqui`
   para la herramienta cliente; redirecciones; `FilaLugar`; ficha de lugar, especie y evento con `Veredicto` y el
   orden nuevo. Clases heredadas (`calendario safaris espana`) fuera.
 - Ficheros: `src/app/fauna/{page,mapa/page,aqui/page}.tsx`, `src/app/fauna/{lugar,especie,evento}/*/page.tsx`,
   `src/features/fauna/*`, `src/features/consulta/resultados.ts` (lugares por comunidad), `next.config.ts`,
   `src/estilos/13-carta.css`, `14-rasante.css`, `e2e/carta.spec.ts`, `e2e/finde.spec.ts`, `e2e/fauna.spec.ts` (nuevo).
 - Criterios: `/fauna` sin JS lista lugares de una comunidad (e2e); las URLs viejas (`?modo=aqui|finde|donde`,
-  `?especie=`) redirigen a su sitio (test de cada una); la carta funciona en `/fauna/mapa` con sus parámetros;
+  `?especie=`) redirigen a su sitio (test de cada una); la carta funciona en `/fauna/carta` con sus parámetros;
   ninguna llamada a Open-Meteo desde `/fauna`.
 
 ### 030k — Consulta, plan y poda final

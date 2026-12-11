@@ -1,5 +1,6 @@
 // Fauna · Dónde ir (spec 030j): la lista del servidor, sin JavaScript, y las URLs antiguas.
 import { expect, test } from "@playwright/test";
+import { esSensible } from "../src/features/fauna/sensibles";
 
 test.describe("sin JavaScript", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
@@ -70,10 +71,10 @@ const REDIRECCIONES: [string, RegExp][] = [
   ["/fauna?zona=gallocanta&fecha=2026-11-08", /\/fauna\/aqui\?zona=gallocanta&fecha=2026-11-08$/],
   ["/fauna?modo=finde", /\/fauna\?cuando=finde$/],
   ["/fauna?modo=finde&lat=37.390&lon=-5.990&lugar=Sevilla&km=50", /\/fauna\?cuando=finde&cerca=37\.39,-5\.99$/],
-  ["/fauna?modo=donde&k=2474950&mes=10", /\/fauna\/mapa\?especie=2474950&mes=noviembre$/],
-  ["/fauna?especie=2474950&mes=noviembre", /\/fauna\/mapa\?especie=2474950&mes=noviembre$/],
-  ["/fauna?celda=10kmE335N206&z=9", /\/fauna\/mapa\?celda=10kmE335N206&z=9$/],
-  ["/?especie=2474950&mes=noviembre", /\/fauna\/mapa\?especie=2474950&mes=noviembre/],
+  ["/fauna?modo=donde&k=2474950&mes=10", /\/fauna\/carta\?especie=2474950&mes=noviembre$/],
+  ["/fauna?especie=2474950&mes=noviembre", /\/fauna\/carta\?especie=2474950&mes=noviembre$/],
+  ["/fauna?celda=10kmE335N206&z=9", /\/fauna\/carta\?celda=10kmE335N206&z=9$/],
+  ["/?especie=2474950&mes=noviembre", /\/fauna\/carta\?especie=2474950&mes=noviembre/],
 ];
 for (const [desde, hacia] of REDIRECCIONES) {
   test(`redirige ${desde}`, async ({ page }) => {
@@ -82,8 +83,8 @@ for (const [desde, hacia] of REDIRECCIONES) {
   });
 }
 
-test("la carta funciona en /fauna/mapa con sus parámetros", async ({ page }) => {
-  await page.goto("/fauna/mapa?mes=abril");
+test("la carta funciona en /fauna/carta con sus parámetros", async ({ page }) => {
+  await page.goto("/fauna/carta?mes=abril");
   await expect(page.locator(".carta-mapa[data-listo=si]")).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole("button", { name: "abril" })).toHaveAttribute("aria-pressed", "true");
 });
@@ -103,4 +104,34 @@ test("la ficha del lugar tiene veredicto con escala", async ({ page, request }) 
   await expect(page.locator(".veredicto-fauna")).toBeVisible();
   await expect(page.locator(".veredicto-fauna h1")).toBeVisible();
   await expect(page.locator(".barra-inferior a[aria-current=page]")).toHaveText("Dónde ir");
+});
+
+test("/fauna/mapa redirige a /fauna/carta con una redirección temporal (307), con sus parámetros", async ({
+  request,
+}) => {
+  const r = await request.get("/fauna/mapa?especie=2474950&mes=abril", { maxRedirects: 0 });
+  expect(r.status()).toBe(307);
+  expect(r.headers()["location"]).toMatch(/\/fauna\/carta\?especie=2474950&mes=abril$/);
+});
+
+test("ética (0011): las especies sensibles no se destacan en las listas de lugares", async ({ request }) => {
+  expect(esSensible("Lynx pardinus")).toBe(true);
+  expect(esSensible("Gypaetus barbatus")).toBe(true);
+  expect(esSensible("Grus grus")).toBe(false);
+  const SENSIBLE =
+    /lince|oso pardo|lobo|urogallo|águila imperial|quebrantahuesos|desmán|cigüeña negra|sisón|tortuga mora/i;
+  for (const url of [
+    "/fauna",
+    "/fauna?cuando=mes",
+    "/fauna?cerca=37.00,-6.40",
+    "/fauna?cerca=42.60,-0.50",
+    "/fauna?cerca=38.50,-3.50",
+  ]) {
+    const html = await (await request.get(url)).text();
+    const lista = html.slice(
+      html.indexOf("lista-lugares-fauna"),
+      html.indexOf("</ol>", html.indexOf("lista-lugares-fauna")),
+    );
+    expect(lista, url).not.toMatch(SENSIBLE);
+  }
 });

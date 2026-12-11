@@ -53,7 +53,12 @@ export default function FiltroZona({
     <details className="filtro-zona">
       <summary>{resumen}</summary>
       <div className="filtro-zona-cuerpo">
-        <form action={accion} method="get" aria-label="Spots por comunidad" onSubmit={(e) => js && e.preventDefault()}>
+        <form
+          action={accion}
+          method="get"
+          aria-label={accion === "/fauna" ? "Lugares por comunidad" : "Spots por comunidad"}
+          onSubmit={(e) => js && e.preventDefault()}
+        >
           {accion === "/buscar" && <input type="hidden" name="que" value="luz" />}
           {fecha && <input type="hidden" name="cuando" value={fecha} />}
           {momento && <input type="hidden" name="momento" value={momento} />}

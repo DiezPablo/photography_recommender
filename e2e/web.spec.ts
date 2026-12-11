@@ -49,7 +49,7 @@ test("fauna en España: luz, tiempo y especies (o aviso sin datos)", async ({ pa
 
 test("«Buscar especie» de España lleva a la carta con la especie y el mes (D8)", async ({ page }) => {
   await page.goto("/fauna?modo=donde&k=2474950&mes=10");
-  await expect(page).toHaveURL(/\/fauna\/mapa\?especie=2474950&mes=noviembre$/);
+  await expect(page).toHaveURL(/\/fauna\/carta\?especie=2474950&mes=noviembre$/);
 });
 
 test("fauna en España: buscar un lugar y lugares cerca", async ({ page, request }) => {
@@ -164,9 +164,9 @@ test("safaris retirados de esta versión: sus páginas llevan a la portada y sus
     await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(\?.*)?$/);
     await expect(page.locator("h1")).toHaveText("¿Cuándo tienes tiempo?");
   }
-  // la carta de fauna tuvo /fauna/mapa y /fauna/especie: no se confunden con las de safaris
-  await page.goto("/fauna/mapa");
-  await expect(page).toHaveURL(/\/fauna\/mapa$/);
+  // la carta de fauna tuvo /fauna/carta y /fauna/especie: no se confunden con las de safaris
+  await page.goto("/fauna/carta");
+  await expect(page).toHaveURL(/\/fauna\/carta$/);
   for (const f of ["/migracion.ics", "/recientes.xml", "/buscar.json", "/datos/safaris_indice.json"])
     expect((await request.get(f)).status()).toBe(404);
   // ni la cabecera ni el pie enlazan ya a los safaris

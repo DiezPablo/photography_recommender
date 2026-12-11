@@ -1,5 +1,6 @@
 // Ficha de una especie en España: cuándo se ve (curva del año), dónde (mejores lugares), sus momentos especiales,
 // a qué hora está activa, cómo fotografiarla, hides y salidas, y lo visto estos días. ISR, una vez al día.
+import { esSensible } from "@/features/fauna/sensibles";
 import VeredictoFauna from "@/features/fauna/VeredictoFauna";
 import { escalaCuartil, escalaFilaDias } from "@/features/escala";
 import type { Metadata } from "next";
@@ -34,18 +35,6 @@ export function generateStaticParams() {
 }
 
 const GRUPO: Record<string, string> = { Aves: "Ave", Mammalia: "Mamífero", Reptilia: "Reptil", Amphibia: "Anfibio" };
-// especies que se persiguen o se cogen: nada reciente con lugar (como en el pipeline)
-const SENSIBLES = new Set([
-  "Lynx pardinus",
-  "Ursus arctos",
-  "Canis lupus",
-  "Galemys pyrenaicus",
-  "Testudo graeca",
-  "Testudo hermanni",
-  "Mustela lutreola",
-  "Aquila adalberti",
-  "Tetrao urogallus",
-]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { clave } = await params;
@@ -78,7 +67,7 @@ export default async function PaginaEspecie({ params }: Props) {
   const foto = fotografiaDe(e.c);
   const act = actividadDe(e.c);
   const hides = hidesDe(e.c);
-  const sensible = e.c ? SENSIBLES.has(e.c) : false;
+  const sensible = esSensible(e.c);
   const recientes = sensible ? [] : recientesDe(e.c).slice(0, 8);
   const tramos = ["de noche", "al amanecer y al atardecer", "de día"];
   return (
@@ -102,7 +91,7 @@ export default async function PaginaEspecie({ params }: Props) {
         detalle={`${e.c ?? ""} · registrada en ${curva.celdas.toLocaleString("es-ES")} cuadrículas de 10 km de España`}
       >
         <p>
-          <Link className="boton" href={`/fauna/mapa?especie=${clave}`}>
+          <Link className="boton" href={`/fauna/carta?especie=${clave}`}>
             Verla en el mapa
           </Link>
         </p>

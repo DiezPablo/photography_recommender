@@ -2,7 +2,7 @@
 // de un punto) para hoy, este finde o este mes, y los fenómenos de fauna en marcha. Funciona sin JavaScript (decisión
 // 0014); la comunidad se recuerda en la cookie `rasante_ccaa` (la escribe el proxy). Sin previsión del tiempo: es lo
 // que suele verse en el mes (la herramienta con tiempo está en /fauna/aqui). Las URLs antiguas (?modo=, ?especie=…) se
-// redirigen: la carta vive en /fauna/mapa.
+// redirigen: la carta vive en /fauna/carta.
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -121,7 +121,7 @@ export default async function DondeIrFauna({ searchParams }: Props) {
       </section>
 
       <p className="nota-pie">
-        <Link href="/fauna/mapa">Ver el mapa →</Link> · <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
+        <Link href="/fauna/carta">Ver el mapa →</Link> · <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
       </p>
     </main>
   );

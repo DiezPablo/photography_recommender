@@ -5,6 +5,7 @@ import "server-only";
 import { leerDatos } from "@/lib/datos";
 import { celda, celdasEnRadio, centroCelda } from "@/lib/rejilla";
 import { distanciaKm } from "@/lib/fechas";
+import { esSensible } from "@/features/fauna/sensibles";
 import { ZONAS_ESPANA, type BloqueEspana, type LugarFauna, type ObsReciente } from "@/features/fauna/zonas";
 
 export interface Espana {
@@ -241,7 +242,6 @@ export const REGISTROS_RAREFACCION = 100;
 
 /** Los lugares más cercanos al punto (hasta maxKm) con lo que hay en sus cuadrículas en el mes (0-11). */
 export function lugaresCerca(lat: number, lon: number, mes: number, max = 12, maxKm = 30): LugarCerca[] {
-  const e = cargarEspana();
   // de los puntos de eBird, uno por cuadrícula de 10 km: los de una misma cuadrícula tienen los mismos datos y en
   // una ciudad llenaban la lista de plazas (Retiro sale; Plaza del Carmen, no). Se queda aquel al que más se está
   // yendo (listas de eBird en 30 días, spec 021) y, a igualdad o sin ese dato, el de más especies
@@ -277,48 +277,62 @@ export function lugaresCerca(lat: number, lon: number, mes: number, max = 12, ma
   return [...elegidos, ...cerca.filter((x) => !elegidos.includes(x))]
     .slice(0, max)
     .sort((a, b) => a.km - b.km)
-    .map(({ l, km }) => {
-      const porGrupo = new Map<string, { k: string; v: number }[]>();
-      const vistas = new Set<string>();
-      // la mayor proporción de cada especie en las cuadrículas del lugar, para la rarefacción
-      const proporcion = new Map<string, number>();
-      for (const c of celdasDe(l)) {
-        const d = e?.celdas[c];
-        if (!d) continue;
-        for (const [k, meses] of Object.entries(d.e)) {
-          const v = meses[mes];
-          if (v) proporcion.set(k, Math.max(proporcion.get(k) ?? 0, v / 1000));
-          if (!v || vistas.has(k)) continue;
-          // las invasoras cuentan en el total pero no se destacan
-          if (e?.especies[k]?.estado === "invasora") {
-            vistas.add(k);
-            continue;
-          }
-          vistas.add(k);
-          const clase = e?.especies[k]?.clase ?? "Aves";
-          const n = d.m[clase]?.[mes] ?? 0;
-          const lista = porGrupo.get(clase) ?? [];
-          lista.push({ k, v: (v * n) / (n + 100) });
-          porGrupo.set(clase, lista);
-        }
-      }
-      const listas = [...porGrupo.values()].map((xs) => xs.sort((a, b) => b.v - a.v));
-      const destacadas: string[] = [];
-      for (let i = 0; destacadas.length < 4 && listas.some((xs) => xs[i]); i++)
-        for (const xs of listas)
-          if (xs[i] && destacadas.length < 4)
-            destacadas.push(e?.especies[xs[i].k]?.n ?? e?.especies[xs[i].k]?.c ?? xs[i].k);
-      const esperadas = [...proporcion.values()].reduce((a, p) => a + 1 - (1 - p) ** REGISTROS_RAREFACCION, 0);
-      const listas7 = actividadPunto(l.id)?.l7;
-      return {
-        ...l,
-        km: Math.round(km * 10) / 10,
-        especies: vistas.size,
-        esperadas: Math.round(esperadas * 10) / 10,
-        destacadas,
-        ...(listas7 ? { listas7 } : {}),
-      };
-    });
+    .map(({ l, km }) => aLugarCerca(l, km, mes));
+}
+
+/** Lo que hay en un lugar en el mes (0-11): especies, esperadas, las destacadas y la actividad de eBird. Nunca destaca
+ * una especie sensible (decisión 0011): cuentan en el total, pero no se nombran. */
+export function aLugarCerca(l: LugarFauna, km: number, mes: number): LugarCerca {
+  const e = cargarEspana();
+  const porGrupo = new Map<string, { k: string; v: number }[]>();
+  const vistas = new Set<string>();
+  for (const c of celdasDe(l)) {
+    const d = e?.celdas[c];
+    if (!d) continue;
+    for (const [k, meses] of Object.entries(d.e)) {
+      const v = meses[mes];
+      if (!v || vistas.has(k)) continue;
+      vistas.add(k);
+      // las invasoras y las sensibles cuentan en el total pero no se destacan
+      if (e?.especies[k]?.estado === "invasora" || esSensible(e?.especies[k]?.c)) continue;
+      const clase = e?.especies[k]?.clase ?? "Aves";
+      const n = d.m[clase]?.[mes] ?? 0;
+      const lista = porGrupo.get(clase) ?? [];
+      lista.push({ k, v: (v * n) / (n + 100) });
+      porGrupo.set(clase, lista);
+    }
+  }
+  const listas = [...porGrupo.values()].map((xs) => xs.sort((a, b) => b.v - a.v));
+  const destacadas: string[] = [];
+  for (let i = 0; destacadas.length < 4 && listas.some((xs) => xs[i]); i++)
+    for (const xs of listas)
+      if (xs[i] && destacadas.length < 4)
+        destacadas.push(e?.especies[xs[i].k]?.n ?? e?.especies[xs[i].k]?.c ?? xs[i].k);
+  const listas7 = actividadPunto(l.id)?.l7;
+  return {
+    ...l,
+    km: Math.round(km * 10) / 10,
+    especies: vistas.size,
+    esperadas: Math.round(esperadasLugar(l, mes) * 10) / 10,
+    destacadas,
+    ...(listas7 ? { listas7 } : {}),
+  };
+}
+
+/** Especies que se esperarían en el lugar con 100 registros (rarefacción): la mayor proporción de cada especie en sus
+ * cuadrículas. Sin redondear; es lo que ordena y da el nivel de la escala (features/fauna/lista.ts). */
+export function esperadasLugar(l: LugarFauna, mes: number): number {
+  const e = cargarEspana();
+  const proporcion = new Map<string, number>();
+  for (const c of celdasDe(l)) {
+    const d = e?.celdas[c];
+    if (!d) continue;
+    for (const [k, meses] of Object.entries(d.e)) {
+      const v = meses[mes];
+      if (v) proporcion.set(k, Math.max(proporcion.get(k) ?? 0, v / 1000));
+    }
+  }
+  return [...proporcion.values()].reduce((a, p) => a + 1 - (1 - p) ** REGISTROS_RAREFACCION, 0);
 }
 
 /** Hasta dónde se nombra el espacio protegido más cercano («a 29 km de Tablas de Daimiel») y, más cerca, hasta

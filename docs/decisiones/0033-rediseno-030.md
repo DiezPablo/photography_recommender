@@ -7,7 +7,7 @@ Decisión:
 - Luz tiene cuatro secciones: Hoy (selector de 0029, sin cambios) · **Noche** (`/luz/noche`, que reúne lo
   nocturno; es una sección, no un modo, como pide la 0032) · Calendario · Más.
 - Fauna abre en **Dónde ir** (`/fauna`, lista del servidor con Hoy · Este finde · Este mes); la carta pasa a
-  `/fauna/mapa` y «Este finde» de cliente se retira.
+  `/fauna/carta` y «Este finde» de cliente se retira.
 - Toda valoración usa la misma escala de cuatro peldaños (forma + palabra + color) y los motivos los tres
   estados de la 0030; nunca caracteres ✓ ~ ✗ ni color solo.
 - Tres temas: automático/claro/oscuro y **rojo** para el campo, aplicable sin JS en la página.
