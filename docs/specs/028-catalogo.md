@@ -13,13 +13,13 @@ catálogo y ~90 nocturnos. La visión dice que el catálogo es el activo: con es
 voy?» tiene respuesta cerca de casa.
 
 Freno: el cupo de Open-Meteo está al límite (~9 900 de 10 000 llamadas diarias tras el PR #49). Por eso los
-sitios añadidos entran **sin previsión** (decisión 0031): los nocturnos ahora y los de paisaje en 028e. En los
+sitios añadidos entran **sin previsión** (decisión 0032): los nocturnos ahora y los de paisaje en 028e. En los
 nocturnos no hay nada de meteo, ni ahora ni después: ni Open-Meteo, ni climatología, ni enlaces a otro spot «para
 las nubes». Para saber cuándo se ve el núcleo desde el sitio, la ficha enlaza a «La Vía Láctea aquí» (spec 029,
 `/luz/via-lactea`) con sus coordenadas.
 
 ## Filtro de necesidad
-- Modo Luz (la noche va dentro, decisión 0031); una tarde, un finde, un viaje con noches sin luna.
+- Modo Luz (la noche va dentro, decisión 0032); una tarde, un finde, un viaje con noches sin luna.
 - No choca con los no-objetivos: no calcula encuadres. «Sobre un objeto» ya existe (excepción 0027) y aquí solo
   se enlaza. Sin IA. Sin backend: Actions calcula y la release `datos` guarda.
 - Lo que ya hay a medias: `luz.idoneidad.noche` (cielo + sur, spec 013), las zonas Starlight (`eventos.json`),

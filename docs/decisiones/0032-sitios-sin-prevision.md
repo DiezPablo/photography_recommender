@@ -1,4 +1,4 @@
-# 0031 — Sitios sin previsión en Luz; la noche es una marca, no un modo
+# 0032 — Sitios sin previsión en Luz; la noche es una marca, no un modo
 Fecha: 2026-12-11 · Estado: vigente (amplía la 0006 y la 0018)
 Contexto: el catálogo de Luz son los ~1 500 spots que salen del descubrimiento, todos con previsión, y el cupo
 de Open-Meteo ya está al límite (~9 900 de 10 000 llamadas al día). Pablo quiere sumar sitios de cuatro mapas de

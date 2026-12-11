@@ -1,0 +1,54 @@
+# Rejilla de clases de Bortle de España (spec 029a): muestrea el atlas de D. Lorenz → cielo_rejilla.json.
+# Solo a mano hasta que se resuelva la licencia del atlas (pregunta 1 de la spec 029): sin «publicar», la rejilla
+# queda como artefacto del job y no sale a la release «datos».
+name: Luz · cielo (rejilla de Bortle)
+
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Subir la rejilla a la release «datos» (solo con permiso del autor del atlas)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cielo
+  cancel-in-progress: false
+
+jobs:
+  cielo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e .
+
+      - uses: actions/cache@v6
+        with:
+          path: cache/lp
+          key: lp-teselas-2025
+      - name: Rejilla
+        run: |
+          .github/scripts/bajar_dato.sh spots.geojson public/datos/spots.geojson
+          python -m rasante cielo-rejilla --salida salida/cielo_rejilla.json --resumen "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cielo_rejilla
+          path: salida/cielo_rejilla.json
+
+      - name: Publicar
+        if: inputs.publicar
+        run: .github/scripts/publicar_release.sh "Rejilla de cielo $(date -u +%Y-%m-%d)" salida/cielo_rejilla.json
