@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { activoEnMes, cargarEventos, fechaCorta, MESES, mesDe, rutaEvento } from "@/features/eventos/datos";
+import Agenda from "@/features/eventos/componentes/Agenda";
+import { activoEnMes, anoDelMes, cargarEventos, MESES } from "@/features/eventos/datos";
 import { fenomenosFauna } from "@/features/fauna/eventoFauna";
 
 export const metadata: Metadata = {
@@ -40,11 +41,7 @@ export default function CalendarioFauna() {
       {MESES.map((nombre, m) => {
         // el mes en curso primero: el calendario empieza por lo que se puede ir a ver ya
         const mes = (mesHoy + m) % 12;
-        const activos = fauna
-          .filter((e) => activoEnMes(e, mes))
-          .sort(
-            (a, b) => Number(mesDe(b.pico) === mes) - Number(mesDe(a.pico) === mes) || a.nombre.localeCompare(b.nombre),
-          );
+        const activos = fauna.filter((e) => activoEnMes(e, mes));
         if (!activos.length) return null;
         return (
           <section key={mes} className="seccion mes-fauna" id={MESES[mes]} aria-labelledby={`t-${MESES[mes]}`}>
@@ -52,17 +49,13 @@ export default function CalendarioFauna() {
               {MESES[mes]}
               {mes === mesHoy ? " · ahora" : ""}
             </h2>
-            <ul className="lista-cercanos">
-              {activos.map((e) => (
-                <li key={e.id}>
-                  <Link href={rutaEvento(e)}>{e.nombre}</Link>
-                  <small>
-                    {e.provincia ? `${e.provincia} · ` : ""}del {fechaCorta(e.desde)} al {fechaCorta(e.hasta)}
-                    {mesDe(e.pico) === mes ? " · en su mejor momento" : ""}
-                  </small>
-                </li>
-              ))}
-            </ul>
+            <Agenda
+              eventos={activos}
+              categorias={eventos!.categorias}
+              mes={mes}
+              ano={anoDelMes(eventos!, mes)}
+              nivel={3}
+            />
           </section>
         );
       })}

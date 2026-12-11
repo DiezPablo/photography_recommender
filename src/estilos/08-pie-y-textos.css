@@ -76,3 +76,23 @@
   background: var(--acento-suave);
   color: var(--acento);
 }
+
+/* Tabla de fuentes en móvil: cada fila en dos líneas (uso y fuente) en vez de desbordar la pantalla (030i) */
+@media (max-width: 640px) {
+  .prosa .tabla-fuentes,
+  .prosa .tabla-fuentes tbody,
+  .prosa .tabla-fuentes tr,
+  .prosa .tabla-fuentes th,
+  .prosa .tabla-fuentes td {
+    display: block;
+    width: 100%;
+  }
+  .prosa .tabla-fuentes th {
+    white-space: normal;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .prosa .tabla-fuentes td {
+    overflow-wrap: anywhere;
+  }
+}

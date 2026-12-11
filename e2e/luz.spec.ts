@@ -270,8 +270,8 @@ test("calendario: el cielo del mes, eventos de naturaleza y ficha de evento", as
   await page.locator(".meses").getByRole("link", { name: "oct" }).click();
   await expect(page).toHaveURL(/\/luz\/calendario\/octubre$/);
   // paisaje y fauna van separados: la berrea no está en el calendario del paisaje, que enlaza al de fauna
-  await expect(page.locator(".tarjeta-evento", { hasText: "Otoño en Ordesa" })).toBeVisible();
-  await expect(page.locator(".tarjeta-evento", { hasText: "Berrea" })).toHaveCount(0);
+  await expect(page.locator(".agenda-evento", { hasText: "Otoño en Ordesa" })).toBeVisible();
+  await expect(page.locator(".agenda-evento", { hasText: "Berrea" })).toHaveCount(0);
   await expect(page.locator(".aviso-fauna")).toContainText("Fauna en octubre");
   await mapaListo(page);
   await expect(page.locator(".leaflet-overlay-pane path").first()).toBeVisible();
@@ -294,7 +294,7 @@ test("calendario sin JavaScript: meses y eventos son enlaces", async ({ browser,
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
   await page.goto("/luz/calendario/abril");
-  await expect(page.locator(".tarjeta-evento", { hasText: "Cerezos en flor del Valle del Jerte" })).toBeVisible();
+  await expect(page.locator(".agenda-evento", { hasText: "Cerezos en flor del Valle del Jerte" })).toBeVisible();
   await page.getByRole("link", { name: "Cerezos en flor del Valle del Jerte" }).click();
   await expect(page).toHaveURL(/\/luz\/evento\/cerezo-jerte$/);
   await expect(page.locator(".entradilla")).toBeVisible();

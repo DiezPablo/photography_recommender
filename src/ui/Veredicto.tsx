@@ -19,7 +19,8 @@ export default function Veredicto({
 }: {
   rotulo: string;
   nombre: string;
-  miniatura?: { src: string; alt: string } | null;
+  /** decorativa (`alt` vacío): el nombre ya está al lado; el crédito de Commons va visible bajo la foto */
+  miniatura?: { src: string; credito?: { autor: string; licencia: string; enlace: string } } | null;
   nota?: number;
   kicker?: string;
   /** «Atardecer de hoy» */
@@ -39,8 +40,19 @@ export default function Veredicto({
       <div className="veredicto-nombre">
         <h1>{nombre}</h1>
         {miniatura && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={miniatura.src} alt={miniatura.alt} width={72} height={72} fetchPriority="high" />
+          <figure className="veredicto-foto">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={miniatura.src} alt="" width={72} height={72} fetchPriority="high" />
+            {miniatura.credito && (
+              <figcaption>
+                ©{" "}
+                <a href={miniatura.credito.enlace} target="_blank" rel="noopener">
+                  {miniatura.credito.autor}
+                </a>{" "}
+                · {miniatura.credito.licencia || "ver licencia"}
+              </figcaption>
+            )}
+          </figure>
         )}
       </div>
       {nota !== undefined && titulo ? (

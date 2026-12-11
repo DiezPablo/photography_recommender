@@ -122,7 +122,7 @@ texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
 - **CalendarioNoches**: meses en 7 columnas (lunes primero), casillas de 44 px con número e icono de estado; hoy
   con anillo; leyenda arriba; línea de nubes por mes debajo; meses vacíos seguidos en una sola línea. Tres meses en
   móvil, doce en escritorio.
-- **Agenda**: eventos por fecha y semana, con icono y nombre de categoría y «Dónde verlo →».
+- **Agenda** (030i): eventos por fecha y semana (los que ya están en marcha, primero), con icono y nombre de categoría y «Dónde verlo →»; el enlace es el nombre y toda la fila es clicable.
 - **TarjetaSeccion**: enlace-bloque con icono, título y una línea (Noche, Más).
 - **Portada** (030e): `nav.cuando` con cuatro pastillas, `.tarjeta-plan` (cifra, nombre, momento, motivo, miniatura 72 px a la derecha) para luz y fauna, línea «Esta noche» y «En temporada»; lee la cookie `rasante_ccaa`.
 - **Rótulo** (`.rotulo`) y **nota al pie** (`.nota-pie`) como antes.

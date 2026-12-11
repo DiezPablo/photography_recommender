@@ -69,7 +69,7 @@ export default function FichaEvento({ e }: { e: EventoNaturaleza }) {
 
       <div className="ficha-grid">
         <section className="seccion">
-          <h2 className="rotulo">Dónde</h2>
+          <h2 className="rotulo">Dónde verlo</h2>
           <MapaEventos
             eventos={[
               { id: e.id, nombre: e.nombre, lat: e.lat, lon: e.lon, radio_km: e.radio_km, categoria: e.categoria },
@@ -87,6 +87,21 @@ export default function FichaEvento({ e }: { e: EventoNaturaleza }) {
               </span>
             )}
           </p>
+          {spots.length > 0 && (
+            <>
+              <h3 className="subtitulo-ficha">Spots en la zona</h3>
+              <ul className="lista-cercanos">
+                {spots.map((s) => (
+                  <li key={s.id}>
+                    <Link href={`/luz/spot/${s.id}`}>{s.nombre}</Link>
+                    <small>
+                      {s.tipo ? `${s.tipo} · ` : ""}a {Math.round(s.km)} km
+                    </small>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
         <section className="seccion">
           <h2 className="rotulo">Para la foto</h2>
@@ -122,22 +137,6 @@ export default function FichaEvento({ e }: { e: EventoNaturaleza }) {
       </div>
 
       <ClimaSpot lat={e.lat} lon={e.lon} mes={mesDe(e.pico)} titulo="El tiempo habitual en la zona" />
-
-      {spots.length > 0 && (
-        <section className="seccion">
-          <h2 className="rotulo">Spots en la zona</h2>
-          <ul className="lista-cercanos">
-            {spots.map((s) => (
-              <li key={s.id}>
-                <Link href={`/luz/spot/${s.id}`}>{s.nombre}</Link>
-                <small>
-                  {s.tipo ? `${s.tipo} · ` : ""}a {Math.round(s.km)} km
-                </small>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
     </main>
   );
 }

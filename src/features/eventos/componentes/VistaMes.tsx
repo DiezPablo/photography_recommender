@@ -6,7 +6,7 @@ import AvisoAurora from "@/features/eventos/componentes/AvisoAurora";
 import MapaEventos from "@/ui/mapa/MapaEventos";
 import MejoresZonasMes from "@/features/clima/componentes/MejoresZonasMes";
 import { rutaHabitual } from "@/features/clima/habitual";
-import TarjetaEvento from "@/features/eventos/componentes/TarjetaEvento";
+import Agenda from "@/features/eventos/componentes/Agenda";
 import NavMeses from "@/features/eventos/componentes/NavMeses";
 import {
   activoEnMes,
@@ -14,7 +14,6 @@ import {
   rutaCalendario,
   anoDelMes,
   avisoAurora,
-  type Categoria,
   type Eventos,
   fechaCorta,
   fechaLarga,
@@ -23,8 +22,6 @@ import {
   TEXTO_AURORA,
   TEXTO_CALIDAD,
 } from "@/features/eventos/modelo";
-
-const ORDEN_CATEGORIAS: Categoria[] = ["flora", "otono", "paisaje", "agua", "nieve"];
 
 export default function VistaMes({ eventos, mes, mesHoy }: { eventos: Eventos; mes: number; mesHoy: number }) {
   const ano = anoDelMes(eventos, mes);
@@ -45,9 +42,6 @@ export default function VistaMes({ eventos, mes, mesHoy }: { eventos: Eventos; m
   const fauna = eventos.naturaleza
     .filter((e) => ambito(e) === "fauna" && activoEnMes(e, mes))
     .sort((a, b) => Number(mesDe(b.pico) === mes) - Number(mesDe(a.pico) === mes));
-  const porCategoria = ORDEN_CATEGORIAS.map((c) => ({ c, lista: activos.filter((e) => e.categoria === c) })).filter(
-    (g) => g.lista.length,
-  );
 
   return (
     <>
@@ -178,18 +172,9 @@ export default function VistaMes({ eventos, mes, mesHoy }: { eventos: Eventos; m
         <h2 className="rotulo" id="naturaleza">
           En el paisaje · {activos.length} {activos.length === 1 ? "evento" : "eventos"}
         </h2>
-        {porCategoria.map(({ c, lista }) => (
-          <div key={c} className="grupo-categoria">
-            <h3 className={`titulo-categoria cat-${c}`}>
-              <span className="punto-cat" aria-hidden /> {eventos.categorias[c]}
-            </h3>
-            <div className="rejilla-eventos">
-              {lista.map((e) => (
-                <TarjetaEvento key={e.id} evento={e} categorias={eventos.categorias} mes={mes} />
-              ))}
-            </div>
-          </div>
-        ))}
+        {activos.length > 0 && (
+          <Agenda eventos={activos} categorias={eventos.categorias} mes={mes} ano={ano} nivel={3} />
+        )}
         {!activos.length && <p>Ningún evento de la lista este mes.</p>}
         <p className="nota-pie">
           Fechas habituales: cada año cambian con el tiempo (un invierno frío retrasa la floración, una sequía deja las

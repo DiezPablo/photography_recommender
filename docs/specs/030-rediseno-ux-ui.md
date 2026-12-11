@@ -738,7 +738,14 @@ Si 028c/028d no están en main al llegar a 030f/030g, esos PR dejan el hueco y l
   queda visible sin JS (027a) y con JS el veredicto dice «Atardecer de mañana»; ninguna imagen de fondo bajo texto;
   `page.tsx` de la ficha por debajo de 250 líneas; criterios de 027d y 028 en verde.
 
-### 030i — Luz · Calendario, evento, avisos, método
+### 030i — Luz · Calendario, evento, avisos, método (hecha)
+- Hecho (12-2026): `Agenda` (`features/eventos/componentes/Agenda.tsx`, lógica en `agenda.ts`) en `/luz/calendario/[mes]` y
+  `/fauna/calendario`: por semana, «Ya en marcha» primero, icono y nombre de categoría, «Dónde verlo →»; ficha de evento con
+  «Dónde verlo» (mapa y spots) antes de «Para la foto»; Avisos con el botón en la primera pantalla; Método con índice y
+  sin desbordamiento (la tabla de fuentes se apila en móvil). Del revisor de 030h: crédito visible de Commons bajo la
+  miniatura del veredicto (`alt` vacío); `AbrirFragmento` restablece el veredicto; E2E de sitio sin previsión forzado
+  con `RASANTE_PRUEBA_SIN_PREVISION` (solo en `playwright.config.ts`); el cielo de `NocheAqui` en texto. «En el cielo»
+  del mes sigue en su orden (lunas, Vía Láctea, meteoros, eclipses).
 - Alcance: `Agenda` en `/luz/calendario` y `/fauna/calendario`; ficha de evento con «Dónde verlo» primero; avisos
   con el botón primero; método con índice.
 - Ficheros: `src/features/eventos/componentes/{VistaMes,FichaEvento,Agenda}.tsx`, `src/app/luz/{calendario,alertas,metodo}/page.tsx`,
