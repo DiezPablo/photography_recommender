@@ -31,8 +31,12 @@ del mundo que traía este repo se retiraron de la versión (decisión 0021).
 - `src/`: web Next.js 16 App Router (`app/` rutas finas, `features/<área>/`, `ui/`, `lib/`, `estilos/`).
 - `.github/workflows/`: `luz_*.yml` (con `luz_acceso.yml`, mensual), `fauna_*.yml`, `revision.yml` (datos escritos a mano), `pruebas.yml`.
 
+## Cómo trabajar (decisión 0028; detalle en `docs/flujo-de-trabajo.md`)
+- La sesión principal coordina y delega: `producto` (Opus) escribe specs, `implementador` (Sonnet) programa y abre
+  el PR con auto-merge, `datos` analiza, `verificador` (Haiku) prueba, `revisor` revisa specs grandes.
+- No programes ni leas logs, diffs o datos en la sesión principal: pásalo al subagente que toque.
+
 ## Probar
 - `make check` (ruff, pytest sin red, tsc, ESLint, Prettier). E2E: `npm run build && npx playwright test`.
-- Delega la ejecución de pruebas en el subagente `verificador` para no llenar el contexto de logs.
 - En el contenedor: Playwright sirve en la IP de la máquina; Python necesita
   `REQUESTS_CA_BUNDLE=/root/.ccr/ca-bundle.crt`. Commons/Overpass/GBIF limitan: el cálculo real va en Actions.

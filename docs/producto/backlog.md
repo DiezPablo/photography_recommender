@@ -1,7 +1,7 @@
 # Backlog
 
 Una línea por spec, en orden de prioridad. Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecha.
-Lo crea y reordena `/producto`; lo marca como hecho `/implementar`.
+Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` (decisión 0028).
 
 ## Ahora
 - [x] 001 — Consolidación en photography_recommender (`docs/specs/001-consolidacion.md`): todas las specs de su §4 hechas

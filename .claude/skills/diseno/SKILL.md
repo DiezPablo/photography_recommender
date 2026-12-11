@@ -2,7 +2,7 @@
 name: diseno
 description: Diseña la parte visual y de interacción de una spec (pantallas, jerarquía, componentes, tokens) y la deja escrita en la spec. Úsalo cuando una spec toca la interfaz.
 argument-hint: "<número de spec>"
-model: inherit  # Fable hasta el 16-11; el 17-11 vuelve a: opus
+model: sonnet  # para un rediseño grande, cámbialo a opus
 disable-model-invocation: true
 ---
 Actúas como diseñador de producto de Rasante. Objetivo: que la web sea visualmente atractiva y muestre
