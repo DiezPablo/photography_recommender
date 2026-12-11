@@ -16,6 +16,7 @@ import Ranking from "@/features/spots/componentes/Ranking";
 import MapaPlegable from "@/ui/mapa/MapaPlegable";
 import { TOP_HTML } from "@/features/spots/ranking";
 import { MESES } from "@/lib/fechas";
+import { IconoMomento } from "@/ui/Iconos";
 
 const CUANTOS: Record<TipoHabitual, [string, string]> = {
   amanecer: ["cuántos amaneceres", "salen buenos"],
@@ -31,21 +32,21 @@ export default function VistaHabitual({ mes, tipo }: { mes: number; tipo: TipoHa
     <main className="portada habitual">
       <div className="columna">
         <header className="titular">
-          <p className="rotulo">Lo habitual · sin previsión</p>
           <h1>
             {NOMBRE_HABITUAL[tipo]} en {MESES[mes]}: dónde suele ir mejor
           </h1>
           <p className="entradilla">
-            La previsión llega a cinco días. Para cualquier otra fecha, esto es lo que suele pasar: {CUANTOS[tipo][0]}{" "}
-            de {MESES[mes]} {CUANTOS[tipo][1]} en la zona de cada spot
+            Sin previsión (llega a cinco días), esto es lo que suele pasar: {CUANTOS[tipo][0]} de {MESES[mes]}{" "}
+            {CUANTOS[tipo][1]} en la zona de cada spot
             {clima ? ` (${clima.desde.slice(0, 4)}-${clima.hasta.slice(0, 4)})` : ""} y lo que da de sí el lugar
             {tipo === "noche" ? " (cielo oscuro y sur despejado)" : " (relieve hacia donde está el sol ese mes)"}. Es
             una orientación para elegir zona, no una nota: <Link href="/luz">cuando falten pocos días</Link>, manda la
             previsión.
           </p>
-          <nav className="selector-habitual" aria-label="Momento">
+          <nav className="selector-habitual momentos-hab" aria-label="Momento">
             {TIPOS_HABITUAL.map((t) => (
               <Link key={t} href={rutaHabitual(mes, t)} aria-current={t === tipo ? "page" : undefined}>
+                <IconoMomento momento={t === "noche" ? "astro" : t} size={18} />
                 {NOMBRE_HABITUAL[t]}
               </Link>
             ))}
@@ -64,9 +65,9 @@ export default function VistaHabitual({ mes, tipo }: { mes: number; tipo: TipoHa
             Aún no hay datos para esta página: se publican con el próximo cálculo de la previsión.
           </p>
         ) : (
-          <section aria-label="Ranking" className="bloque-ranking">
-            <h2 className="rotulo">
-              Lo habitual · {NOMBRE_HABITUAL[tipo].toLowerCase()} · {MESES[mes]}
+          <section aria-labelledby="donde-ir" className="bloque-ranking">
+            <h2 id="donde-ir" className="sr">
+              Dónde ir
             </h2>
             <Ranking
               filas={top}

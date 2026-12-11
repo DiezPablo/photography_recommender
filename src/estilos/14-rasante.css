@@ -29,31 +29,26 @@
 /* «Lo habitual» (spec 013): ranking por mes sin previsión */
 .selector-habitual {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
+  gap: var(--e-2);
+  margin: var(--e-3) 0 0;
 }
-.selector-habitual a {
-  padding: 6px 12px;
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  color: var(--texto-2);
-  text-decoration: none;
-  font-size: 0.9rem;
+.selector-habitual.momentos-hab a {
+  flex: 1 1 0;
+}
+/* los doce meses en una fila que se desplaza */
+.selector-habitual.meses {
+  overflow-x: auto;
+  padding-bottom: var(--e-1);
 }
 .selector-habitual.meses a {
-  padding: 4px 9px;
-  font-size: 0.82rem;
-}
-.selector-habitual a[aria-current="page"] {
-  background: var(--texto);
-  border-color: var(--texto);
-  color: var(--fondo);
+  flex: none;
+  padding: 0 var(--e-3);
+  font-size: 0.9rem;
 }
 .enlace-habitual {
-  margin: 10px 0 0;
-  font-size: 0.9rem;
-  color: var(--texto-3);
+  margin: var(--e-3) 0 0;
+  font-size: var(--t-pequeno, 0.875rem);
+  color: var(--texto-2);
 }
 .lista-habitual {
   list-style: none;
@@ -452,4 +447,13 @@
   letter-spacing: 0;
   color: var(--texto);
   min-width: 3.2em;
+}
+
+/* Titular de Hoy y Lo habitual (030f): compacto, para que la fila 01 entre en la primera pantalla */
+.portada .titular {
+  gap: var(--e-1);
+  padding: 0;
+}
+.portada .titular h1 {
+  max-width: none;
 }

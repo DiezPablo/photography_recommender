@@ -273,9 +273,6 @@
   font: 500 0.82rem var(--f-datos);
   color: var(--texto-2);
 }
-.plan-lista .cifra {
-  font-size: 1.35rem;
-}
 .plan-lista b {
   font-weight: 650;
   font-size: 0.95rem;
@@ -351,9 +348,6 @@ details.dia > summary .mini-notas > span {
 details.dia > summary .mini-notas small {
   font: 550 0.72rem var(--f-cuerpo);
   color: var(--texto-3);
-}
-details.dia > summary .mini-notas .cifra {
-  font-size: 1.05rem;
 }
 .fiabilidad {
   font: 600 0.72rem var(--f-cuerpo);

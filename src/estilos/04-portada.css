@@ -1,12 +1,12 @@
-/* Portada: disposición (columna + mapa fijo), titular, destacado, acciones, fotos y almanaque. */
+/* Portada: disposición (columna + mapa fijo), titular, acciones, fotos y almanaque. */
 
 /* En el móvil la columna se deshace para que el mapa quede entre el almanaque y el ranking */
 .portada {
   max-width: var(--ancho);
   margin: 0 auto;
   display: grid;
-  gap: 20px;
-  padding: 24px 16px 48px;
+  gap: var(--e-3);
+  padding: var(--e-4) 16px 48px;
 }
 .columna {
   display: contents;
@@ -20,9 +20,6 @@
 }
 .titular {
   order: 1;
-}
-.destacado {
-  order: 2;
 }
 .almanaque {
   order: 3;
@@ -55,60 +52,16 @@
 
 .titular {
   display: grid;
-  gap: 8px;
-  padding: 8px 4px 4px;
 }
 .titular h1 {
-  font-size: clamp(2.1rem, 5.5vw, 3.2rem);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-size: var(--t-titulo);
+  font-weight: 700;
+  font-variation-settings: "wdth" 75;
+  line-height: 1.1;
 }
-
-.destacado {
-  display: grid;
-  gap: 16px;
-  padding: 20px;
-  overflow: hidden;
-}
-.destacado-fila {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 18px;
-  align-items: start;
-}
-.destacado-txt {
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  padding-top: 4px;
-}
-.destacado h2 {
-  font-size: clamp(1.35rem, 3.4vw, 1.75rem);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-.destacado h2 a {
-  color: inherit;
-  text-decoration: none;
-}
-.destacado h2 a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-.destacado-porque {
+.subtitular {
+  margin: 0;
   color: var(--texto-2);
-  font-size: 0.93rem;
-  line-height: 1.5;
-}
-.destacado .foto-tira {
-  margin: 0 -20px -20px;
-}
-.destacado .foto-tira img {
-  border-radius: 0;
-}
-.destacado .foto-tira figcaption {
-  padding: 0 20px 12px;
 }
 
 /* Enlaces de acción como botones cápsula; el primero, principal */
@@ -181,45 +134,47 @@
 .momentos {
   order: 0;
   display: grid;
-  gap: 10px;
-  padding: 12px;
+  gap: var(--e-3);
 }
 .enlace-habitual {
-  order: 3;
+  order: 7;
 }
 .selector-momento {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
 }
-.selector-momento a {
+.selector-momento li {
+  flex: 1 1 0;
+}
+.selector-momento a,
+.selector-habitual a {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--e-2);
   min-height: 44px;
-  border-radius: var(--radio-s);
-  border-bottom: 2px solid transparent;
-  color: var(--texto-2);
+  padding: 0 var(--e-2);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pastilla);
+  color: var(--texto);
   text-decoration: none;
-  font: 550 0.92rem var(--f-cuerpo);
+  white-space: nowrap;
+  font: 550 0.95rem var(--f-cuerpo);
 }
-.selector-momento a:hover {
-  color: var(--texto);
-  background: var(--superficie-2);
-}
-.selector-momento a[aria-current] {
-  color: var(--texto);
+.selector-momento a[aria-current],
+.selector-habitual a[aria-current="page"] {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: var(--fondo);
   font-weight: 700;
-  background: var(--superficie-2);
-  border-bottom-color: var(--texto);
 }
 .momentos-mas {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--t-pequeno, 0.875rem);
   line-height: 1.5;
   color: var(--texto-2);
 }
@@ -235,16 +190,16 @@
   color: var(--texto);
 }
 
-/* Fila de días: los 7 días del momento activo */
+/* Fila de días: los 7 días del momento activo, con la Escala pequeña en cada celda (030f) */
 .almanaque {
   display: grid;
-  gap: 4px;
+  gap: var(--e-1);
   font-variant-numeric: tabular-nums;
 }
 .alm-rotulo {
   margin: 0;
-  font: 600 0.68rem var(--f-cuerpo);
-  color: var(--texto-3);
+  font: 600 var(--t-pequeno, 0.875rem) var(--f-cuerpo);
+  color: var(--texto-2);
 }
 .alm-fila {
   list-style: none;
@@ -252,10 +207,10 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--e-1);
 }
 .alm-dia {
-  font: 650 0.7rem/1.2 var(--f-cuerpo);
+  font: 650 0.8rem/1.2 var(--f-cuerpo);
   color: inherit;
 }
 .alm-dia .largo {
@@ -267,99 +222,40 @@
   }
 }
 .alm-cifra {
-  font: 500 0.9rem var(--f-datos);
+  font: 500 0.95rem var(--f-datos);
 }
 .alm-celda {
   display: grid;
   place-items: center;
   align-content: center;
   gap: 2px;
-  height: 56px;
+  min-height: 56px;
   min-width: 0;
+  border: 1px solid var(--borde);
   border-radius: var(--radio-s);
-  background: var(--fondo);
+  background: var(--superficie);
   text-decoration: none;
-  color: var(--texto-3);
-  font: 500 0.82rem var(--f-datos);
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
-}
-.alm-celda.n-regular {
-  background: var(--tinte-regular);
-  color: var(--texto-2);
-}
-.alm-celda.n-buena {
-  background: var(--tinte-buena);
   color: var(--texto);
 }
-.alm-celda.n-top {
-  background: var(--n-top);
-  color: var(--n-top-texto);
-  font-weight: 500;
-}
 .alm-celda:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
+  background: var(--superficie-2);
 }
 .alm-celda.actual {
-  box-shadow:
-    0 0 0 2px var(--superficie),
-    0 0 0 4px var(--acento);
+  border: 2px solid var(--texto);
   font-weight: 700;
 }
 .alm-celda.vacia {
-  color: var(--borde);
+  color: var(--texto-3);
   background: none;
+  border-style: dashed;
 }
 .alm-mejor {
-  color: var(--texto-3);
-  font-size: 0.72rem;
+  color: var(--texto-2);
+  font-size: 0.8rem;
 }
 .alm-mejor::before {
   content: "máx ";
-  font-size: 0.6rem;
-}
-
-/* «Esta temporada»: eventos en su mejor momento y accesos al planificador */
-.temporada-portada {
-  /* en el móvil, justo después del almanaque (mismo orden; va después en el HTML) y antes del mapa */
-  order: 3;
-  display: grid;
-  gap: 12px;
-  padding: 18px;
-  background: var(--superficie);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
-}
-.temporada-portada ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.temporada-portada li {
-  display: grid;
-  grid-template-columns: 9px 1fr;
-  column-gap: 8px;
-  align-items: baseline;
-}
-.temporada-portada li small {
-  grid-column: 2;
-}
-.temporada-portada li a {
-  font-weight: 650;
-  color: var(--texto);
-}
-.temporada-portada small {
-  color: var(--texto-3);
-}
-.acciones-temporada {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  font-size: 0.7rem;
 }
 
 /* Portada «¿Cuándo tienes tiempo?» (spec 030e): pastillas, tarjetas de respuesta de luz y fauna, noche y temporada */
