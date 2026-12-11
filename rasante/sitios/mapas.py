@@ -26,12 +26,12 @@ CSV = Path(__file__).resolve().parent.parent / "recursos" / "sitios_mapas.csv"
 URL_KML = "https://www.google.com/maps/d/kml?mid={mid}&forcekml=1"
 
 # Orden de preferencia para el tipo de un sitio repetido (el primero que lo trae). El `mid` de cada mapa va aquí, o
-# se pasa con `--mid nombre=<mid>`; sin él la orden se para y lo dice.
+# se sobrescribe con `--mid nombre=<mid>`.
 MAPAS: dict[str, str | None] = {
-    "colaborativo": None,
-    "rbg": None,
-    "processingraw": None,
-    "nocturna": None,
+    "colaborativo": "1EYTkPunO3L2TzDYo4y_IM8a0JhLLK8BE",  # con la carpeta «Nocturnas»
+    "rbg": "16WNj310Oijb2yYFLoegT2S52LwTO00Ts",  # RBG Escuela
+    "processingraw": "168xN3ekMJqguJjuYN77_a28XX5wK5Hqt",
+    "nocturna": "1m73J-l7tWv_DImh6zo0nB3zYc6E",  # mapa nocturno: todos sus puntos llevan la marca
 }
 MAPA_NOCTURNO = "nocturna"
 
@@ -71,6 +71,11 @@ CARPETA_TIPO: dict[str, str | None] = {
     "bosque": "bosque",
     "bosques": "bosque",
     "arboles": "bosque",
+    "construcciones": "monumento",
+    "enclaves naturales": "otro",
+    "montana": "cumbre",
+    # RBG Escuela y ProcessingRAW agrupan por zona, no por tipo: sin tipo conocido
+    **dict.fromkeys(["norte", "centro", "sur", "este", "oeste", "baleares", "canarias", "localizaciones"], "otro"),
     "nocturna": NOCTURNAS,
     "nocturnas": NOCTURNAS,
     "rutas": FUERA,
@@ -114,6 +119,10 @@ class CarpetasSinMapear(Exception):
         self.carpetas = carpetas
         detalle = "; ".join(f"{m}: {', '.join(sorted(c))}" for m, c in sorted(carpetas.items()))
         super().__init__(f"Carpetas sin mapear (añádelas a CARPETA_TIPO): {detalle}")
+
+
+# carpetas de itinerarios que Google My Maps crea al trazar una ruta («Indicaciones de A a B», «Ruta a …»)
+_CARPETA_RUTA = re.compile(r"^(?:indicaciones de|ruta )")
 
 
 def norm(t: str) -> str:
@@ -202,7 +211,7 @@ def puntos_de_mapa(mapa: str, kml: str, provincias: Provincias, osm: IndiceOsm) 
     puntos: list[dict] = []
     for pm in leer_kml(kml):
         clave = norm(pm["carpeta"])
-        if clave in CARPETA_TIPO and CARPETA_TIPO[clave] is FUERA:
+        if _CARPETA_RUTA.match(clave) or (clave in CARPETA_TIPO and CARPETA_TIPO[clave] is FUERA):
             continue
         nocturno = mapa == MAPA_NOCTURNO or CARPETA_TIPO.get(clave) == NOCTURNAS
         if clave not in CARPETA_TIPO and mapa != MAPA_NOCTURNO:

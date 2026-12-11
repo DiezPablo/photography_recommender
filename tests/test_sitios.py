@@ -288,3 +288,19 @@ def test_lugares_valida_con_el_esquema_nuevo():
     assert ermita["fuentes"] == [
         {"fuente": "Mapas de fotógrafos", "ref": None, "licencia": "solo coordenadas y nombre"}
     ]
+
+
+def test_carpetas_de_los_mapas_reales_y_rutas_de_google():
+    texto = kml(
+        ("Montaña", [punto("Pico del Águila", 40.5, -3.6)]),
+        ("Norte", [punto("Mirador de Abajo", 40.6, -3.7)]),
+        ("Indicaciones de A a B", [punto("Punto de ruta", 40.7, -3.7)]),
+    )
+    ps, faltan = puntos("rbg", texto)
+    assert {p["nombre"]: p["tipo"] for p in ps} == {"Pico del Águila": "cumbre", "Mirador de Abajo": "otro"}
+    assert not faltan
+
+
+def test_los_mid_de_los_cuatro_mapas_estan_puestos():
+    assert list(mapas.MAPAS) == ["colaborativo", "rbg", "processingraw", "nocturna"]
+    assert all(mapas.MAPAS.values()) and mapas.MAPA_NOCTURNO == "nocturna"

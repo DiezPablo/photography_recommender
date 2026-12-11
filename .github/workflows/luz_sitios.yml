@@ -7,8 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mids:
-        description: "mid de los mapas que no estén en la constante MAPAS, como «colaborativo=ID rbg=ID processingraw=ID nocturna=ID»"
+        description: "mid que sobrescriben los de la constante MAPAS, como «colaborativo=ID rbg=ID processingraw=ID nocturna=ID»"
         required: false
+        default: "colaborativo=1EYTkPunO3L2TzDYo4y_IM8a0JhLLK8BE rbg=16WNj310Oijb2yYFLoegT2S52LwTO00Ts processingraw=168xN3ekMJqguJjuYN77_a28XX5wK5Hqt nocturna=1m73J-l7tWv_DImh6zo0nB3zYc6E"
 
 permissions:
   contents: read
