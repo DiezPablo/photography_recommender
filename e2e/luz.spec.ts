@@ -146,6 +146,7 @@ test("cerca de mí: distancia y filtro por radio", async ({ page, context }) => 
     await page.reload();
   }
   await expect(page.locator(".fila .dist").first()).toBeVisible();
+  await expect(page.locator(".resumen-cerca")).toContainText("a menos de"); // la lista completa ya está cargada
   const total = await page.locator(".ranking .fila").count();
   await page.getByLabel("Distancia máxima").selectOption("25");
   const cerca = await page
@@ -154,6 +155,62 @@ test("cerca de mí: distancia y filtro por radio", async ({ page, context }) => 
     .catch(() => 0);
   expect(cerca).toBeLessThanOrEqual(total);
   await page.getByLabel("Ordenar por").selectOption("distancia");
+});
+
+test("cerca de mí (027b): 25 km, la lista y el mapa resaltan los mismos spots; el desplegable ofrece 25, 50 y 100", async ({
+  page,
+}) => {
+  // la ubicación como la dejaría el botón (Madrid, Sol): no depende de que el contexto sea seguro
+  await page.addInitScript(() => localStorage.setItem("ubicacion", JSON.stringify({ lat: 40.4168, lon: -3.7038 })));
+  await page.goto("/luz");
+  const radio = page.getByLabel("Distancia máxima");
+  await expect(radio).toBeVisible();
+  expect(await radio.locator("option").evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value))).toEqual([
+    "25",
+    "50",
+    "100",
+  ]);
+  await radio.selectOption("25");
+  await expect(page.locator(".resumen-cerca")).toContainText("a menos de 25 km de ti");
+  await expect(page.locator(".mapa-caja[data-listo=si]")).toBeVisible();
+  const kms = (await page.locator(".fila .dist").allInnerTexts()).map((t) => parseFloat(t));
+  expect(kms.length).toBeGreaterThan(0);
+  expect(Math.max(...kms)).toBeLessThanOrEqual(25);
+  const lista = (
+    await page.locator(".ranking .fila").evaluateAll((e) => e.map((x) => x.getAttribute("data-spot")))
+  ).sort();
+  await expect
+    .poll(async () =>
+      (
+        await page
+          .locator(".mapa-caja .marcador[data-spot]")
+          .evaluateAll((e) => e.map((x) => x.getAttribute("data-spot")))
+      ).sort(),
+    )
+    .toEqual(lista);
+});
+
+test("cerca de mí sin JavaScript: formulario por comunidad hacia /buscar con el momento y el día", async ({
+  browser,
+  baseURL,
+}) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/luz/dia/0/atardecer");
+  const form = page.locator("form[action='/buscar']");
+  await expect(form).toBeVisible();
+  const fecha = await form.locator("input[name=cuando]").getAttribute("value");
+  expect(fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  await form.locator("select[name=ccaa]").selectOption({ index: 1 });
+  await form.getByRole("button").click();
+  await expect(page).toHaveURL(/\/buscar\?/);
+  const u = new URL(page.url());
+  expect(u.searchParams.get("que")).toBe("luz");
+  expect(u.searchParams.get("momento")).toBe("atardecer");
+  expect(u.searchParams.get("cuando")).toBe(fecha);
+  expect(u.searchParams.get("ccaa")).toBeTruthy();
+  await expect(page.locator("h1")).toBeVisible();
+  await ctx.close();
 });
 
 test("calendario: el cielo del mes, eventos de naturaleza y ficha de evento", async ({ page }, info) => {

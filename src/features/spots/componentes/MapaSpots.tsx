@@ -2,7 +2,9 @@
 // Mapa de spots: los destacados con su nota y, en la portada, el resto como puntos ligeros (canvas). En la
 // ficha, un spot con las direcciones del sol, la Vía Láctea y la vista.
 import type { LayerGroup } from "leaflet";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { filtrar, POR_PAGINA, useFiltroCerca } from "@/features/spots/filtro";
+import { NOMBRE_CORTO } from "@/features/spots/modelo";
 import { useUbicacion } from "@/lib/ubicacion";
 import { colorCss, escaparHtml as esc, useMapaBase } from "@/ui/mapa/useMapaBase";
 
@@ -16,6 +18,10 @@ export interface PuntoMapa {
   cifra?: string;
   clase?: string;
   texto?: string;
+  /** solo en el JSON del ranking: para seguir el filtro por comunidad */
+  ccaa?: string | null;
+  momento?: keyof typeof NOMBRE_CORTO;
+  hora?: string;
 }
 
 /** La nota o, en «lo habitual», el porcentaje, para el globo del mapa. */
@@ -67,6 +73,18 @@ export default function MapaSpots({
   const ubic = useUbicacion();
   const capa = useRef<LayerGroup | null>(null);
   const [todos, setTodos] = useState<PuntoMapa[]>([]);
+  const { radio, ccaa } = useFiltroCerca();
+  // Con ubicación o comunidad elegidas, el mapa resalta los mismos spots que la lista (spec 027b)
+  const seguir = !!urlTodos && enlazar && todos.length > 0 && (!!ubic || !!ccaa);
+  const resaltados = useMemo(() => {
+    if (!seguir) return puntos;
+    return filtrar(todos, ubic, radio, ccaa)
+      .slice(0, POR_PAGINA)
+      .map((p) => ({
+        ...p,
+        texto: p.momento && p.hora ? `${NOMBRE_CORTO[p.momento]} · ${p.hora}` : undefined,
+      }));
+  }, [seguir, puntos, todos, ubic, radio, ccaa]);
 
   useEffect(() => {
     if (!urlTodos) return;
@@ -88,7 +106,7 @@ export default function MapaSpots({
     if (todos.length) {
       // el resto de spots: círculos en canvas (miles de puntos sin ralentizar el móvil)
       const lienzo = L.canvas({ padding: 0.3 });
-      const destacados = new Set(puntos.map((p) => p.id));
+      const destacados = new Set(resaltados.map((p) => p.id));
       for (const p of todos) {
         if (destacados.has(p.id)) continue;
         L.circleMarker([p.lat, p.lon], {
@@ -106,7 +124,7 @@ export default function MapaSpots({
           .addTo(g);
       }
     }
-    for (const p of puntos) {
+    for (const p of resaltados) {
       for (const l of lineas) {
         const fin = destino(p.lat, p.lon, l.azimut, l.km);
         L.polyline([[p.lat, p.lon], fin], {
@@ -124,7 +142,7 @@ export default function MapaSpots({
       const lado = pequeno ? 14 : p.cifra ? 18 : enlazar ? 26 : 30;
       const icono = L.divIcon({
         className: "",
-        html: `<div class="marcador ${pequeno ? "pequeno " : ""}${p.clase ?? "n-floja"}" style="width:${lado}px;height:${lado}px">${
+        html: `<div data-spot="${esc(p.id)}" class="marcador ${pequeno ? "pequeno " : ""}${p.clase ?? "n-floja"}" style="width:${lado}px;height:${lado}px">${
           !pequeno && !p.cifra && p.nota !== undefined ? p.nota.toFixed(0) : ""
         }</div>`,
         iconSize: [lado, lado],
@@ -155,8 +173,19 @@ export default function MapaSpots({
         .bindTooltip("Tu ubicación")
         .addTo(g);
     }
-    if (ubic && enlazar && urlTodos) m.setView([ubic.lat, ubic.lon], 8);
-    else if (zoom && puntos.length === 1 && !lineas.length) m.setView([puntos[0].lat, puntos[0].lon], zoom);
+    if (ubic && enlazar && urlTodos) {
+      // el radio elegido, dibujado y encuadrado
+      L.circle([ubic.lat, ubic.lon], {
+        radius: radio * 1000,
+        color: colorCss("var(--acento)"),
+        weight: 1.5,
+        dashArray: "6 6",
+        fillOpacity: 0.04,
+        interactive: false,
+      }).addTo(g);
+      // los límites se calculan sin proyectar: el mapa aún no tiene vista y `circulo.getBounds()` fallaría
+      m.fitBounds(L.latLng(ubic.lat, ubic.lon).toBounds(radio * 2000), { padding: [12, 12] });
+    } else if (zoom && puntos.length === 1 && !lineas.length) m.setView([puntos[0].lat, puntos[0].lon], zoom);
     else if (limites.length) {
       // Con Canarias dentro el encuadre se aleja hasta Francia y Marruecos: se encuadra la península
       const peninsula = limites.filter(([la]) => la > 34);
@@ -164,7 +193,7 @@ export default function MapaSpots({
       m.fitBounds(L.latLngBounds(encuadre), { padding: [28, 28], maxZoom: zoom ?? 13 });
     } else m.setView([40.8, -3.9], 9);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listo, puntos, lineas, ubic, zoom, enlazar, tema, todos, urlTodos]);
+  }, [listo, puntos, resaltados, radio, lineas, ubic, zoom, enlazar, tema, todos, urlTodos]);
 
   return (
     <div ref={caja} className="mapa-caja" role="region" aria-label={etiqueta} data-listo={listo ? "si" : "no"}>
