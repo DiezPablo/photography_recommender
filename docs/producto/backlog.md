@@ -44,7 +44,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   - [x] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche (diseño: pendiente de `diseno`)
 - [ ] 030 — Rediseño de la interfaz (`docs/specs/030-rediseno-ux-ui.md`, decisión 0033), en once PR por este orden:
   030a tokens y temas (hecha) · 030b componentes base (hecha) · 030c navegación (hecha) · 030d mapa y filtro de zona (hecha) · 030e portada (hecha) ·
-  030f Luz Hoy (hecha) · 030g Noche, Vía Láctea y Sobre un objeto (hecha) · 030h ficha de spot · 030i calendario, avisos y método ·
+  030f Luz Hoy (hecha) · 030g Noche, Vía Láctea y Sobre un objeto (hecha) · 030h ficha de spot (hecha) · 030i calendario, avisos y método ·
   030j Fauna · 030k consulta, plan y poda
 
 ## Después

@@ -104,6 +104,7 @@ test("ficha de un spot: notas con desglose, sol, luna, Vía Láctea, fotos y có
   await expect(hoy).toHaveAttribute("open", "");
   await expect(hoy.locator(".nota-tarjeta")).toHaveCount(5);
   await expect(hoy.locator(".porque li").first()).toBeVisible(); // el desglose en puntos va plegado (027d)
+  await hoy.locator("summary", { hasText: "Más datos de este día" }).click(); // los paneles van plegados (030h)
   for (const t of [
     "Salida del sol",
     "Puesta del sol",
@@ -115,7 +116,7 @@ test("ficha de un spot: notas con desglose, sol, luna, Vía Láctea, fotos y có
     "Contaminación lumínica",
   ])
     await expect(hoy.getByText(t, { exact: true }).first()).toBeVisible();
-  await expect(page.locator(".ficha-cab .enlaces").getByRole("link", { name: "Cómo llegar" })).toHaveAttribute(
+  await expect(page.locator(".acceso-ficha .enlaces").getByRole("link", { name: "Cómo llegar" })).toHaveAttribute(
     "href",
     /google\.com\/maps\/dir/,
   );

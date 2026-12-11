@@ -720,7 +720,13 @@ Si 028c/028d no están en main al llegar a 030f/030g, esos PR dejan el hueco y l
 - Criterios: sin caracteres ✓/~/✗ en el HTML; cada casilla con icono y `aria-label`; en 390 px los 7 días de una
   semana caben sin desplazamiento horizontal; criterios de 029b en verde.
 
-### 030h — Luz · Ficha de spot y de sitio sin previsión
+### 030h — Luz · Ficha de spot y de sitio sin previsión (hecha)
+- Hecho (12-2026): `ui/Veredicto` (sin foto de fondo, miniatura junto al nombre; con JS `AbrirFragmento` lo pone en el
+  momento del fragmento, p. ej. «Atardecer de mañana»; sin JS sigue en lo mejor de hoy), `TiraDias`, `AccesoSpot`,
+  `NocheAqui`, `DiaPrevision` (datos del día en «Más datos de este día»), `MapaFicha`, `GaleriaSpot`, `MasDatosSpot` y
+  `CercaDe` plegados; dos columnas en escritorio (mapa, fotos y más datos a la derecha). `page.tsx` de 139 líneas. Fuera
+  `.medidor`, `.lectura`, `.ficha-portada*` y los colores sueltos. No hecho: «Noche en este sitio» de 028c (no está en
+  main): `FichaSitio` enseña «El cielo aquí» con el hueco comentado en `NocheAqui.tsx`.
 - Alcance: `Veredicto`, `TiraDias`, orden nuevo, acceso como bloque, «La noche aquí», paneles de datos dentro de
   «Más datos de este día», galería «Fotos», «Más datos del sitio» y «Cerca» plegados, dos columnas en escritorio;
   `FichaSitio` con el mismo orden (y «Noche en este sitio» de 028c si está). `AbrirFragmento` cambia también el

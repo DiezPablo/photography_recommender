@@ -1,4 +1,4 @@
-/* Ficha de un spot: cabecera, lectura de hoy, plan del día, días con desglose y datos. */
+/* Ficha de un spot: veredicto, bloques, plan del día, días con desglose y datos. */
 
 .ficha {
   max-width: 1120px;
@@ -61,58 +61,6 @@
   margin: 2px 0 0;
   font-size: 0.95rem;
   font-weight: 650;
-}
-
-.lectura {
-  padding: 16px;
-  display: grid;
-  gap: 10px;
-}
-.lectura ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
-}
-.lectura a {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: var(--radio-m);
-  background: var(--fondo);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
-}
-.lectura a:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--sombra);
-}
-.lectura small {
-  font: 500 0.75rem var(--f-cuerpo);
-  color: var(--texto-2);
-}
-.medidor {
-  display: block;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--superficie-2);
-  overflow: hidden;
-}
-.medidor i {
-  display: block;
-  height: 100%;
-  border-radius: 4px;
-  background: var(--color-nota);
-}
-@media (max-width: 640px) {
-  .lectura ol {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 .seccion {
@@ -671,4 +619,152 @@ details.dia:has(.nota-tarjeta:target)::details-content {
 }
 .porque li:last-child {
   border-bottom: 0;
+}
+
+/* Veredicto de la ficha (spec 030h): sin foto de fondo, la foto va en miniatura junto al nombre */
+.veredicto {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-3) 0 0;
+}
+.veredicto .rotulo {
+  margin: 0;
+  color: var(--texto-3);
+}
+.veredicto-nombre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+.veredicto h1 {
+  margin: 0;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.veredicto-nombre img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: var(--radio-m);
+}
+.veredicto-caja {
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.veredicto-texto {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.veredicto-texto > b {
+  font-size: 1.15rem;
+}
+.veredicto-texto .rotulo,
+.veredicto-texto small {
+  color: var(--texto-2);
+}
+.veredicto-hora {
+  margin: 0;
+}
+.veredicto-hora .hora {
+  font-family: var(--f-datos);
+  font-weight: 650;
+}
+.veredicto-texto ul {
+  margin: var(--e-2) 0 0;
+  padding-left: 1.1em;
+  color: var(--texto-2);
+  font-size: var(--t-pequeno, 0.875rem);
+}
+.veredicto-vacio {
+  margin: 0;
+  color: var(--texto-2);
+}
+
+/* Bloques de la ficha y dos columnas en escritorio */
+.ficha-cols {
+  display: grid;
+  gap: var(--e-5, 24px);
+}
+.ficha-principal,
+.ficha-lateral {
+  display: grid;
+  gap: var(--e-5, 24px);
+  align-content: start;
+  min-width: 0;
+}
+.ficha-bloque {
+  display: grid;
+  gap: var(--e-3);
+  min-width: 0;
+}
+.ficha-bloque > h2.rotulo {
+  color: var(--texto-3);
+  margin: 0;
+}
+.ficha-vacio {
+  margin: 0;
+  color: var(--texto-2);
+}
+.ficha-meses h3 {
+  font-size: 0.9rem;
+  margin: 0 0 6px;
+}
+.ficha-meses .nota-pie {
+  margin: 8px 0 0;
+}
+.nubes-capas .num {
+  text-align: right;
+}
+@media (min-width: 900px) {
+  .ficha-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    align-items: start;
+  }
+  .ficha-lateral {
+    position: sticky;
+    top: 130px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+}
+
+/* Otros días y momentos */
+.tira-dias {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tira-dias th,
+.tira-dias td {
+  padding: var(--e-2) var(--e-2);
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  font-weight: 600;
+}
+.tira-dias thead th {
+  font-size: var(--t-pequeno, 0.875rem);
+  color: var(--texto-3);
+}
+.tira-dias tbody th small {
+  display: block;
+  font-weight: 400;
+  color: var(--texto-2);
+}
+.tira-dias td a {
+  display: inline-block;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.mas-dia {
+  margin-top: var(--e-3);
 }

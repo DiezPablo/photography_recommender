@@ -65,8 +65,7 @@ p {
 .seccion,
 .panel,
 details.dia,
-.nota-tarjeta,
-.lectura {
+.nota-tarjeta {
   background: var(--superficie);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
