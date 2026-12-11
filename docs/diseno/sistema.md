@@ -124,6 +124,7 @@ texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
   móvil, doce en escritorio.
 - **Agenda**: eventos por fecha y semana, con icono y nombre de categoría y «Dónde verlo →».
 - **TarjetaSeccion**: enlace-bloque con icono, título y una línea (Noche, Más).
+- **Portada** (030e): `nav.cuando` con cuatro pastillas, `.tarjeta-plan` (cifra, nombre, momento, motivo, miniatura 72 px a la derecha) para luz y fauna, línea «Esta noche» y «En temporada»; lee la cookie `rasante_ccaa`.
 - **Rótulo** (`.rotulo`) y **nota al pie** (`.nota-pie`) como antes.
 
 ## Fichas (orden fijo)
