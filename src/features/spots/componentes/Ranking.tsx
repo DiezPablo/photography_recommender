@@ -15,12 +15,15 @@ const POR_PAGINA = 60;
 
 export default function Ranking({
   filas,
+  d,
   total,
   urlTodos,
   comunidades,
   mostrarMomento,
 }: {
   filas: FilaRanking[];
+  /** día del informe: la ficha se abre en la tarjeta de ese día y momento (`#d<d>-<m>`) */
+  d?: number;
   total: number;
   urlTodos: string;
   comunidades: string[];
@@ -141,7 +144,11 @@ export default function Ranking({
         <ol className="ranking" aria-label="Ranking de spots">
           {visibles.map((f, i) => (
             <li key={f.id}>
-              <Link href={`/luz/spot/${f.id}`} className="fila" data-spot={f.id}>
+              <Link
+                href={d === undefined ? `/luz/spot/${f.id}` : `/luz/spot/${f.id}#d${d}-${f.momento}`}
+                className="fila"
+                data-spot={f.id}
+              >
                 <span className="pos">{String(i + 1).padStart(2, "0")}</span>
                 {f.cifra ? (
                   <span className={`cifra cifra-habitual ${f.clase}`} title="Días buenos aquí en un mes como este">

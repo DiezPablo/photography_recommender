@@ -71,14 +71,11 @@ test("portada: ranking, mapa con marcadores y filtros", async ({ page }, info) =
 
   // «Esta temporada» lleva al planificador
   // filtro de tipo: atardecer
-  await page.getByRole("link", { name: "Atardecer" }).first().click();
-  await expect(page).toHaveURL(/\/luz\/dia\/0\/atardecer$/);
+  await page.locator(".selector-momento").getByRole("link", { name: "Atardecer" }).click();
+  await expect(page).toHaveURL(/\/luz\/dia\/\d\/atardecer$/);
   await expect(page.locator("h1")).toContainText("Atardecer");
-  // filtro de día: mañana
-  await page
-    .locator(".filtros")
-    .getByRole("link", { name: /Mañana/ })
-    .click();
+  // filtro de día: mañana (segunda celda de la fila de días)
+  await page.locator(".alm-fila li").nth(1).getByRole("link").click();
   await expect(page).toHaveURL(/\/luz\/dia\/1\/atardecer$/);
   await expect(page.locator(".ranking .fila").first()).toBeVisible();
   expect(errores).toEqual([]);

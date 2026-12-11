@@ -173,79 +173,105 @@
   color: inherit;
 }
 
-/* Almanaque: tipo × día, celdas redondeadas */
+/* Momentos (spec 027a): selector, línea secundaria y fila de días en un solo bloque, lo primero de /luz */
+.momentos {
+  order: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+.enlace-habitual {
+  order: 3;
+}
+.selector-momento {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.selector-momento a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: var(--radio-s);
+  border-bottom: 2px solid transparent;
+  color: var(--texto-2);
+  text-decoration: none;
+  font: 550 0.92rem var(--f-cuerpo);
+}
+.selector-momento a:hover {
+  color: var(--texto);
+  background: var(--superficie-2);
+}
+.selector-momento a[aria-current] {
+  color: var(--texto);
+  font-weight: 700;
+  background: var(--superficie-2);
+  border-bottom-color: var(--texto);
+}
+.momentos-mas {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+.momentos-mas a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+  color: inherit;
+  text-decoration: underline;
+}
+.momentos-mas a[aria-current] {
+  font-weight: 700;
+  color: var(--texto);
+}
+
+/* Fila de días: los 7 días del momento activo */
 .almanaque {
   display: grid;
   gap: 4px;
-  padding: 14px;
   font-variant-numeric: tabular-nums;
 }
-.alm-esquina {
-  font: 600 0.62rem var(--f-cuerpo);
-  text-transform: none;
+.alm-rotulo {
+  margin: 0;
+  font: 600 0.68rem var(--f-cuerpo);
   color: var(--texto-3);
-  align-self: end;
-  padding: 0 0 6px 4px;
 }
 .alm-fila {
-  display: contents;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
 }
 .alm-dia {
-  display: grid;
-  justify-items: center;
-  padding: 6px 2px;
-  text-decoration: none;
-  color: var(--texto-3);
-  border-radius: var(--radio-s);
-  font: 650 0.78rem/1.2 var(--f-cuerpo);
-  transition:
-    background-color 0.15s,
-    color 0.15s;
+  font: 650 0.7rem/1.2 var(--f-cuerpo);
+  color: inherit;
 }
-.alm-dia small {
-  font: 500 0.68rem var(--f-cuerpo);
-  color: var(--texto-3);
+.alm-dia .largo {
+  display: inline;
 }
-.alm-dia:hover {
-  color: var(--texto);
-  background: var(--superficie-2);
+@media (max-width: 419px) {
+  .alm-dia .largo {
+    display: none;
+  }
 }
-.alm-dia[aria-current] {
-  color: var(--texto);
-  background: var(--superficie-2);
-}
-.alm-tipo {
-  display: flex;
-  align-items: center;
-  padding: 0 10px 0 6px;
-  height: 40px;
-  border-radius: var(--radio-s);
-  color: var(--texto-2);
-  text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 550;
-  transition: background-color 0.15s;
-}
-.alm-tipo:hover {
-  color: var(--texto);
-  background: var(--superficie-2);
-}
-.alm-tipo[aria-current] {
-  color: var(--texto);
-  font-weight: 700;
-}
-.alm-tipo[aria-current]::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  margin-right: 8px;
-  background: var(--acento);
+.alm-cifra {
+  font: 500 0.9rem var(--f-datos);
 }
 .alm-celda {
   display: grid;
   place-items: center;
-  height: 40px;
+  align-content: center;
+  gap: 2px;
+  height: 56px;
+  min-width: 0;
   border-radius: var(--radio-s);
   background: var(--fondo);
   text-decoration: none;
@@ -276,6 +302,7 @@
   box-shadow:
     0 0 0 2px var(--superficie),
     0 0 0 4px var(--acento);
+  font-weight: 700;
 }
 .alm-celda.vacia {
   color: var(--borde);

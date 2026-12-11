@@ -137,7 +137,7 @@ export default function PlanDelDia({ dia }: { dia: Dia }) {
       <ol className="plan-lista">
         {ev.map((x) => (
           <li key={x.momento}>
-            <a href={`#nota-${x.momento}`}>
+            <a href={`#d0-${x.momento}`}>
               <span className="plan-hora">{x.hora.match(/\d{1,2}:\d{2}/)?.[0] ?? "—"}</span>
               <Cifra nota={x.nota} />
               <span>
