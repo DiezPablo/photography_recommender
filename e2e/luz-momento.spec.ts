@@ -12,7 +12,7 @@ test.describe("elegirMomento (función pura)", () => {
   test("sin cookie: amanecer, atardecer o noche según la hora", () => {
     expect(elegirMomento(dic(6), undefined, "2026-12-11")).toEqual({ d: 0, momento: "amanecer" });
     expect(elegirMomento(dic(12), undefined, "2026-12-11")).toEqual({ d: 0, momento: "atardecer" });
-    expect(elegirMomento(dic(22), undefined, "2026-12-11")).toEqual({ d: 0, momento: "astro" });
+    expect(elegirMomento(dic(23), undefined, "2026-12-11")).toEqual({ d: 0, momento: "astro" });
     expect(elegirMomento(jun(6), undefined, "2026-06-21")).toEqual({ d: 0, momento: "amanecer" });
     expect(elegirMomento(jun(12), undefined, "2026-06-21")).toEqual({ d: 0, momento: "atardecer" });
     // en junio la puesta es a las 22:00 en Madrid y el atardecer sigue siendo el próximo hasta 30 min después

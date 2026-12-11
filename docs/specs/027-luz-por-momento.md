@@ -83,9 +83,10 @@ de esta spec; 027b después de 027a.
 ## Criterios de aceptación
 027a
 - [ ] `/luz` sin cookie responde 307 a `/luz/dia/0/<m>` con `m` según la hora: test unitario de la función de
-  elección con 06:00, 12:00 y 22:00 de un día de diciembre y uno de junio (amanecer, atardecer y astro), y 00:30
-  con el informe de ayer (`d = 1`).
-- [ ] Con cookie `atardecer` a las 21:00 redirige al atardecer de mañana (`d = 1`); a las 10:00, al de hoy (test).
+  elección con 06:00, 12:00 y 23:00 de un día de diciembre y uno de junio (amanecer, atardecer y astro), con
+  22:00 de junio todavía atardecer (puesta + 30 min), y 00:30 con el informe de ayer (`d = 1`). Estos tests
+  (`e2e/luz-momento.spec.ts`) solo corren con `npx playwright test`, no con `make check`.
+- [ ] Con cookie `atardecer` a las 21:00 en diciembre redirige al atardecer de mañana (`d = 1`); a las 10:00, al de hoy (test).
 - [ ] e2e con `javaScriptEnabled: false`: pulsar «Noche» lleva a `/luz/dia/0/astro`, cambia el titular y el
   primer spot del ranking, y al volver a `/luz` redirige a la noche (la cookie la pone la respuesta).
 - [ ] El selector marca el momento activo con `aria-current="page"`; la tabla de días conserva el momento
