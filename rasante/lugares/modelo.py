@@ -28,11 +28,23 @@ TIPO_LUZ = {
     "embalse": "agua",
     "canon": "canon",
     "cañón": "canon",
+    # clases de los sitios de los mapas (rasante.sitios, spec 028)
+    "monumento": "monumento",
+    "ermita": "monumento",
+    "castillo": "monumento",
+    "ruina": "monumento",
+    "dolmen": "monumento",
+    "menhir": "monumento",
+    "molino": "monumento",
+    "bosque": "bosque",
+    "arbol": "bosque",
+    "agua": "agua",
 }
 LICENCIAS = {
     "wikidata": ("Wikidata", "CC0"),
     "osm": ("OpenStreetMap", "ODbL"),
     "propio": ("Rasante (mis_spots.csv)", "propia"),
+    "mapas": ("Mapas de fotógrafos", "solo coordenadas y nombre"),
 }
 EBIRD = "Condiciones de uso de eBird (no comercial)"
 NATURA = "Agencia Europea de Medio Ambiente (reutilización con atribución)"
@@ -112,7 +124,9 @@ def de_spot(f: dict, costa=None) -> dict:
             "bortle": lp.get("bortle") if isinstance(lp.get("bortle"), int) else None,
             "horizonte": horizonte_por_rumbos(perfil.get("angulos")),
             "costa": bool(costa and costa.es_costero({"lat": lat, "lon": lon, "tipo": p.get("tipo_osm")})),
-            "popularidad": _numero(p.get("puntuacion")),
+            "popularidad": None if origen == "mapas" else _numero(p.get("puntuacion")),
+            "prevision": p.get("prevision") is not False,
+            "noche": p.get("noche") is True,
             "idoneidad": idoneidad.de_lugar(lat, lon, perfil, _numero(lp.get("sqm"))),
         },
     }

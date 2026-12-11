@@ -10,7 +10,8 @@ import sys
 
 def ids(ruta: str) -> set[str]:
     with open(ruta, encoding="utf-8") as f:
-        return {x["properties"]["id"] for x in json.load(f)["features"]}
+        # los sitios añadidos (prevision: false, spec 028) no entran en la previsión: no la fuerzan de nuevo
+        return {x["properties"]["id"] for x in json.load(f)["features"] if x["properties"].get("prevision") is not False}
 
 
 def main() -> int:

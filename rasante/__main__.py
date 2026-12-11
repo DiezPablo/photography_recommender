@@ -10,6 +10,7 @@ ORDENES = {
     "spots": ("rasante.spots.cli", "Descubrir spots en toda España → spots.geojson"),
     "eventos": ("rasante.eventos.cli", "Calendario del cielo y de naturaleza → eventos.json"),
     "fauna": ("rasante.fauna.ordenes", "Modo Fauna: cuadrícula, eBird, recientes, lugares… (fauna --help)"),
+    "sitios": ("rasante.sitios.cli", "Sitios de los mapas de fotógrafos: importar y unir a spots.geojson"),
     "lugares": ("rasante.lugares.cli", "Índice común de spots y lugares de fauna → lugares.json"),
     "auditar": ("rasante.lugares.auditoria", "Auditoría de lugares.json: cobertura, vacíos y duplicados → informe .md"),
     "clima": ("rasante.clima.cli", "Climatología fotográfica por mes (ERA5) → clima.json"),

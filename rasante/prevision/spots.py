@@ -26,6 +26,8 @@ def cargar_spots(geojson: Path | None, csv: Path | None) -> list[dict]:
     if geojson and geojson.exists():
         for f in json.loads(geojson.read_text())["features"]:
             p = f["properties"]
+            if p.get("prevision") is False:  # sitios añadidos (spec 028): sin previsión, no gastan Open-Meteo
+                continue
             lon, lat = f["geometry"]["coordinates"]
             nombre = p.get("nombre") or f"Spot {p.get('spot_id')}"
             spots.append(

@@ -3,7 +3,7 @@
 // Solo para el servidor: los componentes de cliente importan de "./modelo".
 import "server-only";
 import { leerDatos } from "@/lib/datos";
-import type { Informe, Spot, SpotDescubierto } from "@/features/spots/modelo";
+import type { Informe, SitioSinPrevision, Spot, SpotDescubierto } from "@/features/spots/modelo";
 
 export * from "@/features/spots/modelo";
 
@@ -11,19 +11,32 @@ function leer<T>(fichero: string): T | null {
   return leerDatos<T>(fichero);
 }
 
-let cache: { informe: Informe | null; spots: Spot[] } | null = null;
+let cache: { informe: Informe | null; spots: Spot[]; sitios: Map<string, SitioSinPrevision> } | null = null;
 
-export function cargar(): { informe: Informe | null; spots: Spot[] } {
+export function cargar() {
   if (cache) return cache;
   const informe = leer<Informe>("informe.json");
-  const geo = leer<{ features: { properties: SpotDescubierto }[] }>("spots.geojson");
+  const geo = leer<{ features: { properties: SpotDescubierto; geometry: { coordinates: number[] } }[] }>(
+    "spots.geojson",
+  );
   const porId = new Map<string, SpotDescubierto>();
   for (const f of geo?.features ?? []) porId.set(f.properties.id, f.properties);
   const spots: Spot[] = (informe?.spots ?? []).map((s) => ({ ...s, descubierto: porId.get(s.id) ?? null }));
-  cache = { informe, spots };
+  // lo que está en spots.geojson y no en el informe (los sitios añadidos, spec 028): ficha sin previsión
+  const enInforme = new Set(spots.map((s) => s.id));
+  const sitios = new Map<string, SitioSinPrevision>();
+  for (const f of geo?.features ?? [])
+    if (!enInforme.has(f.properties.id))
+      sitios.set(f.properties.id, { ...f.properties, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] });
+  cache = { informe, spots, sitios };
   return cache;
 }
 
 export function getSpot(id: string): Spot | undefined {
   return cargar().spots.find((s) => s.id === id);
+}
+
+/** Un sitio sin previsión (no está en el informe) por su identificador. */
+export function getSitio(id: string): SitioSinPrevision | undefined {
+  return cargar().sitios.get(id);
 }

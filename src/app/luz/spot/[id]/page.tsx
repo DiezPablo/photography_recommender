@@ -14,6 +14,7 @@ import ClimaSpot from "@/features/clima/componentes/ClimaSpot";
 import GuardarSinConexion from "@/ui/GuardarSinConexion";
 import FaunaCerca from "@/features/lugares/componentes/FaunaCerca";
 import { SelloDron } from "@/features/dron/Dron";
+import FichaSitio from "@/features/spots/componentes/FichaSitio";
 import LineaAcceso from "@/features/acceso/LineaAcceso";
 import { textoMarea } from "@/features/spots/mar";
 import type { LineaMapa } from "@/features/spots/componentes/MapaSpots";
@@ -22,6 +23,7 @@ import {
   type Dia,
   etiquetaDia,
   cargar,
+  getSitio,
   getSpot,
   horaDe,
   MESES_LARGOS,
@@ -51,7 +53,10 @@ export function generateStaticParams() {
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const s = getSpot((await params).id);
+  const id = (await params).id;
+  const s = getSpot(id);
+  const sitio = s ? undefined : getSitio(id);
+  if (sitio) return { title: sitio.nombre, description: `${sitio.nombre}: cielo, acceso y mapa del sitio.` };
   return s
     ? {
         title: s.nombre,
@@ -351,8 +356,13 @@ function BloqueDia({ dia, indice, spot }: { dia: Dia; indice: number; spot: Spot
 }
 
 export default async function PaginaSpot({ params }: Props) {
-  const spot = getSpot((await params).id);
-  if (!spot) notFound();
+  const id = (await params).id;
+  const spot = getSpot(id);
+  if (!spot) {
+    const sitio = getSitio(id);
+    if (!sitio) notFound();
+    return <FichaSitio sitio={sitio} />;
+  }
   const desc = spot.descubierto;
   const hoy = spot.dias[0];
   const vista = azimutVista(desc?.direccion_vista);

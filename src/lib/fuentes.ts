@@ -148,6 +148,9 @@ export const FUENTES: Fuente[] = [
   },
 ];
 
+/** Línea genérica de los sitios que vienen de mapas de fotógrafos (spec 028a): sin nombrar mapas ni autores. */
+export const LINEA_MAPAS = "Algunas localizaciones vienen de mapas colaborativos de fotógrafos.";
+
 export function fuentesDe(modo: ModoFuente): Fuente[] {
   return FUENTES.filter((f) => f.modos.includes(modo));
 }

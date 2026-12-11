@@ -17,6 +17,7 @@ Una orden por subpaquete: `python -m rasante <orden>` (`--help` para verlas).
   `recursos/lugar.schema.json`; lee también `fauna_lugares.json` y `fauna_natura.json`).
 - `auditar` (`lugares/auditoria.py`): informe de cobertura, vacíos y duplicados de `lugares.json` →
   `docs/datos/auditoria-AAAA-MM-DD.md`. Pásalo antes y después de tocar el catálogo.
+- `sitios` (spec 028): `sitios mapas` importa los mapas de fotógrafos a `recursos/sitios_mapas.csv` (solo coordenadas, nombre y tipo; `mid` en `MAPAS`; `luz_sitios.yml`, a mano) y `sitios unir` los junta en `spots.geojson` con `prevision: false` (la previsión los ignora).
 - `acceso` (spec 023): aparcamiento más cercano de OSM (extracto PBF; `pip install -e ".[osm]"`) → `acceso.json`.
 - `clima` (ERA5 por mes), `dron` (ENAIRE + AEMA), `verificacion` (METAR; informe interno, no sale en la web desde la spec 022: `verificacion.json` de la release,
   con el marcador de aciertos de 30 días en su clave `marcador`), `validacion` (ERA5 + Commons +
