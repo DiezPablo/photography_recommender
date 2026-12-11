@@ -347,3 +347,33 @@ test("plan de varios días: Asturias en octubre da por día luz, fauna y lo que 
   expect(new URL(page.url()).searchParams.get("ccaa")).toBe("Principado de Asturias");
   await ctx.close();
 });
+
+test("buscar: con consulta el formulario va plegado tras «Cambiar»; sin consulta, abierto (030k)", async ({
+  browser,
+  baseURL,
+}) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/buscar");
+  await expect(page.locator("details.cambiar")).toHaveAttribute("open", "");
+  await page.goto("/buscar?cuando=hoy&que=luz&ccaa=Principado+de+Asturias");
+  const d = page.locator("details.cambiar");
+  await expect(d).not.toHaveAttribute("open", "");
+  await expect(d.locator("summary")).toContainText("Luz · ");
+  await expect(d.locator("summary")).toContainText("Principado de Asturias");
+  await d.locator("summary").click();
+  await expect(d.locator("select[name=ccaa]")).toBeVisible();
+  await ctx.close();
+});
+
+test("plan: la tabla resumen lista cada día y enlaza a su bloque (030k)", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/plan?ccaa=Principado+de+Asturias&cuando=octubre&dias=3");
+  const filas = page.locator(".plan-resumen tbody tr");
+  await expect(filas).toHaveCount(3);
+  await expect(page.locator(".plan-resumen thead th")).toHaveText(["Día", "Amanecer", "Fauna", "Atardecer", "Noche"]);
+  await filas.first().locator("th a").click();
+  await expect(page).toHaveURL(/#dia-1$/);
+  await ctx.close();
+});

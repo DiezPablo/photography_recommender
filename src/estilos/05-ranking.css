@@ -46,7 +46,7 @@ select.boton,
 
 .resumen-cerca {
   font: 600 0.86rem var(--f-cuerpo);
-  color: var(--acento);
+  color: var(--texto);
   padding: 0 4px;
 }
 .estado-ubic {
@@ -56,7 +56,7 @@ select.boton,
   color: var(--texto-2);
   padding: 8px 12px;
   border-radius: var(--radio-s);
-  background: var(--acento-suave);
+  background: var(--superficie-2);
 }
 .ranking {
   list-style: none;

@@ -1,6 +1,5 @@
 /* Rasante — tokens (spec 030a, decisión 0033). Tres temas con los mismos nombres: claro, oscuro y rojo (noche de
-   campo). Valores y usos en docs/diseno/sistema.md; e2e/contraste.spec.ts mide los pares. Los nombres viejos
-   (--acento, --n-top, --suma, --ocre…) siguen como alias hasta 030k.
+   campo). Valores y usos en docs/diseno/sistema.md; e2e/contraste.spec.ts mide los pares.
    Tema: automático = el del sistema. «oscuro» y «rojo» se activan con data-tema (JS, antes de pintar) o, sin JS,
    con el radio marcado en el desplegable de la cabecera (:has). */
 @layer tokens {
@@ -26,8 +25,7 @@
     --vl: #5a3fa3;
     --aviso: #8a5a00;
     --foco: #1f5fbf;
-    --n-texto: #fff;
-    --n-top-texto: #fff;
+    --nivel-texto: #fff;
     --sombra-alta: 0 8px 24px rgb(20 25 22 / 14%);
     --mapa-filtro: saturate(0.55) contrast(0.96) brightness(1.03);
     --foto-filtro: none;
@@ -42,6 +40,13 @@
     --t-natural: #8a5a2b;
     --t-otro: #7d7a73;
     --t-blanco: #fff;
+    --sol-texto: #7a4410;
+    --velo: rgb(0 0 0 / 55%);
+    --sobre-foto: #fff;
+    --dron-no: #c0392b;
+    --dron-permiso: #d68910;
+    --dron-condiciones: #b7950b;
+    --dron-libre: #27ae60;
     --c-flora: #c4568a;
     --c-otono: #c8611c;
     --c-paisaje: #2f7f86;
@@ -74,14 +79,14 @@
       --vl: #a98bf0;
       --aviso: #f0b75a;
       --foco: #8fb8ff;
-      --n-texto: #151816;
-      --n-top-texto: #151816;
+      --nivel-texto: #151816;
       --sombra-alta: 0 2px 8px rgb(0 0 0 / 45%), 0 18px 44px rgb(0 0 0 / 45%);
       --mapa-filtro: grayscale(1) invert(1) brightness(0.82) contrast(0.88);
       --cielo-noche: #090b14;
       --cielo-azul: #2c4370;
       --cielo-dorada: #b8772e;
       --cielo-dia: #3b4a55;
+      --sol-texto: #f6c58e;
       color-scheme: dark;
     }
   }
@@ -108,14 +113,14 @@
     --vl: #a98bf0;
     --aviso: #f0b75a;
     --foco: #8fb8ff;
-    --n-texto: #151816;
-    --n-top-texto: #151816;
+    --nivel-texto: #151816;
     --sombra-alta: 0 2px 8px rgb(0 0 0 / 45%), 0 18px 44px rgb(0 0 0 / 45%);
     --mapa-filtro: grayscale(1) invert(1) brightness(0.82) contrast(0.88);
     --cielo-noche: #090b14;
     --cielo-azul: #2c4370;
     --cielo-dorada: #b8772e;
     --cielo-dia: #3b4a55;
+    --sol-texto: #f6c58e;
     color-scheme: dark;
   }
 
@@ -144,8 +149,7 @@
     --vl: #e03e2b;
     --aviso: #ff4a36;
     --foco: #ff4a36;
-    --n-texto: #000;
-    --n-top-texto: #000;
+    --nivel-texto: #000;
     --sombra-alta: none;
     --mapa-filtro: grayscale(1) invert(1) brightness(0.5) sepia(1) hue-rotate(-50deg) saturate(5);
     --foto-filtro: grayscale(1) brightness(0.55) sepia(1) hue-rotate(-50deg) saturate(4);
@@ -160,6 +164,13 @@
     --t-natural: #c23524;
     --t-otro: #8a1d10;
     --t-blanco: #ff4a36;
+    --sol-texto: #ff4a36;
+    --velo: rgb(0 0 0 / 80%);
+    --sobre-foto: #ff4a36;
+    --dron-no: #ff4a36;
+    --dron-permiso: #e03e2b;
+    --dron-condiciones: #c23524;
+    --dron-libre: #8a1d10;
     --c-flora: #ff4a36;
     --c-otono: #e03e2b;
     --c-paisaje: #c23524;
@@ -168,24 +179,8 @@
     color-scheme: dark;
   }
 
-  /* Alias de los nombres viejos (se borran en 030k) y tokens que no cambian con el tema */
+  /* Tokens que no cambian con el tema */
   :root {
-    --acento: var(--texto);
-    --acento-suave: var(--superficie-2);
-    --enlace: var(--texto);
-    --suma: var(--estado-bien);
-    --resta: var(--estado-mal);
-    --n-top: var(--nivel-4);
-    --n-buena: var(--nivel-3);
-    --n-regular: var(--nivel-2);
-    --n-floja: var(--nivel-1);
-    --mezcla-nota: 100%;
-    --tinte-regular: color-mix(in srgb, var(--nivel-2) 14%, var(--fondo));
-    --tinte-buena: color-mix(in srgb, var(--nivel-3) 14%, var(--fondo));
-    --c-fauna: var(--fauna);
-    --ocre: var(--fauna);
-    --ocre-suave: color-mix(in srgb, var(--fauna) 12%, var(--fondo));
-    --sombra: none;
     --cristal: color-mix(in srgb, var(--fondo) 78%, transparent);
     --radio-m: 3px;
 

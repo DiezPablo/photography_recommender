@@ -3,6 +3,12 @@
 * {
   box-sizing: border-box;
 }
+input,
+select,
+textarea,
+button {
+  color: inherit;
+}
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -20,7 +26,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 a {
-  color: var(--enlace);
+  color: var(--texto);
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
   text-underline-offset: 3px;
 }
@@ -57,7 +63,7 @@ p {
   white-space: nowrap;
 }
 ::selection {
-  background: var(--acento);
+  background: var(--texto);
   color: var(--fondo);
 }
 
@@ -69,7 +75,7 @@ details.dia,
   background: var(--superficie);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 
 /* Rótulo: etiqueta pequeña en versalitas (sans); la mono queda para cifras y datos */
@@ -81,20 +87,4 @@ details.dia,
 h2.rotulo,
 h3.rotulo {
   font-weight: 650;
-}
-
-.n-top {
-  --color-nota: var(--n-top);
-}
-.n-buena {
-  --color-nota: var(--n-buena);
-}
-.n-regular {
-  --color-nota: var(--n-regular);
-}
-.n-floja {
-  --color-nota: var(--n-floja);
-}
-.cal {
-  color: var(--color-nota);
 }

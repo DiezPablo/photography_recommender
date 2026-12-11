@@ -119,16 +119,16 @@ export default function PlanDelDia({ dia }: { dia: Dia }) {
         </div>
         <div className="plan-leyenda">
           <span>
-            <i style={{ background: "var(--cielo-azul)" }} />
+            <i className="ley-azul" />
             Hora azul
           </span>
           <span>
-            <i style={{ background: "var(--cielo-dorada)" }} />
+            <i className="ley-dorada" />
             Hora dorada
           </span>
           {vl.length > 0 && (
             <span>
-              <i style={{ background: "var(--vl)" }} />
+              <i className="ley-vl" />
               Vía Láctea sobre 10°
             </span>
           )}

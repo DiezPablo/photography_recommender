@@ -11,10 +11,10 @@
   --carta-tinta-2: var(--texto-2);
   --carta-tinta-3: var(--texto-3);
   --carta-linea: var(--borde);
-  --carta-magenta: var(--c-fauna);
-  --carta-agua: #3e7fb3;
+  --carta-magenta: var(--fauna);
+  --carta-agua: var(--c-agua);
   --carta-sol: var(--sol);
-  --carta-sol-texto: #7a4410;
+  --carta-sol-texto: var(--sol-texto);
   --carta-filtro: saturate(0.55) contrast(0.96) brightness(1.03);
   --carta-ancho-panel: 400px;
   --carta-arriba: 64px;
@@ -29,18 +29,15 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema]):not(:has(.tema input:not([value="auto"]):checked)) .carta {
-    --carta-sol-texto: #f6c58e;
     --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
   }
 }
 :root[data-tema="oscuro"] .carta,
 :root:has(.tema input[value="oscuro"]:checked) .carta {
-  --carta-sol-texto: #f6c58e;
   --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
 }
 :root[data-tema="rojo"] .carta,
 :root:has(.tema input[value="rojo"]:checked) .carta {
-  --carta-sol-texto: var(--texto);
   --carta-agua: var(--texto-2);
   --carta-filtro: var(--mapa-filtro);
 }
@@ -538,16 +535,16 @@
   bottom: 0;
 }
 .cielo-noche {
-  background: #1b2433;
+  background: var(--cielo-noche);
 }
 .cielo-azul {
-  background: #3f5f93;
+  background: var(--cielo-azul);
 }
 .cielo-dorada {
-  background: #e7a446;
+  background: var(--cielo-dorada);
 }
 .cielo-dia {
-  background: #cfe0ee;
+  background: var(--cielo-dia);
 }
 .franja-cielo .marca-sol {
   width: 2px;
@@ -619,7 +616,7 @@
     border-top: 1px solid var(--carta-linea);
     border-radius: 4px 4px 0 0;
     background: var(--carta-papel);
-    box-shadow: 0 -6px 20px rgb(0 0 0 / 0.14);
+    box-shadow: var(--sombra-alta);
     padding: 4px 16px 24px;
     gap: 16px;
     transition: max-height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);

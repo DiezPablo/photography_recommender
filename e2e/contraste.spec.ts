@@ -51,3 +51,76 @@ for (const tema of ["claro", "oscuro", "rojo"]) {
     expect(fallos).toEqual([]);
   });
 }
+
+// Spec 030k: la poda. Sin colores sueltos fuera de los tokens, sin alias viejos y sin variables sin definir.
+test("poda: los estilos solo usan tokens definidos y ningún color suelto", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = "src/estilos";
+  const ficheros = readdirSync(dir).filter((f) => f.endsWith(".css"));
+  const css = Object.fromEntries(
+    ficheros.map((f) => [f, readFileSync(`${dir}/${f}`, "utf8").replace(/\/\*[\s\S]*?\*\//g, "")]),
+  );
+  const todo = Object.values(css).join("\n");
+  const definidas = new Set([...todo.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+  // variables que pone el código en línea o una librería
+  const externas = new Set(["--f", "--f-ui", "--f-mono", "--p", "--ancho-barra"]);
+  const sinDefinir = new Set<string>();
+  for (const m of todo.matchAll(/var\((--[\w-]+)/g))
+    if (!definidas.has(m[1]) && !externas.has(m[1])) sinDefinir.add(m[1]);
+  expect([...sinDefinir]).toEqual([]);
+  const viejos = [
+    "--acento",
+    "--acento-suave",
+    "--enlace",
+    "--suma",
+    "--resta",
+    "--n-top",
+    "--n-buena",
+    "--n-regular",
+    "--n-floja",
+    "--mezcla-nota",
+    "--ocre",
+    "--ocre-suave",
+    "--c-fauna",
+    "--sombra",
+  ];
+  const usados = viejos.filter((v) => new RegExp(`${v}(?![\\w-])`).test(todo));
+  expect(usados).toEqual([]);
+  const sueltos: string[] = [];
+  for (const [f, texto] of Object.entries(css)) {
+    if (f === "01-tokens.css") continue;
+    for (const m of texto.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g)) sueltos.push(`${f}: ${m[0]}`);
+  }
+  expect(sueltos).toEqual([]);
+});
+
+// En el tema rojo no queda nada que no sea negro o rojo en lo que se pinta con CSS (fotos y mapas van filtrados).
+for (const ruta of [
+  "/",
+  "/plan?ccaa=Principado+de+Asturias&cuando=octubre&dias=3",
+  "/buscar?cuando=hoy&que=luz",
+  "/fauna",
+]) {
+  test(`tema rojo: ${ruta} solo pinta en negro y rojo`, async ({ page }) => {
+    await page.goto(ruta);
+    await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important}" });
+    const fuera = await page.evaluate(() => {
+      document.documentElement.dataset.tema = "rojo";
+      const malos = new Set<string>();
+      const rojo = ([r, g, b]: number[]) => Math.max(g, b) <= 0.35 * r + 2;
+      for (const el of document.body.querySelectorAll("*")) {
+        const e = el as HTMLElement;
+        if (!e.offsetParent && getComputedStyle(e).position !== "fixed") continue;
+        const cs = getComputedStyle(e);
+        for (const p of ["color", "backgroundColor", "borderTopColor"] as const) {
+          const v = cs[p];
+          const n = (v.match(/[\d.]+/g) ?? []).map(Number);
+          if (n.length < 3 || n[3] === 0 || (p === "borderTopColor" && cs.borderTopWidth === "0px")) continue;
+          if (!rojo(n)) malos.add(`${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]} ${p} ${v}`);
+        }
+      }
+      return [...malos].slice(0, 15);
+    });
+    expect(fuera).toEqual([]);
+  });
+}

@@ -75,7 +75,10 @@
 
 .ficha-grid {
   display: grid;
-  gap: 20px;
+  gap: 0 48px;
+}
+.ficha-grid > .seccion {
+  align-self: stretch;
 }
 @media (min-width: 900px) {
   .ficha-grid {
@@ -196,6 +199,15 @@
   margin-right: 6px;
   vertical-align: -1px;
 }
+.plan-leyenda .ley-azul {
+  background: var(--cielo-azul);
+}
+.plan-leyenda .ley-dorada {
+  background: var(--cielo-dorada);
+}
+.plan-leyenda .ley-vl {
+  background: var(--vl);
+}
 .plan-lista {
   list-style: none;
   margin: 0;
@@ -305,8 +317,8 @@ details.dia > summary .mini-notas small {
   color: var(--texto-2);
 }
 .fiabilidad.baja {
-  background: color-mix(in srgb, var(--resta) 15%, var(--superficie));
-  color: var(--resta);
+  background: color-mix(in srgb, var(--estado-mal) 15%, var(--superficie));
+  color: var(--estado-mal);
 }
 .dia-cuerpo {
   padding: 4px 18px 22px;
@@ -349,9 +361,6 @@ details.dia > summary .mini-notas small {
   color: var(--texto-2);
   margin-top: 2px;
 }
-.nota-tarjeta .cal {
-  font-weight: 650;
-}
 .confianza {
   font: 600 0.72rem var(--f-cuerpo);
   margin-top: 4px !important;
@@ -363,7 +372,7 @@ details.dia > summary .mini-notas small {
   color: var(--texto-2) !important;
 }
 .confianza.c-baja {
-  color: var(--resta) !important;
+  color: var(--estado-mal) !important;
 }
 .desglose {
   list-style: none;
@@ -385,10 +394,10 @@ details.dia > summary .mini-notas small {
   font: 500 0.82rem var(--f-datos);
 }
 .desglose li.mas .pts {
-  color: var(--suma);
+  color: var(--estado-bien);
 }
 .desglose li.menos .pts {
-  color: var(--resta);
+  color: var(--estado-mal);
 }
 .desglose li.base {
   color: var(--texto-2);
@@ -405,10 +414,10 @@ details.dia > summary .mini-notas small {
   border-radius: 2px;
 }
 .desglose li.mas .barra i {
-  background: color-mix(in srgb, var(--suma) 50%, transparent);
+  background: color-mix(in srgb, var(--estado-bien) 50%, transparent);
 }
 .desglose li.menos .barra i {
-  background: color-mix(in srgb, var(--resta) 50%, transparent);
+  background: color-mix(in srgb, var(--estado-mal) 50%, transparent);
 }
 .desglose .total {
   border-bottom: 0;
@@ -491,7 +500,7 @@ dl.datos dd {
   font-size: 0.88rem;
   padding: 10px 14px;
   border-radius: var(--radio-m);
-  background: var(--acento-suave);
+  background: var(--superficie-2);
   color: var(--texto);
 }
 .nota-pie {
@@ -507,7 +516,7 @@ dl.datos dd {
   height: 56px;
 }
 .meses div {
-  background: var(--n-buena);
+  background: var(--nivel-3);
   min-height: 2px;
   border-radius: 3px 3px 1px 1px;
   opacity: 0.85;
@@ -592,10 +601,10 @@ details.dia:has(.nota-tarjeta:target)::details-content {
   display: inline-flex;
 }
 .porque li[data-estado="bien"] .porque-icono {
-  color: var(--suma);
+  color: var(--estado-bien);
 }
 .porque li[data-estado="mal"] .porque-icono {
-  color: var(--resta);
+  color: var(--estado-mal);
 }
 .porque li[data-estado="regular"] .porque-icono {
   color: var(--texto-2);

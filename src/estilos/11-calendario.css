@@ -24,7 +24,7 @@
   --c-cat: var(--c-otono);
 }
 .cat-fauna {
-  --c-cat: var(--c-fauna);
+  --c-cat: var(--fauna);
 }
 .cat-paisaje {
   --c-cat: var(--c-paisaje);
@@ -146,7 +146,7 @@
     linear-gradient(225deg, transparent 40%, var(--texto-2) 40% 46%, transparent 46%);
 }
 .icono-meteoro.buena {
-  outline: 2px solid var(--suma);
+  outline: 2px solid var(--estado-bien);
   outline-offset: 1px;
 }
 .icono-meteoro.mala {
@@ -211,7 +211,7 @@
   position: relative;
 }
 .tarjeta-evento:hover {
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 .tarjeta-evento .meta {
   display: flex;
@@ -283,13 +283,13 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--c-cat, var(--acento));
+  border: 2px solid var(--c-cat, var(--texto));
 }
 .leyenda-mapa .leyenda-spot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--n-top);
+  background: var(--nivel-4);
 }
 .leyenda-mapa i.salida-ruta {
   width: 10px;
@@ -366,7 +366,7 @@
 }
 .aviso-suscripcion a {
   font-weight: 600;
-  color: var(--acento);
+  color: var(--texto);
 }
 
 /* Aviso de aurora: solo con tormenta geomagnética fuerte */
@@ -387,7 +387,7 @@
   color: var(--vl);
 }
 .icono-aurora {
-  background: linear-gradient(0deg, var(--c-fauna), transparent);
+  background: linear-gradient(0deg, var(--fauna), transparent);
   opacity: 0.35;
 }
 .icono-aurora.norte,
@@ -431,10 +431,10 @@
   color: var(--texto);
 }
 .serie-atardecer {
-  --c-serie: var(--n-top);
+  --c-serie: var(--nivel-4);
 }
 .serie-amanecer {
-  --c-serie: var(--n-buena);
+  --c-serie: var(--nivel-3);
 }
 .serie-noche {
   --c-serie: var(--vl);
@@ -504,26 +504,6 @@
   }
 }
 
-/* Planificador de viaje */
-.luna-dia {
-  margin-left: auto;
-  font-size: 0.82rem;
-  color: var(--texto-3);
-}
-.plan-momento {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  padding: 12px 14px;
-  border-radius: var(--radio-m);
-  background: var(--superficie-2);
-  border-top: 3px solid var(--c-momento, var(--borde));
-}
-.plan-momento small {
-  color: var(--texto-2);
-  line-height: 1.4;
-}
-
 /* Fauna: buscador, lista de especies y observaciones por mes */
 .especies {
   margin: 0;
@@ -565,30 +545,18 @@
 .pestanas a[aria-current="page"] {
   background: var(--superficie);
   color: var(--texto);
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 .aviso-fauna {
   display: block;
   padding: 12px 16px;
   border-radius: var(--radio-m);
-  border-left: 4px solid var(--c-fauna);
+  border-left: 4px solid var(--fauna);
   background: var(--superficie);
   color: var(--texto-2);
   text-decoration: none;
 }
 .aviso-fauna b {
-  color: var(--texto);
-}
-.columnas-temporada {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-}
-.columnas-temporada h3 {
-  font: 650 0.95rem var(--f-cuerpo);
-  margin-bottom: 6px;
-}
-.columnas-temporada h3 a {
   color: var(--texto);
 }
 
@@ -603,16 +571,16 @@
   background: color-mix(in srgb, var(--color-dron) 22%, var(--superficie));
 }
 .dron-no {
-  --color-dron: #c0392b;
+  --color-dron: var(--dron-no);
 }
 .dron-permiso {
-  --color-dron: #d68910;
+  --color-dron: var(--dron-permiso);
 }
 .dron-condiciones {
-  --color-dron: #b7950b;
+  --color-dron: var(--dron-condiciones);
 }
 .dron-libre {
-  --color-dron: #27ae60;
+  --color-dron: var(--dron-libre);
 }
 
 /* Mareas del día en la ficha del spot */
@@ -678,7 +646,7 @@
 }
 .tabla-comparar td.mejor {
   font-weight: 700;
-  color: var(--c-fauna);
+  color: var(--fauna);
 }
 .tabla-comparar td.no {
   color: var(--texto-3);
@@ -712,7 +680,7 @@
 .aviso-plan {
   margin: 0 0 12px;
   padding: 10px 14px 10px 30px;
-  border-left: 3px solid var(--c-fauna);
+  border-left: 3px solid var(--fauna);
   background: var(--superficie-2);
   border-radius: 0 var(--radio-m) var(--radio-m) 0;
 }
@@ -737,7 +705,7 @@ button.quitar {
   white-space: nowrap;
 }
 .origen.oficial {
-  background: color-mix(in srgb, var(--c-fauna) 20%, transparent);
+  background: color-mix(in srgb, var(--fauna) 20%, transparent);
 }
 
 /* Frecuencia de avistamientos */
@@ -771,16 +739,16 @@ button.quitar {
   outline-offset: -1px;
 }
 .f-muy-frecuente {
-  background: var(--c-fauna);
+  background: var(--fauna);
 }
 .f-frecuente {
-  background: color-mix(in srgb, var(--c-fauna) 60%, var(--superficie));
+  background: color-mix(in srgb, var(--fauna) 60%, var(--superficie));
 }
 .f-ocasional {
-  background: color-mix(in srgb, var(--c-fauna) 30%, var(--superficie));
+  background: color-mix(in srgb, var(--fauna) 30%, var(--superficie));
 }
 .f-escaso {
-  background: color-mix(in srgb, var(--c-fauna) 10%, var(--superficie));
+  background: color-mix(in srgb, var(--fauna) 10%, var(--superficie));
 }
 .f-raro {
   background: var(--superficie-2);
@@ -829,12 +797,6 @@ button.quitar {
     break-inside: avoid;
     box-shadow: none;
   }
-}
-
-/* Por tu cuenta */
-.nota-etapa {
-  font-size: 0.9rem;
-  color: var(--texto-2);
 }
 
 /* Agenda: eventos por fecha y semana (030i) */

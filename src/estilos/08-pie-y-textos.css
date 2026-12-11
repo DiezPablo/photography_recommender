@@ -46,7 +46,7 @@
   background: var(--superficie);
   border-radius: var(--radio-m);
   overflow: hidden;
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 .prosa td,
 .prosa th {
@@ -73,8 +73,8 @@
 }
 
 :root[data-tema="noche"] .enlaces a:first-child {
-  background: var(--acento-suave);
-  color: var(--acento);
+  background: var(--superficie-2);
+  color: var(--texto);
 }
 
 /* Tabla de fuentes en móvil: cada fila en dos líneas (uso y fuente) en vez de desbordar la pantalla (030i) */
