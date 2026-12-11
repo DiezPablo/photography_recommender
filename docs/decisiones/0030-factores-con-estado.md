@@ -7,4 +7,5 @@ sale de cuánto deja el factor respecto a su rango: en los multiplicativos, del 
 regular); en los aditivos, de la fracción de su máximo (≥ 2/3, ≥ 1/3). Los factores principales se escriben
 siempre, aunque sumen 0. Puntos y nota no cambian, y el desglose en puntos sigue a un clic.
 Consecuencias: no puede salir un ✓ en un factor que quita mucho (un test lo comprueba). Los umbrales viven en
-`docs/modelos.md`. Los factores nuevos de cualquier nota necesitan nombre, valor y estado.
+`docs/modelos.md`. Los factores nuevos de cualquier nota necesitan nombre, valor y estado. En la web, cada estado
+es un icono de forma propia más texto («a favor», «regular», «en contra»), nunca solo color (spec 027).
