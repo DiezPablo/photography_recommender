@@ -66,7 +66,8 @@ export const FUENTES: Fuente[] = [
     uso: "Contaminación lumínica",
     nombre: "World Atlas of Artificial Night Sky Brightness 2025, D. Lorenz",
     url: "https://djlorenz.github.io/astronomy/lp/",
-    licencia: "Sin licencia publicada; el «≈ Bortle» es una aproximación nuestra, no del autor",
+    licencia:
+      "Sin licencia publicada; el «≈ Bortle» es una aproximación nuestra, no del autor. «La Vía Láctea aquí» usará, si se publica, una rejilla derivada (clases de Bortle a ~2 km)",
     modos: ["luz"],
   },
   {

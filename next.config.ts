@@ -66,6 +66,8 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     // «La Vía Láctea sobre…» (spec 026): el cielo de la zona sale del spot más cercano
     "/luz/alinear": ["./datos/spots.geojson.gz"],
+    // «La Vía Láctea aquí» (spec 029b): spots (cielo y relieve), nubes del mes y la rejilla de Bortle (opcional)
+    "/luz/via-lactea": ["./datos/spots.geojson.gz", "./datos/clima.json.gz", "./datos/cielo_rejilla.json.gz"],
     // Modo Luz: la ficha de un spot fuera del top del día se genera al visitarla
     "/luz/spot/[id]": [
       "./datos/acceso.json.gz",

@@ -13,7 +13,7 @@ y qué noches hay núcleo, oscuridad y nada de luna a la vez. Es la otra foto no
 - En `/luz/alinear`, un selector «Sobre el objeto»: la luna llena (spec 025) o el núcleo de la Vía Láctea
   (`astro=via` en la URL). Sin JavaScript funciona igual.
 - Con el núcleo:
-  - **Dónde ponerte**: cada 10° de rumbo por el que el núcleo pasa a 8° de altura o más, la altura a la que pasa,
+  - **Dónde ponerte**: cada 10° de rumbo por el que el núcleo pasa a 10° de altura o más, la altura a la que pasa,
     la distancia propuesta (lo alto del objeto a un tercio de la altura del núcleo) con el punto en el mapa y la
     distancia mínima (lo alto del objeto 5° por debajo del núcleo). Se destacan los rumbos con el núcleo más alto.
   - **Noches**: ventanas de noches seguidas de los próximos doce meses con, en cada rumbo, la primera y la última
