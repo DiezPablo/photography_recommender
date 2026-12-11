@@ -275,6 +275,7 @@ test("los dos catálogos enlazados: luz cerca de un lugar de fauna y fauna cerca
   await expect(luz.locator("li").first()).toContainText(/a [\d,.]+ km/);
   // y de vuelta: el spot enlaza a la fauna de su alrededor
   await page.goto(href!);
+  await page.locator(".ficha-cerca > summary").click(); // «Cerca de aquí» va plegado (030h)
   const fauna = page.locator(".fauna-cerca");
   await expect(fauna).toBeVisible();
   await expect(fauna.locator('a[href^="/fauna/lugar/"]').first()).toBeVisible();

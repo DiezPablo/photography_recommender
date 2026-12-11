@@ -1,5 +1,12 @@
 import { filasPorQue, listaPorQue, type MejorMomento } from "@/features/spots/ficha";
-import { type Momento, NOMBRE_MOMENTO, type NotaMomento, TEXTO_CONFIANZA } from "@/features/spots/modelo";
+import {
+  type Momento,
+  motivos,
+  NOMBRE_CORTO,
+  NOMBRE_MOMENTO,
+  type NotaMomento,
+  TEXTO_CONFIANZA,
+} from "@/features/spots/modelo";
 import Cifra from "@/ui/Cifra";
 import ListaPorQue from "@/features/spots/componentes/PorQue";
 
@@ -11,6 +18,7 @@ export default function Desglose({
   prevision,
   mejor,
   id,
+  cuando,
 }: {
   momento: Momento;
   n: NotaMomento;
@@ -20,6 +28,8 @@ export default function Desglose({
   prevision: string | null;
   mejor: MejorMomento | null;
   id?: string;
+  /** «de hoy», «de mañana», «del viernes»: lo que dice el veredicto al entrar por el fragmento */
+  cuando?: string;
 }) {
   const max = Math.max(...n.desglose.slice(1).map((f) => Math.abs(f.puntos)), 1);
   const suma = n.desglose.reduce((a, f) => a + f.puntos, 0);
@@ -52,7 +62,17 @@ export default function Desglose({
     </ul>
   );
   return (
-    <article className="nota-tarjeta" data-momento={momento} id={id}>
+    <article
+      className="nota-tarjeta"
+      data-momento={momento}
+      id={id}
+      data-v-titulo={cuando ? `${NOMBRE_CORTO[momento]} ${cuando}` : undefined}
+      data-v-hora={mejor ? `${mejor.ini}–${mejor.fin}` : undefined}
+      data-v-prevision={prevision ?? undefined}
+      data-v-motivos={motivos(n, 3)
+        .map((f) => f.texto)
+        .join("|")}
+    >
       <p className="nota-dia rotulo">{dia}</p>
       <header>
         <Cifra nota={n.nota} variante="tarjeta" />
