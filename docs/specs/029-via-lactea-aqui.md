@@ -1,6 +1,6 @@
 # 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches
 
-Estado: hecha
+Estado: en curso (029a y 029b hechas; falta publicar la rejilla cuando D. Lorenz dé permiso)
 Modo: Luz
 Situación del fotógrafo: un finde | un viaje (también la víspera de una noche concreta)
 
