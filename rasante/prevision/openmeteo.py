@@ -67,6 +67,11 @@ LLAMADAS_POR_MINUTO = 450
 LOTE_COORDS = 100
 
 
+# Open-Meteo permite 5000 llamadas/hora y una ejecución de la previsión hace ~5900: se reparten en dos horas a
+# propósito (se duerme hasta la hora siguiente) en vez de chocar con el 429 horario.
+LLAMADAS_POR_HORA = 4500
+
+
 def motivo(r: requests.Response) -> str:
     """El «reason» que Open-Meteo da en sus errores, o el principio del cuerpo."""
     try:
@@ -166,6 +171,9 @@ def pedir(
 _ventana_llamadas: list[tuple[float, float]] = []
 
 
+_hora_actual = {"hora": -1, "usadas": 0.0}
+
+
 LLAMADAS = {"total": 0.0}
 
 
@@ -173,6 +181,7 @@ def _ritmo(llamadas: float) -> None:
     """Respeta el límite por minuto de Open-Meteo (las llamadas se miden por punto y variables)."""
     if os.environ.get("SIN_RITMO"):
         return
+    _presupuesto_hora(llamadas)
     ahora = time.time()
     _ventana_llamadas[:] = [(t, n) for t, n in _ventana_llamadas if ahora - t < 60]
     usadas = sum(n for _, n in _ventana_llamadas)
@@ -182,6 +191,26 @@ def _ritmo(llamadas: float) -> None:
         _ventana_llamadas.clear()
     _ventana_llamadas.append((time.time(), llamadas))
     LLAMADAS["total"] += llamadas
+
+
+def _presupuesto_hora(llamadas: float, ahora: float | None = None) -> None:
+    """Si esta petición pasaría de LLAMADAS_POR_HORA en la hora natural en curso, duerme hasta el inicio de la
+    siguiente (+30 s) y la cuenta empieza de cero. El 429 horario real sigue cubierto por espera_limite."""
+    ahora = time.time() if ahora is None else ahora
+    hora = int(ahora // 3600)
+    if hora != _hora_actual["hora"]:
+        _hora_actual.update(hora=hora, usadas=0.0)
+    if _hora_actual["usadas"] > 0 and _hora_actual["usadas"] + llamadas > LLAMADAS_POR_HORA:
+        espera = 3600 - ahora % 3600 + 30
+        print(
+            f"  Open-Meteo: {_hora_actual['usadas']:.0f} llamadas esta hora (presupuesto {LLAMADAS_POR_HORA}): "
+            f"espero {espera / 60:.0f} min a la hora siguiente",
+            flush=True,
+        )
+        time.sleep(espera)
+        hora = int(time.time() // 3600)
+        _hora_actual.update(hora=hora, usadas=0.0)
+    _hora_actual["usadas"] += llamadas
 
 
 def a_tabla(d: dict) -> dict:
