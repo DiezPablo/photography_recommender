@@ -6,7 +6,7 @@ Una orden por subpaquete: `python -m rasante <orden>` (`--help` para verlas).
   `territorio` (CCAA siempre con `territorio.ccaa_de`, por código INE de provincia).
 - `cielo` (astro, contaminación lumínica), `terreno` (DEM, horizonte), `notas` (modelos con desglose; ver
   `docs/modelos.md`).
-- `prevision`: Open-Meteo (+ Marine en costa) → `informe.json`. `spots`: Commons + Wikidata + OSM →
+- `prevision`: Open-Meteo (+ Marine en costa) → `informe.json`; con presupuesto de 4500 llamadas/hora natural (`LLAMADAS_POR_HORA`: duerme a la hora siguiente de forma proactiva; `espera_limite` queda para el 429 real). `spots`: Commons + Wikidata + OSM →
   `spots.geojson`. `eventos`: luna, meteoros, Vía Láctea, eclipses, auroras, Starlight y
   `recursos/eventos_naturaleza.csv` → `eventos.json`. Los fenómenos de fauna con varios lugares
   (`recursos/fenomenos_fauna.csv`, spec 014) reúnen los eventos cuyo id empieza por el suyo (`berrea-…`). Los

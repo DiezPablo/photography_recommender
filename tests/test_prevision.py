@@ -125,3 +125,26 @@ def test_espera_ante_los_limites_de_open_meteo():
     assert espera_limite(r429("Daily API request limit exceeded. Please try again tomorrow.")) is None
     # cuerpo que no es JSON: un minuto
     assert espera_limite(r429(None, cuerpo="<html>Too Many Requests</html>")) == 65
+
+
+def test_presupuesto_hora_duerme_a_la_hora_siguiente(monkeypatch):
+    from rasante.prevision import openmeteo as om
+
+    reloj = {"t": 10 * 3600 + 600.0}
+    dormido: list[float] = []
+
+    def dormir(s):
+        dormido.append(s)
+        reloj["t"] += s
+
+    monkeypatch.setattr(om.time, "time", lambda: reloj["t"])
+    monkeypatch.setattr(om.time, "sleep", dormir)
+    om._hora_actual.update(hora=-1, usadas=0.0)
+    for _ in range(45):  # 4500 llamadas: justo el presupuesto, sin esperar
+        om._presupuesto_hora(100)
+    assert dormido == []
+    om._presupuesto_hora(100)  # la siguiente pasaría de 4500: duerme hasta las 11:00:30
+    assert dormido == [3600 - 600 + 30]
+    assert om._hora_actual["usadas"] == 100
+    om._presupuesto_hora(100)
+    assert len(dormido) == 1
