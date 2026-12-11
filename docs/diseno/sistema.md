@@ -1,65 +1,147 @@
 # Sistema de diseño de Rasante
 
-Recoge lo que ya hay (tokens de `src/estilos/01-tokens.css`, el «rediseño B» de 11-2026) y las reglas para lo
-nuevo. Lo mantiene `/diseno`; cada spec que toque la interfaz lo cita en su sección «Diseño».
+Desde la spec 030 (rediseño de 12-2026, decisión 0033). Tokens en `src/estilos/01-tokens.css`; componentes en
+`src/ui/` y `src/features/*/componentes/`. Cada spec que toque la interfaz lo cita en su sección «Diseño». Lo
+que la 030 aún no haya implementado se marca «(030x)» con el PR que lo trae.
 
 ## Principios
-1. **La foto y el veredicto mandan**: lo primero de cada pantalla es el lugar (con su foto si la hay) y si merece
-   la pena ir. Números y desgloses, a un segundo nivel (plegados o debajo).
-2. **Información justa**: cada pantalla responde una pregunta (`docs/producto/modos.md`); lo que no ayuda, fuera.
-3. **Móvil primero**: una columna, nada de tablas densas, objetivos táctiles de 44 px. En escritorio, la misma
-   jerarquía con más aire y el mapa al lado.
-4. **Funciona sin JavaScript**: enlaces y HTML del servidor; JS solo para mejorar (filtros, mapa, ubicación).
-5. **Contraste AA** en claro y en oscuro.
+1. **Una pregunta por pantalla y la respuesta arriba**: en 390×844, lugar + veredicto + cuándo sin desplazar.
+2. **Un solo lenguaje para valorar**: la escala de cuatro peldaños y los tres estados (abajo). Forma + palabra +
+   color; el color nunca va solo.
+3. **Información justa** (0022-0023): un bloque entra si ayuda a decidir dónde ir o cuándo; lo que solo informa,
+   en «Más datos», plegado.
+4. **Sin JS y con mala cobertura** (0014): lo que decide sale en el HTML del servidor; la navegación no depende de
+   hidratar; los mapas tienen alternativa en texto; nada de llamadas a terceros desde el navegador en pantallas de
+   decisión.
+5. **Móvil primero**; en escritorio, lista o ficha a la izquierda (620 px) y mapa fijo a la derecha.
+6. **AA en los tres temas**, objetivos de 44 px, foco visible, `forced-colors`.
+7. **Propio**: libro de campo (filetes finos, cifras en monoespaciada, tinta sobre papel). Nada de PhotoPills ni
+   PhotoTools+: sin tarjetas por factor, sin píldoras de color, sin semáforos.
+
+## Navegación
+- Cabecera de 56 px: logo · conmutador **Luz | Fauna** · Tema. En escritorio, el menú del modo en la misma línea,
+  con «Más» como `<details>`.
+- Barra inferior (< 1000 px), cuatro accesos por modo, 64 px + `safe-area`, fondo opaco; activo con icono
+  relleno, texto 700 y raya superior de 3 px:
+  - **Luz**: Hoy (`/luz`) · Noche (`/luz/noche`: esta noche, sitios para la noche, La Vía Láctea aquí, Sobre un
+    objeto) · Calendario · Más (Avisos, Lo habitual, Plan, Método, Fuentes).
+  - **Fauna**: Dónde ir (`/fauna`, lista con Hoy · Este finde · Este mes) · Mapa (`/fauna/mapa`) · Calendario ·
+    Más (Hides, Rarezas, Normas, Qué veo aquí un día, Fuentes).
+- Sin barra en la portada ni en `/buscar`, `/plan` y `/fuentes`.
+- Las secciones van en el **path**, no en la query: la navegación solo usa `usePathname` y sale sin JS.
+- Noche es una sección de Luz, no un modo (0032).
 
 ## Color
-Papel casi blanco y tinta casi negra; el color se reserva para el dato.
+Papel y tinta; el color se reserva para el dato. Tres temas con los mismos tokens.
 
-| Token | Uso |
-|---|---|
-| `--fondo`, `--superficie`, `--superficie-2`, `--borde` | Papel, tarjetas, bandas, filetes |
-| `--texto`, `--texto-2`, `--texto-3` | Tinta: principal, secundaria, notas al pie |
-| `--n-top`, `--n-buena`, `--n-regular`, `--n-floja` | Escala de la nota de luz (≥ 8, ≥ 6,5, ≥ 4,5, resto) |
-| `--sol`, `--luna`, `--vl` | Sol, luna y Vía Láctea en cartas y calendarios |
-| `--c-fauna` (`--ocre`) | Lo de fauna: el magenta que se sobreimprime en los mapas |
-| `--c-flora`, `--c-otono`, `--c-paisaje`, `--c-agua`, `--c-nieve` | Categorías de eventos |
-| `--cielo-noche`, `--cielo-azul`, `--cielo-dorada`, `--cielo-dia` | Fondos de franjas del día |
+| Token | Claro | Oscuro | Rojo | Uso |
+|---|---|---|---|---|
+| `--fondo` / `--superficie` / `--superficie-2` | `#fcfcfa` / `#fff` / `#f1f1ec` | `#151816` / `#1b1f1c` / `#232825` | `#000` / `#0d0100` / `#1a0402` | Papel, tarjetas, bandas |
+| `--borde` | `#d6d8d2` | `#343a36` | `#3a0d08` | Filetes decorativos |
+| `--borde-control` | `#8c918b` | `#6b736d` | `#c23524` | Bordes que hay que ver (≥ 3:1) |
+| `--texto` / `--texto-2` / `--texto-3` | `#1f2420` / `#4d544e` / `#5f6660` | `#e9ebe6` / `#bfc4bd` / `#9aa198` | `#ff4a36` / `#e03e2b` / `#e03e2b` | Tinta (≥ 4,5:1) |
+| `--nivel-4` … `--nivel-1` | `#8a4500` `#965c00` `#7d6a45` `#6b6f6a` | `#f3b642` `#d99a3a` `#bfa67a` `#9aa198` | `#ff4a36` `#ff4a36` `#e03e2b` `#e03e2b` | Escala (≥ 4,5:1) |
+| `--estado-bien` / `--estado-regular` / `--estado-mal` | `#2c7a4b` / `#4d544e` / `#b0533c` | `#5fc48a` / `#bfc4bd` / `#e58a72` | rojo | Iconos ✓ ~ ✗ |
+| `--fauna` | `#a3105f` | `#e8559f` | `#ff4a36` | Lo de fauna |
+| `--sol` / `--luna` / `--vl` | `#a85a00` / `#4f5d7a` / `#5a3fa3` | `#f0a04a` / `#a9b7d6` / `#a98bf0` | rojo | Sol, luna, Vía Láctea (líneas e iconos) |
+| `--aviso` | `#8a5a00` | `#f0b75a` | `#ff4a36` | Borde e icono de avisos |
+| `--foco` | `#1f5fbf` | `#8fb8ff` | `#ff4a36` | Anillo de foco |
 
-Modo oscuro: los mismos tokens redefinidos (sistema o `data-tema="oscuro"`). Nada de colores sueltos en el CSS de
-una pantalla: si falta uno, se añade aquí y en los tokens.
+- La escala es una sola tinta en cuatro luminosidades: se lee con cualquier daltonismo y además va con forma y
+  palabra. Sin tintes de fondo por nivel.
+- Categorías de eventos (`--c-flora`, `--c-otono`, `--c-paisaje`, `--c-agua`, `--c-nieve`): solo bordes e iconos,
+  siempre con su nombre.
+- `e2e/contraste.spec.ts` comprueba los pares en los tres temas. Nada de colores sueltos en el CSS de una
+  pantalla: si falta uno, se añade aquí y en los tokens.
+
+## Tema
+Automático (sistema) · Claro · Oscuro · **Rojo** (noche de campo: fondo negro, todo en rojo, fotos y mapas
+filtrados a rojo, ningún píxel blanco, verde o azul). `ui/Tema.tsx`: un `<details>` con cuatro radios; sin JS el
+CSS aplica el tema con `:root:has(...)` en la página actual; con JS se guarda en `localStorage("tema")` y el
+script del `<head>` lo pone en `data-tema` antes de pintar.
 
 ## Tipografía
-Archivo para todo (títulos estrechos con su eje de anchura, `wdth` 72-80) y una monoespaciada para cifras
-(`--f-datos`). Escala: título de página `clamp(2rem, 7vw, 3.4rem)`, sección 1,35 rem, cuerpo 1 rem, notas 0,85 rem.
-La nota de luz es una **cifra** (`ui/Cifra.tsx`) teñida con su escala; en «lo habitual» la cifra es un porcentaje.
+Archivo (eje `wdth`) y IBM Plex Mono para horas, distancias y valores.
+| Token | Tamaño | Uso |
+|---|---|---|
+| `--t-titulo` | `clamp(1.75rem, 6vw, 2.6rem)`, `wdth` 75, 700 | `h1` |
+| `--t-seccion` | 1,25 rem, 650 | `h2` |
+| `--t-cuerpo` | 1 rem / 1,5 | Texto |
+| `--t-pequeno` | 0,875 rem | Metas y notas (nada por debajo de 0,8 rem) |
+| `--t-rotulo` | 0,75 rem, versalitas, 650 | `.rotulo` |
+| `--t-cifra` | 1,75 / 2,75 rem / `clamp(3.5rem, 11vw, 5rem)`, `wdth` 72, 700 | Cifra: fila, tarjeta, veredicto |
+Cifras con coma decimal («7,8»).
 
-## Forma
-Esquinas de 2-4 px (`--radio`, `--radio-m`, `--radio-s`). Sin sombras en reposo; `--sombra-alta` solo para lo que
-flota (mapas a pantalla completa, menús). Separación de secciones con un filete de 2 px en tinta (`.momento`) o con
-`--borde` en las tarjetas.
+## Espacio y forma
+- Escala de 4 px: `--e-1` 4 · `--e-2` 8 · `--e-3` 12 · `--e-4` 16 · `--e-5` 24 · `--e-6` 32 · `--e-7` 48. Margen
+  lateral móvil 16 px; columna 620 px; máximo 1240 px.
+- Radios: `--radio-s` 2 px (casillas), `--radio` 4 px (tarjetas, botones), `--radio-pastilla` (solo pastillas de
+  «¿cuándo?» y del selector de momento).
+- Sin sombras en reposo; `--sombra-alta` solo para lo que flota (menús, mapa a pantalla completa).
+- Sin animaciones; `prefers-reduced-motion` respetado.
+- Objetivos ≥ 44×44 px (enlaces en línea, ≥ 24 px de alto). Foco: `2px solid var(--foco)`, `offset` 2 px.
+- CSS en capas: `@layer tokens, base, componentes, pantallas, utilidades`. Sin estilos en línea salvo anchos
+  calculados.
+
+## Los dos lenguajes comunes
+### Escala (`ui/Escala.tsx`, tabla en `features/escala.ts`)
+Cuatro barras de altura creciente; rellenas las del nivel con `--nivel-<n>`, vacías con borde. Al lado, la palabra.
+`role="img"`, `aria-label` «Buena (3 de 4)».
+| Valoración | 4 | 3 | 2 | 1 |
+|---|---|---|---|---|
+| Nota de luz y nota fija de noche | ≥ 8 Excelente | ≥ 6,5 Buena | ≥ 4,5 Regular | Floja |
+| Lo habitual (días buenos del mes) | ≥ 60 % | ≥ 40 % | ≥ 20 % | < 20 % |
+| Cielo (La Vía Láctea aquí) | Muy bien | Bien | Regular | Mal |
+| Fauna del mes en un lugar | cuartil 4 | 3 | 2 | 1 |
+| Fila de días | > 60 % del máximo | > 25 % | > 0 | 0 |
+
+### Estados (iconos SVG, nunca caracteres)
+✓ a favor · ~ regular · ✗ en contra (0030) y – sin noche útil (calendarios). Forma propia, color `--estado-*`,
+texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
 
 ## Componentes
-- **Cabecera**: marca, conmutador Luz/Fauna (`.mundos`) y menú de la sección; en el móvil, barra inferior de cinco
-  accesos como mucho.
-- **Portada** (spec 004): pregunta, foto con veredicto del mejor plan de hoy (`.portada-hoy`) y tres momentos
-  (`.momento`: hoy, este finde, más adelante), cada uno con su plan (`.plan-momento`: cifra + lugar + cuándo) y sus
-  enlaces a Luz y a Fauna.
-- **Lista de resultados** (`Ranking`): posición, cifra, nombre, cuándo y por qué en una línea, miniatura.
-- **Ficha**: cabecera con foto y veredicto; bloques plegables (`details.plegable`) para lo secundario.
-  - Spot: `.ficha-portada` (la foto de Commons de fondo, como `.portada-hoy`): rótulo «tipo · provincia», nombre y
-    `.ficha-veredicto` (cifra en blanco + «Lo mejor de hoy: momento» + hora y porqué), crédito de la foto. Debajo,
-    solo los datos que deciden (`dl.ficha-datos`: altitud, cielo, Starlight, acceso, dron) y los enlaces; vista,
-    fotos en Commons y fuente, en «Más datos del sitio» plegado.
-  - Lugar de fauna y especie (sin foto): `.ficha-veredicto.claro`, con la cifra de especies frecuentes del mes en
-    `--c-fauna` (lugar) o si este mes es buena época (especie); la actividad de eBird y el acceso, en la misma
-    rejilla `dl.ficha-datos` que el spot.
-- **Rótulo** (`.rotulo`): versalitas pequeñas para situar («Lo mejor de hoy · atardecer · 18:02»).
-- **Nota al pie** (`.nota-pie`): fuente, método o advertencia, siempre en una línea corta.
+- **Cifra** (`ui/Cifra.tsx`): número en `--nivel-<n>` + `Escala`. Variantes `fila`, `tarjeta`, `veredicto`.
+  «Lo habitual» lleva «%» y «días buenos». `aria-label` «Nota 7,8 de 10, buena».
+- **ListaPorQue**: lista de 027d (✗, ~, ✓; nombre; valor en mono a la derecha; recuento visible). La usan la
+  tarjeta de luz, la nota fija de noche y el cielo de la Vía Láctea.
+- **SelectorMomento**: tres pastillas con icono (Amanecer, Atardecer, Noche), activa invertida + `aria-current`;
+  línea secundaria (niebla, luna, todos) y fila de días con `Escala` pequeña (0029).
+- **FilaSpot / FilaLugar**: posición · cifra + escala · nombre · (momento) hora · km o provincia · un motivo en una
+  línea · miniatura 56 px. Toda la fila es un enlace. La fila 01 lleva la foto grande encima (no hay «destacado»
+  aparte). Sitios sin previsión: cifra en contorno, sin hora.
+- **FiltroZona**: «En toda España ▾»; sin JS, formulario GET de comunidad; con JS, cerca de mí (25 · 50 · 100 km)
+  y orden.
+- **Mapa**: marcadores con el número de la fila (huecos los sin previsión), líneas con trazo propio (sol continua,
+  puesta discontinua larga, Vía Láctea punteada, vista discontinua corta) y leyenda que dibuja el trazo. Sin JS:
+  coordenadas y enlaces. Teselas solo al entrar en vista. En móvil, después de la lista y plegable.
+- **Veredicto** (cabecera de ficha, sin foto de fondo): migas · tipo y provincia · nombre (+ miniatura) · caja con
+  cifra, momento, mejor momento, hora de la previsión · tres motivos.
+- **TiraDias**: tabla momentos × días con cifra y escala pequeñas, enlaces a `#d<d>-<m>`.
+- **Aviso**: borde izquierdo de 3 px + icono por tipo (`atencion` triángulo, `protegido` hoja en escudo, `info`
+  «i»), `role="note"`.
+- **CalendarioNoches**: meses en 7 columnas (lunes primero), casillas de 44 px con número e icono de estado; hoy
+  con anillo; leyenda arriba; línea de nubes por mes debajo; meses vacíos seguidos en una sola línea. Tres meses en
+  móvil, doce en escritorio.
+- **Agenda**: eventos por fecha y semana, con icono y nombre de categoría y «Dónde verlo →».
+- **TarjetaSeccion**: enlace-bloque con icono, título y una línea (Noche, Más).
+- **Rótulo** (`.rotulo`) y **nota al pie** (`.nota-pie`) como antes.
 
-## Modo noche e instalación
-El modo oscuro sigue al sistema; el conmutador de la cabecera (`ui/ModoNoche.tsx`) lo fija en claro u oscuro con
-`data-tema` en `<html>`. La web es instalable (`src/app/manifest.ts`, iconos en `public/iconos/`).
+## Fichas (orden fijo)
+Spot de Luz: 1 Veredicto · 2 Otros días y momentos · 3 Cómo se llega · 4 La noche aquí (si aplica) · 5 Previsión
+de cada día (tarjetas con ancla, datos del día plegados) · 6 Mapa · 7 Fotos · 8 Más datos del sitio (plegado) ·
+9 Cerca (plegado). Sitio sin previsión y lugar de fauna, el mismo orden con sus bloques. En escritorio, 6-8 en una
+columna derecha fija.
+
+## Estados vacíos
+Siempre una frase que dice qué pasa y qué hacer, con enlace: sin previsión publicada → lo habitual; día sin notas
+→ otro día; filtro vacío → ampliar distancia; ubicación denegada → comunidad; sin JS en un mapa → coordenadas;
+fuera de España → aviso; 404 → Hoy y Dónde ir. Tabla completa en la spec 030.
+
+## Microcopia
+Tuteo, frases cortas, sin jerga interna («ranking», «desglose», «filtro»); horas en 24 h; coma decimal; «spot» en
+Luz y «lugar» en Fauna.
 
 ## Cómo podar
 Antes de quitar CSS, comprueba que la clase no se compone en el código (`cat-${…}`) ni la pone una librería
-(`leaflet-*`), y compara capturas de antes y después de las páginas principales.
+(`leaflet-*`), y compara capturas de antes y después de las páginas principales (`capturas/antes/`,
+`capturas/despues/`).
