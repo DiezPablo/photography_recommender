@@ -1,6 +1,6 @@
 # 027 — `/luz` por momento: Amanecer, Atardecer, Noche; cerca de mí y una ficha que se lee de un vistazo
 
-Estado: aprobada (027c fusionada; 027a y 027d, con el «Encargo de diseño» de abajo)
+Estado: aprobada (027c, 027a y 027d hechas; falta 027b)
 Modo: Luz
 Situación del fotógrafo: una tarde (también la víspera de un finde)
 
@@ -116,20 +116,20 @@ de esta spec; 027b después de 027a.
 - [ ] `docs/modelos.md` recoge umbrales y factores.
 
 027d
-- [ ] La tarjeta de atardecer de un spot de prueba muestra «Mejor momento HH:MM–HH:MM» con el sol a +1° y −3°
+- [x] La tarjeta de atardecer de un spot de prueba muestra «Mejor momento HH:MM–HH:MM» con el sol a +1° y −3°
   (test contra `horaSol` con ±1 min) y la de noche, la ventana de 3 h.
-- [ ] «Previsión de las HH:MM» aparece junto a la cifra en cada tarjeta y coincide con `informe.generado`.
-- [ ] «Por qué esta nota» es una lista con ✓/~/✗, nombre y valor; «Ver en puntos» despliega el desglose actual y
+- [x] «Previsión de las HH:MM» aparece junto a la cifra en cada tarjeta y coincide con `informe.generado`.
+- [x] «Por qué esta nota» es una lista con ✓/~/✗, nombre y valor; «Ver en puntos» despliega el desglose actual y
   funciona sin JS (e2e).
-- [ ] Con un informe sin los campos de 027c, la lista sale igual, con `texto` y el signo de los puntos (test).
-- [ ] Cada fila de la lista lleva un icono SVG `aria-hidden` y un texto oculto «A favor», «Regular» o «En contra»
+- [x] Con un informe sin los campos de 027c, la lista sale igual, con `texto` y el signo de los puntos (test).
+- [x] Cada fila de la lista lleva un icono SVG `aria-hidden` y un texto oculto «A favor», «Regular» o «En contra»
   (test del HTML), y encima, el recuento visible («2 en contra · 1 regular · 5 a favor»).
-- [ ] Al entrar sin JS por `#d<d>-<m>` a 390×844, la cabecera de la tarjeta, «Mejor momento», «Previsión de las…»
+- [x] Al entrar sin JS por `#d<d>-<m>` a 390×844, la cabecera de la tarjeta, «Mejor momento», «Previsión de las…»
   y los tres primeros factores quedan dentro de la ventana, por encima de la barra inferior (e2e con `boundingBox`,
   Chromium y WebKit).
-- [ ] Los estados vacíos de la tabla de «Encargo de diseño» (sin ventana, sin `generado`, niebla/luna, lista vacía)
+- [x] Los estados vacíos de la tabla de «Encargo de diseño» (sin ventana, sin `generado`, niebla/luna, lista vacía)
   tienen un test cada uno.
-- [ ] Capturas móvil y escritorio de ficha y `/luz` en `capturas/`.
+- [x] Capturas móvil y escritorio de ficha y `/luz` en `capturas/`.
 
 ## Datos
 - **Ya existen**: notas por día y momento con desglose (`informe.json`: `notas[m].desglose`, `modelo.ventana` de

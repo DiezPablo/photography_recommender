@@ -30,7 +30,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
 - [ ] 027 — `/luz` por momento, cerca de mí y ficha clara (`docs/specs/027-luz-por-momento.md`, decisiones 0029 y 0030), en cuatro PR:
   - [x] 027c — Factores con nombre, valor y estado en el pipeline (sin interfaz)
   - [x] 027a — Selector Amanecer | Atardecer | Noche con proxy y cookie, sin JS (diseño en la spec: listo)
-  - [ ] 027d — Ficha: mejor momento, «Previsión de las HH:MM», «Por qué esta nota» ✓/~/✗ y «Ver en puntos» (diseño en la spec: listo)
+  - [x] 027d — Ficha: mejor momento, «Previsión de las HH:MM», «Por qué esta nota» ✓/~/✗ y «Ver en puntos» (diseño en la spec: listo)
   - [ ] 027b — Cerca de mí a 25/50/100 km con el mapa siguiendo al filtro; comunidad sin JS vía `/buscar`
 
 ## Después

@@ -17,6 +17,7 @@ function Svg({ size = 18, titulo, children }: P & { children: React.ReactNode })
       role={titulo ? "img" : undefined}
       aria-hidden={titulo ? undefined : true}
       aria-label={titulo}
+      focusable="false"
     >
       {children}
     </svg>
@@ -210,3 +211,20 @@ export function Logo({ size = 22 }: { size?: number }) {
     </svg>
   );
 }
+
+/* ✓ / ~ / ✗ de «Por qué esta nota» (spec 027d): tres formas distintas, se distinguen sin color */
+export const IconoBien = (p: P) => (
+  <Svg size={16} {...p}>
+    <path d="M5 12.5l4.5 4.5L19 7" />
+  </Svg>
+);
+export const IconoRegular = (p: P) => (
+  <Svg size={16} {...p}>
+    <path d="M4 12c2-4 4-4 8 0s6 4 8 0" />
+  </Svg>
+);
+export const IconoMal = (p: P) => (
+  <Svg size={16} {...p}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Svg>
+);

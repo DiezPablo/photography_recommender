@@ -26,6 +26,10 @@ export const NOMBRE_CORTO: Record<Filtro, string> = {
 export interface Factor {
   texto: string;
   puntos: number;
+  /** spec 027c: nombre corto, valor y estado; los informes anteriores, la niebla y la luna no los traen */
+  nombre?: string;
+  valor?: string;
+  estado?: "bien" | "regular" | "mal";
 }
 export interface NotaMomento {
   nota: number;
@@ -246,7 +250,7 @@ export function calificacion(nota: number): { texto: string; clase: string } {
 }
 
 const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+export const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 export const MESES_LARGOS = [
   "enero",
   "febrero",
