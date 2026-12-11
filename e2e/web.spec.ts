@@ -138,7 +138,7 @@ test("navegación por modos: el conmutador y el menú cambian con la sección", 
   await expect(
     page
       .locator(".barra-inferior a, .menu a")
-      .filter({ hasText: /Finde|Este finde/ })
+      .filter({ hasText: /Dónde ir/ })
       .first(),
   ).toBeAttached();
   await page.locator(".mundos a", { hasText: "Luz" }).click();

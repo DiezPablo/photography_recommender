@@ -161,7 +161,7 @@ h2.rotulo {
   height: 2px;
   background: var(--ocre);
 }
-@media (max-width: 900px) {
+@media (max-width: 999px) {
   .cabecera .menu {
     display: none;
   }
@@ -173,7 +173,7 @@ h2.rotulo {
 /* Barra inferior del móvil */
 .barra-inferior {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--superficie);
   border-top: 1px solid var(--borde);
 }
@@ -183,25 +183,32 @@ h2.rotulo {
   color: var(--texto-3);
   padding: 6px 0 4px;
 }
+.barra-inferior a {
+  min-height: 52px;
+  justify-content: center;
+}
 .barra-inferior a[aria-current="page"],
 .barra-inferior a[aria-current="page"] svg {
   color: var(--texto);
+}
+.barra-inferior a[aria-current="page"] {
+  font-weight: 700;
 }
 .barra-inferior a[aria-current="page"]::before {
   content: "";
   position: absolute;
   top: -7px;
-  left: 30%;
-  right: 30%;
-  height: 2px;
-  background: var(--ocre);
+  left: 20%;
+  right: 20%;
+  height: 3px;
+  background: var(--texto);
 }
-@media (min-width: 901px) {
+@media (min-width: 1000px) {
   .barra-inferior {
     display: none;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 999px) {
   body {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
@@ -218,39 +225,26 @@ h2.rotulo {
 .pie-in {
   max-width: var(--ancho);
   margin: 0 auto;
-  padding: 48px 20px 56px;
-  display: grid;
-  gap: 32px;
-  grid-template-columns: 1fr;
+  padding: 24px 20px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
 }
-@media (min-width: 800px) {
-  .pie-in {
-    grid-template-columns: 1.4fr 1fr 1fr 1.4fr;
-  }
-}
-.pie .marca {
-  font-size: 1.6rem;
-  margin-bottom: 8px;
-}
-.pie nav,
-.pie-datos {
-  display: grid;
-  gap: 6px;
-  align-content: start;
-}
-.pie nav p,
-.pie-datos p {
-  font-weight: 600;
-  color: var(--texto);
-  margin-bottom: 4px;
+.pie nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
 }
 .pie nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--texto-2);
-  text-decoration: none;
 }
 .pie nav a:hover {
   color: var(--texto);
-  text-decoration: underline;
 }
 
 /* ---- Botones y enlaces de acción: el primero, principal; el resto, enlaces */
@@ -1183,4 +1177,45 @@ html[data-mes="12"] [data-m="12"] {
     padding: 4px 7px;
     font-size: 0.78rem;
   }
+}
+
+/* Menú «Más» de escritorio (030c): un <details> sin JS */
+.menu-mas {
+  position: relative;
+}
+.menu-mas summary {
+  list-style: none;
+  cursor: pointer;
+  font: 500 0.95rem var(--f-cuerpo);
+  color: var(--texto-2);
+  padding: 21px 0;
+}
+.menu-mas summary::-webkit-details-marker {
+  display: none;
+}
+.menu-mas[open] summary,
+.menu-mas[data-activa] summary {
+  color: var(--texto);
+}
+.menu-mas-lista {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 240px;
+  display: grid;
+  background: var(--superficie);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio, 4px);
+  padding: 4px 0;
+}
+.menu-mas-lista a {
+  padding: 10px 16px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.lista-tarjetas {
+  display: grid;
+  gap: var(--e-3, 12px);
+  margin-top: var(--e-4, 16px);
 }

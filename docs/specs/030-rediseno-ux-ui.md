@@ -1,6 +1,6 @@
 # 030 — Rediseño de la interfaz: una sola forma de leer la nota, Luz con Noche y una ficha que decide
 
-Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas) y 030b (componentes base) hechas.
+Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) hechas.
 Modo: ambos
 Situación del fotógrafo: una tarde · un finde · un viaje · un evento
 
@@ -663,7 +663,11 @@ Si 028c/028d no están en main al llegar a 030f/030g, esos PR dejan el hueco y l
 - Criterios: test del HTML (cada `.cifra` con `Escala`; `aria-label` «Nota 7,8 de 10, buena»); «lo habitual» con
   «%» y «días buenos»; `forced-colors` en captura; criterios de 027d siguen verdes.
 
-### 030c — Navegación: cabecera, barra inferior, menú «Más», pie, sin JS
+### 030c — Navegación: cabecera, barra inferior, menú «Más», pie, sin JS (hecha)
+- Hecho: G1 confirmado (en `main` la barra salía en un bloque `<div hidden id="S:0">` que solo el navegador coloca); sin
+  `useSearchParams` ni `Suspense` sale en el HTML (e2e `navegacion.spec.ts`). Fauna, hasta 030j: «Dónde ir» →
+  `/fauna?modo=finde` (marcada solo en la ficha de lugar) y «Mapa» → `/fauna`, porque las secciones aún viven en la
+  consulta. No hecho: «Guardar para sin conexión» en Más de Luz (no existe aún). Menú y barra cambian en 1000 px.
 - Alcance: `Navegacion.tsx` solo con `usePathname`, secciones nuevas de Luz y Fauna, iconos, `<details>` «Más»
   en escritorio, páginas `/luz/mas` y `/fauna/mas`, pie de una línea. `/luz/noche` se crea aquí como página mínima
   (las dos `TarjetaSeccion` y «Esta noche») para que la barra no apunte al vacío; se completa en 030g.
