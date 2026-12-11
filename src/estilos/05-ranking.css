@@ -8,14 +8,6 @@
 .bloque-ranking > .rotulo {
   padding: 2px 4px 0;
 }
-.herramientas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.86rem;
-  color: var(--texto-2);
-}
 .boton,
 .campo input,
 .campo select,

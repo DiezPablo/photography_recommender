@@ -80,10 +80,7 @@ export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
         </p>
       </section>
       <section>
-        <MapaSpot
-          punto={{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lon: sitio.lon, clase: "n-top" }}
-          lineas={[]}
-        />
+        <MapaSpot punto={{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lon: sitio.lon }} lineas={[]} />
       </section>
     </main>
   );

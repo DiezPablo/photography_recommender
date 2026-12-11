@@ -39,7 +39,7 @@ export function useMapaBase(opciones: MapOptions = {}, fondo: Fondo = "osm"): Ma
 
   useEffect(() => {
     let cancelado = false;
-    (async () => {
+    const iniciar = async () => {
       const L = (await import("leaflet")).default;
       if (cancelado || !caja.current || mapa.current) return;
       const m = L.map(caja.current, { zoomControl: true, attributionControl: true, ...opciones });
@@ -64,12 +64,33 @@ export function useMapaBase(opciones: MapOptions = {}, fondo: Fondo = "osm"): Ma
       controlSatelite(L, m);
       leaflet.current = L;
       mapa.current = m;
+      // un mapa plegable que se abre pide recalcular el tamaño
+      plegable = caja.current.closest("details");
+      plegable?.addEventListener("toggle", alAbrir);
       setListo(true);
-    })();
+    };
+    // Teselas y Leaflet solo al entrar el mapa en pantalla (spec 030d): un mapa por debajo de la lista no gasta datos
+    let plegable: HTMLDetailsElement | null = null;
+    const alAbrir = () => mapa.current?.invalidateSize();
+    let vigia: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver === "undefined") void iniciar();
+    else {
+      vigia = new IntersectionObserver(
+        (entradas) => {
+          if (!entradas.some((e) => e.isIntersecting)) return;
+          vigia?.disconnect();
+          void iniciar();
+        },
+        { rootMargin: "200px" },
+      );
+      if (caja.current) vigia.observe(caja.current);
+    }
     const alCambiarTema = () => setTema((t) => t + 1);
     window.addEventListener("tema", alCambiarTema);
     return () => {
       cancelado = true;
+      vigia?.disconnect();
+      plegable?.removeEventListener("toggle", alAbrir);
       window.removeEventListener("tema", alCambiarTema);
       mapa.current?.remove();
       mapa.current = null;

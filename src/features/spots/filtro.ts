@@ -13,7 +13,16 @@ export function useFiltroCerca() {
   const [guardado, cambiarRadio] = usePreferenciaNumero("radio", RADIO_DEFECTO);
   const [ccaa, guardarCcaa] = usePreferenciaTexto("ccaa", "");
   const radio = (RADIOS_CERCA as readonly number[]).includes(guardado) ? guardado : RADIO_DEFECTO;
-  return { radio, cambiarRadio, ccaa, guardarCcaa };
+  const [ordenGuardado, guardarOrden] = usePreferenciaTexto("orden", "nota");
+  const orden: Orden = ordenGuardado === "distancia" ? "distancia" : "nota";
+  return { radio, cambiarRadio, ccaa, guardarCcaa, orden, guardarOrden };
+}
+
+export type Orden = "nota" | "distancia";
+
+/** Ordena como la lista: por cercanía si hay ubicación y se pidió; si no, el orden de origen (por nota). */
+export function ordenar<T extends { km: number | null }>(filas: T[], orden: Orden): T[] {
+  return orden === "distancia" ? [...filas].sort((a, b) => (a.km ?? 0) - (b.km ?? 0)) : filas;
 }
 
 export function filtrar<T extends { lat: number; lon: number; ccaa?: string | null }>(

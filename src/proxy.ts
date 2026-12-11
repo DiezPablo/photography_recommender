@@ -1,6 +1,7 @@
-// Proxy de Next 16 limitado a /luz y /luz/dia/:d/:m (spec 027a, decisión 0029). No guarda nada: elige el momento y
+// Proxy de Next 16 limitado a /luz, /luz/dia/:d/:m y /buscar (spec 027a, decisión 0029; la comunidad, 030d). No guarda nada: elige el momento y
 // redirige (/luz) o recuerda el último momento elegido en una cookie (/luz/dia/<d>/<m>), sin JavaScript.
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE_CCAA } from "@/lib/zona";
 import { COOKIE_MOMENTO, elegirMomento, esMomentoSelector } from "@/lib/momento";
 
 export function proxy(req: NextRequest) {
@@ -21,6 +22,16 @@ export function proxy(req: NextRequest) {
     return r;
   }
 
+  if (pathname === "/buscar") {
+    // el formulario de comunidad sin JavaScript llega con ?ccaa=: se recuerda en una cookie (vacía = toda España)
+    const res = NextResponse.next();
+    const ccaa = req.nextUrl.searchParams.get("ccaa");
+    if (ccaa !== null && ccaa.length <= 60 && !/[\u0000-\u001f]/.test(ccaa)) {
+      res.cookies.set(COOKIE_CCAA, ccaa, { maxAge: 60 * 24 * 3600, sameSite: "lax", path: "/" });
+    }
+    return res;
+  }
+
   const momento = pathname.split("/")[4];
   const res = NextResponse.next();
   if (esMomentoSelector(momento)) {
@@ -29,4 +40,4 @@ export function proxy(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/luz", "/luz/dia/:d/:m"] };
+export const config = { matcher: ["/luz", "/luz/dia/:d/:m", "/buscar"] };

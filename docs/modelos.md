@@ -89,5 +89,5 @@ La señal de Commons es ruidosa: también se fotografían puestas mediocres y mu
 
 ## Escala de cuatro peldaños (spec 030b, decisión 0033)
 Umbrales en `src/features/escala.ts`: nota de luz ≥ 8 / ≥ 6,5 / ≥ 4,5; lo habitual (días buenos del mes) ≥ 60 % / ≥ 40 % /
-≥ 20 %; fila de días > 60 % / > 25 % / > 0 del máximo. Los marcadores del mapa de lo habitual siguen con los
-umbrales viejos (50/35/20) hasta 030d.
+≥ 20 %; fila de días > 60 % / > 25 % / > 0 del máximo. Los marcadores del mapa usan los mismos umbrales
+(spec 030d).
