@@ -33,7 +33,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   - [x] 027d — Ficha: mejor momento, «Previsión de las HH:MM», «Por qué esta nota» ✓/~/✗ y «Ver en puntos» (diseño en la spec: listo)
   - [x] 027b — Cerca de mí a 25/50/100 km con el mapa siguiendo al filtro; comunidad sin JS vía `/buscar`
 - [ ] 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches, sin previsión (`docs/specs/029-via-lactea-aqui.md`, decisión 0031), en dos PR:
-  - [ ] 029a — Rejilla de contaminación lumínica en el pipeline, sin publicar hasta resolver la licencia (pregunta 1)
+  - [x] 029a — Rejilla de contaminación lumínica en el pipeline, sin publicar hasta resolver la licencia (pregunta 1)
   - [x] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche (diseño: pendiente de `diseno`)
 
 ## Después

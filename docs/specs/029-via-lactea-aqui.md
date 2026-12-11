@@ -1,6 +1,6 @@
 # 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches
 
-Estado: propuesta
+Estado: en curso (029a hecha; 029b pendiente)
 Modo: Luz
 Situación del fotógrafo: un finde | un viaje (también la víspera de una noche concreta)
 
@@ -83,13 +83,13 @@ Funciona sin JavaScript. Dos PR:
 
 ## Criterios de aceptación
 ### 029a
-- [ ] Test sin red con una tesela sintética (PIL, en el test): cada color de `PALETA` da su Bortle, la moda gana a un
+- [x] Test sin red con una tesela sintética (PIL, en el test): cada color de `PALETA` da su Bortle, la moda gana a un
       píxel suelto y el RLE se decodifica igual que se codificó.
-- [ ] `cielo_rejilla.json` no guarda zona ni SQM si la pregunta 1 sigue con la opción prudente (test del esquema) y
+- [x] `cielo_rejilla.json` no guarda zona ni SQM si la pregunta 1 sigue con la opción prudente (test del esquema) y
       pesa menos de 1,5 MB comprimido (test con la rejilla sintética escalada o comprobación en el job).
-- [ ] `luz_cielo.yml` solo con `workflow_dispatch` y `publicar` falso por defecto en el diff; en el resumen de una
+- [~] `luz_cielo.yml` solo (workflow hecho; el ≥ 90 % se mide en la primera ejecución a mano) con `workflow_dispatch` y `publicar` falso por defecto en el diff; en el resumen de una
       ejecución, ≥ 90 % de los spots con el mismo Bortle que su `contaminacion.bortle` y el resto a ±1.
-- [ ] `make check` en verde.
+- [x] `make check` en verde.
 
 ### 029b
 - [x] Test (puro, astronomía real): en Madrid, la noche de luna nueva de julio de 2027 es buena y la de luna llena,
