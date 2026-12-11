@@ -43,7 +43,7 @@
         "tipo": {
           "enum": [
             "mirador", "cumbre", "costa", "faro", "cascada", "agua", "bosque", "canon", "urbano", "humedal",
-            "observatorio", "espacio_protegido", "punto_de_observacion", "otro"
+            "monumento", "observatorio", "espacio_protegido", "punto_de_observacion", "otro"
           ]
         },
         "fuentes": {
@@ -94,7 +94,7 @@
         "revisado": { "type": ["string", "null"], "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
         "luz": {
           "type": "object",
-          "required": ["cielo_mag", "bortle", "horizonte", "costa", "popularidad", "idoneidad"],
+          "required": ["cielo_mag", "bortle", "horizonte", "costa", "popularidad", "idoneidad", "prevision", "noche"],
           "additionalProperties": false,
           "properties": {
             "cielo_mag": { "type": ["number", "null"] },
@@ -111,6 +111,14 @@
               ]
             },
             "costa": { "type": "boolean" },
+            "prevision": {
+              "description": "false en los sitios añadidos (mapas de fotógrafos, generados): no tienen previsión del tiempo (decisión 0032)",
+              "type": "boolean"
+            },
+            "noche": {
+              "description": "Marca de noche: un primer plano bajo cielo oscuro; no es un tipo (decisión 0032)",
+              "type": "boolean"
+            },
             "popularidad": { "type": ["number", "null"] },
             "idoneidad": {
               "description": "Lo que da de sí el lugar en cada momento, sin el tiempo (0-10; spec 013). Criterio de orden, no nota validada. Amanecer y atardecer, por mes (enero a diciembre); `relieve`: los grados de horizonte de los que sale",

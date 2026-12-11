@@ -32,6 +32,13 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   - [x] 027a — Selector Amanecer | Atardecer | Noche con proxy y cookie, sin JS (diseño en la spec: listo)
   - [x] 027d — Ficha: mejor momento, «Previsión de las HH:MM», «Por qué esta nota» ✓/~/✗ y «Ver en puntos» (diseño en la spec: listo)
   - [x] 027b — Cerca de mí a 25/50/100 km con el mapa siguiendo al filtro; comunidad sin JS vía `/buscar`
+- [ ] 028 — El catálogo: sitios de cuatro mapas de fotógrafos y un generador de sitios para nocturna, sin gastar
+  Open-Meteo ni meteo alguna en los nocturnos (`docs/specs/028-catalogo.md`, decisión 0032), en cinco PR por este orden:
+  - [ ] 028a — Importar los mapas a `recursos/sitios_mapas.csv`, `sitios unir`, previsión sin los sitios añadidos, ficha mínima y línea en `/fuentes`
+  - [ ] 028c — Nota fija de noche (cielo + sur + acceso), «Noche en este sitio» con enlace a `/luz/via-lactea` y «Sitios para la noche» en `/luz/dia/<d>/astro`
+  - [ ] 028d — Aviso de espacio protegido en los sitios nocturnos
+  - [ ] 028b — Generador nocturno en Actions (OSM + Wikidata, Bortle ≤ 4, sur ≤ 10°, aparcamiento ≤ 2 km, Commons nocturno; 6 por provincia, 300 en total)
+  - [ ] 028e — Sitios de paisaje de los mapas sin previsión («lo habitual», sin enlace «para las nubes») y ensayo sin publicar de su entrada en los 1 500
 - [ ] 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches, sin previsión (`docs/specs/029-via-lactea-aqui.md`, decisión 0031), en dos PR:
   - [x] 029a — Rejilla de contaminación lumínica en el pipeline, sin publicar hasta resolver la licencia (pregunta 1)
   - [x] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche (diseño: pendiente de `diseno`)

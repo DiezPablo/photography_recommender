@@ -74,6 +74,12 @@ jobs:
             echo "si=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # Los sitios de los mapas de fotógrafos (spec 028): con marca de noche y sin previsión. Si un spot sale de la
+      # selección, su sitio vuelve a entrar. La previsión los ignora (prevision: false).
+      - name: Unir los sitios añadidos
+        if: steps.completo.outputs.si == 'true'
+        run: python -m rasante sitios unir --spots salida/spots.geojson
+
       - name: Previsión con los spots nuevos
         if: steps.completo.outputs.si == 'true'
         run: python -m rasante prevision --spots salida/spots.geojson --salida salida/informe.json

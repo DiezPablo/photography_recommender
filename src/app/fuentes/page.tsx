@@ -1,6 +1,7 @@
 // Fuentes y licencias de los dos modos, en una sola página (spec 020). La lista vive en src/lib/fuentes.ts.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LINEA_MAPAS } from "@/lib/fuentes";
 import TablaFuentes from "@/ui/TablaFuentes";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function Fuentes() {
       </p>
       <h2>Luz y cielo</h2>
       <TablaFuentes modo="luz" />
+      <p className="nota-pie">{LINEA_MAPAS}</p>
       <h2>Fauna</h2>
       <TablaFuentes modo="fauna" />
       <p className="nota-pie">

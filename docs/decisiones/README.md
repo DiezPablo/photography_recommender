@@ -46,3 +46,4 @@ Consecuencias: qué implica y qué queda descartado.
 - [0029](0029-luz-por-momento.md) — `/luz` se lee por momento: Amanecer, Atardecer, Noche (proxy + cookie, sin JS)
 - [0030](0030-factores-con-estado.md) — Cada factor de la nota lleva nombre, valor y estado ✓/~/✗ (amplía la 0003)
 - [0031](0031-via-lactea-en-un-punto.md) — La Vía Láctea en cualquier punto: el cielo manda, las nubes solo como estadística (amplía la 0027)
+- [0032](0032-sitios-sin-prevision.md) — Sitios sin previsión en Luz; la noche es una marca, no un modo (amplía la 0006)

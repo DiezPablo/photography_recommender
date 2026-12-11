@@ -193,6 +193,16 @@ export interface SpotDescubierto {
   wikidata?: string | null;
   /** horizonte del terreno: ángulos (décimas de grado) cada 360/n grados desde el norte */
   horizonte?: { elevacion: number; angulos: number[] } | null;
+  contaminacion?: Contaminacion | null;
+  /** false en los sitios añadidos (spec 028): sin previsión del tiempo */
+  prevision?: boolean;
+  noche?: boolean;
+}
+
+/** Un sitio de spots.geojson que no está en el informe (sin previsión): la ficha se arma solo con él. */
+export interface SitioSinPrevision extends SpotDescubierto {
+  lat: number;
+  lon: number;
 }
 
 /** Spot del informe + lo que se sabe de él por Commons/OSM (si lo hay). */
