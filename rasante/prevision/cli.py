@@ -18,6 +18,7 @@ previsión a Open-Meteo y calcula sol, luna y Vía Láctea (rasante.cielo.astro)
 
 Uso:
   python -m rasante prevision                                   # 5 días → public/datos/informe.json
+  python -m rasante prevision --previo salida/informe_previo.json   # mediodía: reutiliza niebla y mar de la mañana
   python -m rasante prevision --dias 3 --spots public/datos/spots.geojson --mis-spots mis_spots.csv
 
 mis_spots.csv (opcional): nombre,lat,lon[,tipo]   (las líneas que empiezan por # se ignoran)
@@ -27,6 +28,7 @@ Open-Meteo es gratuito y sin clave para uso no comercial (también su API de cal
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from rasante.comun.ficheros import escribir_json
@@ -44,6 +46,12 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--dias", type=int, default=DIAS_POR_DEFECTO)
     p.add_argument("--tz", default="Europe/Madrid")
     p.add_argument("--salida", default="public/datos/informe.json")
+    p.add_argument(
+        "--previo",
+        default=None,
+        help="informe publicado antes: si es de hoy y son las 11:00 o más, no se piden perfil vertical ni Marine "
+        "(niebla, mar y vapor de agua se heredan de él); ahorra cupo de Open-Meteo",
+    )
     p.add_argument("--top", type=int, default=5, help="mejores por día en pantalla")
     a = p.parse_args(argv)
 
@@ -53,7 +61,13 @@ def main(argv: list[str] | None = None) -> None:
         print(e)
         return
     print(f"Evaluando {len(spots)} spots para {a.dias} días…")
-    informe = evaluar(spots, a.dias, a.tz)
+    previo = None
+    if a.previo and Path(a.previo).is_file():
+        try:
+            previo = json.loads(Path(a.previo).read_text())
+        except ValueError:
+            print(f"  {a.previo} no es JSON: previsión completa")
+    informe = evaluar(spots, a.dias, a.tz, previo=previo)
     escribir_json(Path(a.salida), informe)
     for fecha in informe["fechas"]:
         print(f"\n== {fecha} ==")

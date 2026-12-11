@@ -2,6 +2,7 @@
 
 import json
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import pytest
@@ -148,3 +149,95 @@ def test_presupuesto_hora_duerme_a_la_hora_siguiente(monkeypatch):
     assert om._hora_actual["usadas"] == 100
     om._presupuesto_hora(100)
     assert len(dormido) == 1
+
+
+SPOTS_CUPO = [
+    {"id": "nav", "nombre": "Navacerrada", "lat": 40.793, "lon": -4.011, "tipo": "mirador", "contaminacion": None},
+    {"id": "fis", "nombre": "Faro de Fisterra", "lat": 42.8823, "lon": -9.2718, "tipo": "faro", "contaminacion": None},
+]
+
+
+def test_camino_de_40_km_comparte_punto_con_el_perfil():
+    from zoneinfo import ZoneInfo
+
+    from rasante.prevision import evaluacion
+
+    tz = ZoneInfo("Europe/Madrid")
+    puntos, planes = evaluacion.planificar(SPOTS_CUPO, datetime(2026, 10, 20).date(), tz)
+    assert evaluacion.REDONDEO_CAMINO == {15: 0.1, 40: 0.5, 80: 0.5, 150: 1.0}
+    assert evaluacion.REDONDEO_CAMINO[40] == evaluacion.REDONDEO_PERFIL
+    for plan in planes:
+        for pts in plan["camino"].values():
+            fuentes = {km: fuente for km, fuente, _ in pts}
+            assert fuentes == {15: "camino", 40: "perfil", 80: "camino", 150: "camino"}
+            i40 = next(i for km, _, i in pts if km == 40)
+            assert i40 in plan["perfil"]
+    assert all(round(lat / 0.5) * 0.5 == pytest.approx(lat) for lat, _ in puntos["perfil"])
+
+
+def test_el_perfil_pide_tambien_las_nubes_del_camino(prevision_grabada, monkeypatch):
+    from rasante.prevision import evaluacion, openmeteo
+
+    pedidas = []
+    real = openmeteo.obtener
+
+    def espia(url, params, obligatorio=True):
+        pedidas.append((url, params["hourly"].split(",")))
+        return real(url, params, obligatorio)
+
+    monkeypatch.setattr(openmeteo, "obtener", espia)
+    puntos, _ = evaluacion.planificar(SPOTS_CUPO, datetime(2026, 10, 20).date(), ZoneInfo("Europe/Madrid"))
+    evaluacion.pedir_todo(puntos, 3, "Europe/Madrid")
+    con_perfil = [v for _, v in pedidas if "temperature_1000hPa" in v]
+    assert len(con_perfil) == 1 and {"cloud_cover_low", "cloud_cover_mid", "cloud_cover_high"} <= set(con_perfil[0])
+    assert len(con_perfil[0]) == 36
+    assert set(openmeteo.BLOQUES) >= {"spot", "camino", "perfil", "alt", "aire"}
+
+
+def test_marine_con_rejilla_de_0_2_grados():
+    from rasante.prevision import mar
+
+    assert mar.REDONDEO == 0.2
+
+
+def test_mediodia_hereda_niebla_mar_y_vapor_sin_pedir_perfil_ni_marine(prevision_grabada, informe, monkeypatch):
+    from rasante.prevision import openmeteo
+
+    pedidas = []
+    real = openmeteo.obtener
+
+    def espia(url, params, obligatorio=True):
+        pedidas.append((url, params["hourly"]))
+        return real(url, params, obligatorio)
+
+    monkeypatch.setattr(openmeteo, "obtener", espia)
+    hoy = datetime.fromisoformat(informe["fechas"][0]).date()
+    ahora = datetime.combine(hoy, datetime.min.time()).replace(hour=12, tzinfo=ZoneInfo("Europe/Madrid"))
+    informe["generado"] = ahora.replace(hour=6).isoformat(timespec="minutes")
+    nuevo = prevision_grabada.evaluar(SPOTS_CUPO, 3, "Europe/Madrid", hoy=hoy, previo=informe, ahora=ahora)
+
+    assert not any("marine" in u for u, _ in pedidas)
+    assert not any("hPa" in v for _, v in pedidas)
+    assert nuevo["perfil_de"] == informe["generado"]
+    for viejo, s in zip(informe["spots"], nuevo["spots"], strict=True):
+        for dv, dn in zip(viejo["dias"], s["dias"], strict=True):
+            assert dn["notas"]["niebla"] == dv["notas"]["niebla"]
+            assert dn["meteo"].get("capa_nubosa") == dv["meteo"].get("capa_nubosa")
+            assert dn.get("mar") == dv.get("mar")
+            assert dn["meteo"]["noche"]["vapor_mm"] == dv["meteo"]["noche"]["vapor_mm"]
+            assert dn["notas"]["atardecer"]["nota"] >= 0
+    assert any("mar" in d for s in nuevo["spots"] for d in s["dias"])
+
+
+def test_cuando_se_hereda():
+    from zoneinfo import ZoneInfo
+
+    from rasante.prevision.evaluacion import es_de_mediodia
+
+    tz = ZoneInfo("Europe/Madrid")
+    previo = {"generado": "2026-12-11T06:10+01:00"}
+    assert es_de_mediodia(previo, datetime(2026, 12, 11, 12, 30, tzinfo=tz))
+    assert not es_de_mediodia(previo, datetime(2026, 12, 11, 6, 30, tzinfo=tz))  # madrugada: completa
+    assert not es_de_mediodia(previo, datetime(2026, 12, 12, 12, 30, tzinfo=tz))  # previo de ayer: completa
+    assert not es_de_mediodia(None, datetime(2026, 12, 11, 12, 30, tzinfo=tz))
+    assert not es_de_mediodia({"x": 1}, datetime(2026, 12, 11, 12, 30, tzinfo=tz))

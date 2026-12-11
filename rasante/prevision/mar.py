@@ -24,8 +24,9 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine"
 VARS_MAR = ["sea_level_height_msl", "wave_height", "wave_period", "wave_direction"]
 TIPOS_COSTA = {"playa", "cabo", "faro", "acantilado"}
 KM_COSTA, KM_COSTA_TIPO = 2.0, 5.0  # los polígonos de provincias están simplificados
-# la rejilla del modelo de oleaje es de ~8 km: con 0,1° se comparten celdas y se ahorran llamadas
-REDONDEO = 0.1
+# la rejilla del modelo de oleaje es de ~8 km: con 0,2° (~20 km) se comparten más celdas y se ahorran llamadas;
+# la marea apenas cambia en 20 km de costa (cupo diario de Open-Meteo)
+REDONDEO = 0.2
 MAREA_PEQUENA_M = 0.4  # rango diario por debajo del cual la marea apenas se nota (Mediterráneo)
 
 
