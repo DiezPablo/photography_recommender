@@ -180,7 +180,7 @@ export default function MapaSpots({
         radius: 7,
         color: colorCss("var(--superficie)"),
         weight: 2,
-        fillColor: colorCss("var(--acento)"),
+        fillColor: colorCss("var(--texto)"),
         fillOpacity: 1,
       })
         .bindTooltip("Tu ubicación")
@@ -190,7 +190,7 @@ export default function MapaSpots({
       // el radio elegido, dibujado y encuadrado
       L.circle([ubic.lat, ubic.lon], {
         radius: radio * 1000,
-        color: colorCss("var(--acento)"),
+        color: colorCss("var(--texto)"),
         weight: 1.5,
         dashArray: "6 6",
         fillOpacity: 0.04,

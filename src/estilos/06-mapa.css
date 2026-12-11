@@ -6,7 +6,7 @@
   background: var(--superficie-2);
   position: relative;
   border-radius: var(--radio);
-  box-shadow: var(--sombra);
+  box-shadow: none;
   isolation: isolate;
 }
 .mapa-caja .capa-base {
@@ -38,7 +38,7 @@
 }
 .leaflet-popup-content a {
   font-weight: 650;
-  color: var(--acento);
+  color: var(--texto);
 }
 .leaflet-control-attribution {
   background: color-mix(in srgb, var(--superficie) 80%, transparent) !important;
@@ -73,7 +73,7 @@
   place-items: center;
   background: var(--color-nota);
   font: 700 12px var(--f-datos);
-  color: var(--n-top-texto);
+  color: var(--nivel-texto);
   border: 2px solid var(--superficie);
 }
 .marcador.neutro {
@@ -171,7 +171,7 @@
   border: 1px solid var(--borde);
   background: var(--superficie);
   color: var(--texto);
-  box-shadow: var(--sombra);
+  box-shadow: none;
   cursor: pointer;
 }
 .boton-satelite[aria-pressed="true"] {

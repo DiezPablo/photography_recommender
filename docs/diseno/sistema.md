@@ -46,11 +46,17 @@ Papel y tinta; el color se reserva para el dato. Tres temas con los mismos token
 | `--sol` / `--luna` / `--vl` | `#a85a00` / `#4f5d7a` / `#5a3fa3` | `#f0a04a` / `#a9b7d6` / `#a98bf0` | rojo | Sol, luna, Vía Láctea (líneas e iconos) |
 | `--aviso` | `#8a5a00` | `#f0b75a` | `#ff4a36` | Borde e icono de avisos |
 | `--foco` | `#1f5fbf` | `#8fb8ff` | `#ff4a36` | Anillo de foco |
+| `--sol-texto` | `#7a4410` | `#f6c58e` | `#ff4a36` | Texto del sol en la carta |
+| `--velo` / `--sobre-foto` | `rgb(0 0 0 / 55%)` / `#fff` | igual | `rgb(0 0 0 / 80%)` / `#ff4a36` | Chip sobre una foto |
+| `--dron-no` … `--dron-libre` | rojo, naranja, ocre, verde | igual | tres rojos y uno apagado | Estado del dron (solo borde y tinte, con su palabra) |
 
 - La escala es una sola tinta en cuatro luminosidades: se lee con cualquier daltonismo y además va con forma y
   palabra. Sin tintes de fondo por nivel.
 - Categorías de eventos (`--c-flora`, `--c-otono`, `--c-paisaje`, `--c-agua`, `--c-nieve`): solo bordes e iconos,
   siempre con su nombre.
+- Los nombres viejos (`--acento`, `--suma`, `--n-top`, `--ocre`, `--c-fauna`, `--sombra`…) se borraron en 030k; las
+  clases de nota son `n-1`…`n-4`. `e2e/contraste.spec.ts` comprueba también que el CSS no usa variables sin definir,
+  alias viejos ni colores sueltos, y que en el tema rojo nada se pinta fuera del negro y el rojo.
 - `e2e/contraste.spec.ts` comprueba los pares en los tres temas. Nada de colores sueltos en el CSS de una
   pantalla: si falta uno, se añade aquí y en los tokens.
 
@@ -125,6 +131,10 @@ texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
 - **Agenda** (030i): eventos por fecha y semana (los que ya están en marcha, primero), con icono y nombre de categoría y «Dónde verlo →»; el enlace es el nombre y toda la fila es clicable.
 - **TarjetaSeccion**: enlace-bloque con icono, título y una línea (Noche, Más).
 - **Portada** (030e): `nav.cuando` con cuatro pastillas, `.tarjeta-plan` (cifra, nombre, momento, motivo, miniatura 72 px a la derecha) para luz y fauna, línea «Esta noche» y «En temporada»; lee la cookie `rasante_ccaa`.
+- **Consulta y plan** (030k): `/buscar` abre con una línea de resumen («Luz · hoy · Asturias») y «Cambiar»
+  (`details.cambiar`, abierto si la URL no trae consulta); `/plan` abre con una tabla resumen día × momento
+  (`.plan-resumen`, escala pequeña, enlaces a `#dia-N`). Las listas de resultados de `/buscar` siguen con
+  `Cifra` y `.resultados`, no con `FilaSpot`/`FilaLugar`.
 - **Rótulo** (`.rotulo`) y **nota al pie** (`.nota-pie`) como antes.
 
 ## Fichas (orden fijo)

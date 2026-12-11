@@ -1,17 +1,3 @@
-.plan-momento {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin: 0 0 10px;
-}
-.plan-momento > span {
-  display: grid;
-  gap: 2px;
-}
-.plan-momento a {
-  font-weight: 650;
-}
-.plan-momento small,
 .momento-enlaces small {
   color: var(--texto-3);
 }
@@ -343,7 +329,7 @@
 }
 /* La luna sobre un objeto (spec 025): las horas con la mejor luz, marcadas */
 .alinear .item-plan.destacada {
-  border-left: 3px solid var(--acento);
+  border-left: 3px solid var(--texto);
   padding-left: 9px;
 }
 .alinear .item-plan .que-plan {
@@ -413,4 +399,76 @@
 }
 .fila-lugar-enlace small {
   color: var(--texto-2);
+}
+
+/* «Cambiar» de /buscar (spec 030k): el resumen de la consulta y el formulario plegado */
+.cambiar {
+  margin: 12px 0 4px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.cambiar > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 44px;
+  padding: 0 var(--e-3);
+  cursor: pointer;
+  list-style: none;
+}
+.cambiar > summary::-webkit-details-marker {
+  display: none;
+}
+.cambiar-resumen {
+  font-weight: 600;
+}
+.cambiar-boton {
+  color: var(--texto);
+  text-decoration: underline;
+  font-size: var(--t-pequeno);
+}
+.cambiar > .consulta {
+  margin: 0;
+  padding: 0 var(--e-3) var(--e-3);
+}
+
+/* Tabla resumen de /plan (spec 030k) */
+.plan-resumen {
+  margin-top: var(--e-4);
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.plan-resumen table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-pequeno);
+}
+.plan-resumen th,
+.plan-resumen td {
+  padding: var(--e-2) var(--e-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--borde);
+  min-width: 120px;
+}
+.plan-resumen thead th {
+  color: var(--texto-3);
+  font-weight: 600;
+}
+.plan-resumen tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.plan-resumen a {
+  color: var(--texto);
+}
+.plan-resumen .escala {
+  display: block;
+  margin-top: 2px;
+}
+.plan-vacio {
+  color: var(--texto-3);
 }

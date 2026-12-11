@@ -71,8 +71,7 @@
   gap: 8px;
   margin-top: 4px;
 }
-.enlaces a,
-.enlace-boton {
+.enlaces a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -88,8 +87,7 @@
     background-color 0.15s,
     transform 0.15s;
 }
-.enlaces a:hover,
-.enlace-boton:hover {
+.enlaces a:hover {
   background: color-mix(in srgb, var(--superficie-2) 70%, var(--texto) 10%);
 }
 .enlaces a:first-child {
@@ -97,37 +95,10 @@
   color: var(--fondo);
 }
 .enlaces a:first-child:hover {
-  background: color-mix(in srgb, var(--texto) 85%, var(--acento));
+  background: color-mix(in srgb, var(--texto) 85%, var(--texto));
 }
-.enlaces a:active,
-.enlace-boton:active {
+.enlaces a:active {
   transform: scale(0.97);
-}
-
-.foto-tira {
-  margin: 0;
-  display: grid;
-  gap: 8px;
-}
-.foto-tira img {
-  width: 100%;
-  aspect-ratio: 16 / 7;
-  object-fit: cover;
-  background: var(--superficie-2);
-  border-radius: var(--radio-m);
-}
-.foto-tira.grande img {
-  aspect-ratio: 16 / 8;
-  max-height: 62vh;
-  border-radius: var(--radio);
-  box-shadow: var(--sombra);
-}
-.foto-tira figcaption {
-  font: 400 0.7rem var(--f-cuerpo);
-  color: var(--texto-3);
-}
-.foto-tira figcaption a {
-  color: inherit;
 }
 
 /* Momentos (spec 027a): selector, línea secundaria y fila de días en un solo bloque, lo primero de /luz */

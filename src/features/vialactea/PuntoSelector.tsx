@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { leerPunto } from "@/features/alinear/alinear";
 import { pedirUbicacion } from "@/lib/ubicacion";
-import { useMapaBase } from "@/ui/mapa/useMapaBase";
+import { colorCss, useMapaBase } from "@/ui/mapa/useMapaBase";
 import type { CircleMarker } from "leaflet";
 
 export default function PuntoSelector({ punto, spot }: { punto: string; spot?: string }) {
@@ -35,7 +35,7 @@ export default function PuntoSelector({ punto, spot }: { punto: string; spot?: s
     if (p) {
       marca.current = L.circleMarker([p.lat, p.lon], {
         radius: 8,
-        color: "#6a4fb3",
+        color: colorCss("var(--vl)"),
         weight: 3,
         fillOpacity: 0.4,
       }).addTo(m);

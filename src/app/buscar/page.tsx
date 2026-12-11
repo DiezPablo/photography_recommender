@@ -22,8 +22,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function Buscar({ searchParams }: Props) {
-  const c = leerConsulta(await searchParams);
+  const q = await searchParams;
+  const c = leerConsulta(q);
   const w = resolverCuando(c);
+  const hayConsulta = ["cuando", "que", "ccaa", "lat", "momento"].some((k) => k in q);
   const donde = c.lat !== null ? `a menos de ${c.km} km de ti` : c.ccaa ? `en ${c.ccaa}` : "en toda España";
   const luz = c.que === "luz" ? resultadosLuz(c, w) : [];
   const fauna = c.que === "fauna" ? resultadosFauna(c, w) : null;
@@ -37,7 +39,15 @@ export default async function Buscar({ searchParams }: Props) {
           {c.que === "luz" ? "Luz" : "Fauna"} {w.texto}
         </h1>
       </header>
-      <FormularioConsulta c={c} />
+      <details className="cambiar" open={!hayConsulta}>
+        <summary>
+          <span className="cambiar-resumen">
+            {c.que === "luz" ? "Luz" : "Fauna"} · {w.texto} · {c.lat !== null ? donde : (c.ccaa ?? "toda España")}
+          </span>
+          <span className="cambiar-boton">Cambiar</span>
+        </summary>
+        <FormularioConsulta c={c} />
+      </details>
       <p className="nota-pie enlace-plan">
         <Link
           href={urlPlan({

@@ -104,9 +104,6 @@
   margin-left: 0.1em;
   letter-spacing: 0;
 }
-.cifra-fila .cifra-num {
-  font-size: var(--t-cifra, 1.75rem);
-}
 .cifra-tarjeta .cifra-num {
   font-size: var(--t-cifra-grande, 2.75rem);
 }
@@ -117,9 +114,6 @@
 .cifra-sub {
   font-size: var(--t-pequeno, 0.875rem);
   color: var(--texto-2);
-}
-.cifra-fila .escala-palabra {
-  display: none;
 }
 .sin-cifra {
   font: 700 var(--t-cifra, 1.75rem) / 0.9 var(--f-cuerpo);

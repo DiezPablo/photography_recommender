@@ -1,6 +1,6 @@
 # 030 — Rediseño de la interfaz: una sola forma de leer la nota, Luz con Noche y una ficha que decide
 
-Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) 030d (mapa común y FiltroZona) y 030e (portada) y 030f (Luz · Hoy) hechas, y 030j (Fauna).
+Estado: hecha (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026; once PR, 030a-030k).
 Modo: ambos
 Situación del fotógrafo: una tarde · un finde · un viaje · un evento
 
@@ -206,7 +206,7 @@ Se elimina el formulario de cuatro campos de la portada (sigue en `/buscar`).
 ## Sistema visual
 
 ### Tokens de color (tres temas)
-Los nombres viejos se mantienen como alias un PR (030a) y se borran en 030k. Contraste medido sobre `--fondo`, `--superficie` y
+Los nombres viejos fueron alias durante 030a-030j y se borraron en 030k. Contraste medido sobre `--fondo`, `--superficie` y
 `--superficie-2` (los tres fondos donde puede ir texto).
 
 | Token | Claro | Oscuro | Rojo | Uso | Contraste mín. |
