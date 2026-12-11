@@ -2,16 +2,12 @@
 // excelente (≥ 8) esa jornada; a escala nacional la mejor nota casi siempre es un 10 y no dice nada. Todo son
 // enlaces, sin JavaScript. El momento lo cambia `SelectorMomento`.
 import Link from "next/link";
+import { escalaFilaDias } from "@/features/escala";
 import { etiquetaDia, type Filtro, NOMBRE_CORTO } from "@/features/spots/modelo";
+import { notaTexto } from "@/ui/Cifra";
+import Escala from "@/ui/Escala";
 
 export type Mejor = { nota: number; nombre: string; excelentes: number } | null;
-
-/** Tinte de la casilla según cuántos spots excelentes hay, relativo al máximo de la fila. */
-function nivel(n: number, max: number): string {
-  if (n === 0) return "n-floja";
-  const r = n / Math.max(max, 1);
-  return r > 0.6 ? "n-top" : r > 0.25 ? "n-buena" : "n-regular";
-}
 
 export default function Almanaque({
   fechas,
@@ -41,15 +37,16 @@ export default function Almanaque({
               {b ? (
                 <Link
                   href={ruta(i, filtro)}
-                  className={`alm-celda ${nivel(b.excelentes, max)}${actual ? " actual" : ""}`}
+                  className={`alm-celda${actual ? " actual" : ""}`}
                   aria-current={actual ? "page" : undefined}
                   title={`${NOMBRE_CORTO[filtro]}, ${e.largo}: ${b.excelentes} spots con 8 o más; el mejor, ${b.nombre} (${b.nota.toFixed(1)})`}
                   aria-label={`${NOMBRE_CORTO[filtro]}, ${e.largo}: ${b.excelentes} spots excelentes`}
                 >
                   <DiaCorto i={i} corto={e.corto} />
                   <span className="alm-cifra">
-                    {b.excelentes > 0 ? b.excelentes : <span className="alm-mejor">{b.nota.toFixed(1)}</span>}
+                    {b.excelentes > 0 ? b.excelentes : <span className="alm-mejor">{notaTexto(b.nota)}</span>}
                   </span>
+                  <Escala peldano={escalaFilaDias(b.excelentes, max)} palabra={false} pequena />
                 </Link>
               ) : (
                 <span className="alm-celda vacia" aria-label="sin previsión">

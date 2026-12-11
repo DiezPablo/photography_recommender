@@ -1,6 +1,6 @@
 # 030 — Rediseño de la interfaz: una sola forma de leer la nota, Luz con Noche y una ficha que decide
 
-Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) 030d (mapa común y FiltroZona) y 030e (portada) hechas.
+Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) 030d (mapa común y FiltroZona) y 030e (portada) y 030f (Luz · Hoy) hechas.
 Modo: ambos
 Situación del fotógrafo: una tarde · un finde · un viaje · un evento
 

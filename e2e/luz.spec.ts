@@ -81,7 +81,6 @@ test("portada: ranking, mapa con marcadores y filtros", async ({ page }, info) =
   await satelite.click();
   await expect(page.locator(".capa-satelite")).toHaveCount(0);
 
-  // «Esta temporada» lleva al planificador
   // filtro de tipo: atardecer
   await page.locator(".selector-momento").getByRole("link", { name: "Atardecer" }).click();
   await expect(page).toHaveURL(/\/luz\/dia\/\d\/atardecer$/);
@@ -375,19 +374,23 @@ test("lo habitual: ranking de un mes sin previsión, por clima y por lugar (spec
   expect(filas.map((f) => f.nota)).toEqual(filas.map((f) => f.nota).sort((a, b) => b - a));
   const primera = page.locator("ol.ranking li").first();
   await expect(primera.locator(".cifra-habitual .cifra-num")).toHaveText(filas[0].cifra.replace(" ", ""));
+  // la fila enseña un motivo en una línea; los dos (clima y lugar) van completos en su título
   await expect(primera.locator(".por-que")).toContainText(/El \d+ % de los atardeceres de octubre salen buenos/);
-  await expect(primera.locator(".por-que")).toContainText(/Lugar: [\d,]+ de 10/);
+  await expect(primera.locator(".por-que")).toHaveAttribute("title", /Lugar: [\d,]+ de 10/);
   await esperarTeselas(page);
   await page.screenshot({ path: `${CAPTURAS}/habitual-${info.project.name}.png`, fullPage: true });
   // cambiar de momento y de mes
   await page.locator(".selector-habitual").getByRole("link", { name: "Noche" }).click();
   await expect(page).toHaveURL(/\/luz\/habitual\/octubre\/noche$/);
-  await expect(page.locator("ol.ranking li").first().locator(".por-que")).toContainText("mag/arcsec²");
+  await expect(page.locator("ol.ranking li").first().locator(".por-que")).toHaveAttribute("title", /mag\/arcsec²/);
   await page.locator(".selector-habitual.meses").getByRole("link", { name: "jul" }).click();
   await expect(page).toHaveURL(/\/luz\/habitual\/julio\/noche$/);
   // se llega desde el ranking del día y desde el índice
-  await page.goto("/luz");
-  await page.getByRole("link", { name: /Lo habitual de cada mes/ }).click();
+  await page.goto("/luz/dia/0/atardecer");
+  await page
+    .locator("#contenido")
+    .getByRole("link", { name: /Lo habitual de [a-z]+ · atardecer/ })
+    .click();
   await expect(page).toHaveURL(/\/luz\/habitual\/[a-z]+\/atardecer$/);
   await page.goto("/luz/habitual");
   await expect(page.locator(".lista-habitual li")).toHaveCount(12);
@@ -428,5 +431,47 @@ test("acceso: aparcamiento más cercano y minutos andando en el plan y en la fic
     await spot.first().click();
     await expect(page.locator("dd.acceso")).toContainText(/min andando|junto al aparcamiento/);
     await expect(page.locator("dd.acceso a")).toHaveAttribute("href", /openstreetmap\.org\/directions/);
+  }
+});
+
+test("Hoy: la fila 01 es la destacada, sin repetirse, y cabe en la primera pantalla sin JavaScript (030f)", async ({
+  browser,
+  baseURL,
+}) => {
+  const ctx = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("/luz/dia/0/atardecer");
+  await expect(page.locator(".destacado, .temporada-portada")).toHaveCount(0);
+  const primera = page.locator(".ranking .fila").first();
+  const caja = await primera.evaluate((e) => e.getBoundingClientRect().bottom);
+  expect(caja).toBeLessThan(844);
+  // ningún spot repetido en la lista
+  const ids = await page.locator(".ranking .fila").evaluateAll((e) => e.map((x) => x.getAttribute("data-spot")));
+  expect(new Set(ids).size).toBe(ids.length);
+  // un solo motivo por fila, en una línea
+  expect(
+    await page
+      .locator(".fila .por-que")
+      .first()
+      .evaluate((e) => getComputedStyle(e).whiteSpace),
+  ).toBe("nowrap");
+  await ctx.close();
+});
+
+test("Hoy: «lo habitual» lleva el momento y el mes de la pantalla (030f)", async ({ page }) => {
+  for (const [momento, tipo] of [
+    ["amanecer", "amanecer"],
+    ["astro", "noche"],
+    ["niebla", "atardecer"],
+  ]) {
+    await page.goto(`/luz/dia/0/${momento}`);
+    await expect(page.locator(".enlace-habitual a")).toHaveAttribute(
+      "href",
+      new RegExp(`/luz/habitual/[a-z]+/${tipo}$`),
+    );
   }
 });

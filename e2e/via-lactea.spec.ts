@@ -204,8 +204,10 @@ test.describe("sin JavaScript", () => {
 });
 
 test("la ficha de un spot y la vista Noche enlazan a la página con el punto", async ({ page }) => {
+  // desde 030f la vista de Noche del día ya no la enlaza: está en la sección Noche
+  await page.goto("/luz/noche");
+  await expect(page.locator('#contenido a[href="/luz/via-lactea"]').first()).toBeVisible();
   await page.goto("/luz/dia/0/astro");
-  await expect(page.getByRole("link", { name: "La Vía Láctea aquí →" })).toHaveAttribute("href", "/luz/via-lactea");
   const spot = await page.locator('#contenido a[href^="/luz/spot/"]').first().getAttribute("href");
   await page.goto(spot!);
   const enlace = page.getByRole("link", { name: "La Vía Láctea aquí", exact: true });
