@@ -5,13 +5,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { NOMBRE_CORTO } from "@/features/spots/modelo";
-import { useHidratado, usePreferenciaNumero, usePreferenciaTexto } from "@/lib/almacen";
-import { distanciaKm, guardarUbicacion, pedirUbicacion, useUbicacion } from "@/lib/ubicacion";
+import { filtrar, POR_PAGINA, RADIOS_CERCA, useFiltroCerca } from "@/features/spots/filtro";
+import { useHidratado } from "@/lib/almacen";
+import { guardarUbicacion, pedirUbicacion, useUbicacion } from "@/lib/ubicacion";
 import Cifra from "@/ui/Cifra";
 import type { FilaRanking } from "@/features/spots/tipos";
-
-const RADIOS = [0, 25, 50, 100, 200, 400];
-const POR_PAGINA = 60;
 
 export default function Ranking({
   filas,
@@ -31,8 +29,7 @@ export default function Ranking({
 }) {
   const js = useHidratado();
   const ubic = useUbicacion();
-  const [radio, cambiarRadio] = usePreferenciaNumero("radio", 0);
-  const [ccaa, guardarCcaa] = usePreferenciaTexto("ccaa", "");
+  const { radio, cambiarRadio, ccaa, guardarCcaa } = useFiltroCerca();
   const [todas, setTodas] = useState<FilaRanking[] | null>(null);
   const [limite, setLimite] = useState(POR_PAGINA);
   const [orden, setOrden] = useState<"nota" | "distancia">("nota");
@@ -42,7 +39,7 @@ export default function Ranking({
     setEstado("Buscando tu ubicación…");
     const r = await pedirUbicacion();
     if (!r.ok) return setEstado(r.error);
-    cambiarRadio(100); // lo que se espera de «cerca de mí»: lo bueno a una distancia razonable
+    cambiarRadio(100); // lo que se espera de «cerca de mí»: lo bueno a una distancia razonable (por defecto, 100 km)
     setEstado("");
   }
 
@@ -63,8 +60,7 @@ export default function Ranking({
 
   const { visibles, coinciden } = useMemo(() => {
     const base = todas ?? filas;
-    const conDist = base.map((f) => ({ ...f, km: ubic ? distanciaKm(ubic, f) : null }));
-    const filtradas = conDist.filter((f) => (!radio || f.km === null || f.km <= radio) && (!ccaa || f.ccaa === ccaa));
+    const filtradas = filtrar(base, ubic, radio, ccaa);
     if (orden === "distancia" && ubic) filtradas.sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
     return { visibles: filtradas.slice(0, limite), coinciden: filtradas.length };
   }, [filas, todas, ubic, radio, ccaa, orden, limite]);
@@ -91,9 +87,9 @@ export default function Ranking({
               <label>
                 <span className="sr">Distancia máxima</span>
                 <select className="boton" value={radio} onChange={(e) => cambiarRadio(Number(e.target.value))}>
-                  {RADIOS.map((r) => (
+                  {RADIOS_CERCA.map((r) => (
                     <option key={r} value={r}>
-                      {r ? `A menos de ${r} km` : "Cualquier distancia"}
+                      A menos de {r} km
                     </option>
                   ))}
                 </select>
@@ -129,9 +125,7 @@ export default function Ranking({
         <p className="resumen-cerca" aria-live="polite">
           {!todas
             ? "Buscando spots cerca de ti…"
-            : radio
-              ? `${coinciden} ${coinciden === 1 ? "spot" : "spots"} a menos de ${radio} km de ti${ccaa ? ` en ${ccaa}` : ""}, ${orden === "distancia" ? "del más cercano al más lejano" : "de mejor a peor nota"}`
-              : `Todos los spots, con la distancia a ti`}
+            : `${coinciden} ${coinciden === 1 ? "spot" : "spots"} a menos de ${radio} km de ti${ccaa ? ` en ${ccaa}` : ""}, ${orden === "distancia" ? "del más cercano al más lejano" : "de mejor a peor nota"}`}
         </p>
       )}
       {visibles.length === 0 ? (

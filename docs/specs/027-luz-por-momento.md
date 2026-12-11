@@ -1,6 +1,6 @@
 # 027 — `/luz` por momento: Amanecer, Atardecer, Noche; cerca de mí y una ficha que se lee de un vistazo
 
-Estado: aprobada (027c, 027a y 027d hechas; falta 027b)
+Estado: hecha (027a, 027b, 027c y 027d)
 Modo: Luz
 Situación del fotógrafo: una tarde (también la víspera de un finde)
 
@@ -102,10 +102,10 @@ de esta spec; 027b después de 027a.
   horizontal (e2e: `scrollWidth <= clientWidth` de `main`).
 
 027b
-- [ ] Con ubicación simulada (Playwright `geolocation`) en Madrid y 25 km, todas las filas tienen distancia ≤ 25 y
+- [x] Con ubicación simulada (Playwright `geolocation`) en Madrid y 25 km, todas las filas tienen distancia ≤ 25 y
   el mapa resalta exactamente esos spots (e2e: mismos `data-spot` en la lista y en el mapa).
-- [ ] El desplegable de distancia ofrece 25, 50 y 100 km.
-- [ ] Sin JS hay un formulario por comunidad que lleva a `/buscar?que=luz&…&ccaa=Asturias` con el momento y el día
+- [x] El desplegable de distancia ofrece 25, 50 y 100 km.
+- [x] Sin JS hay un formulario por comunidad que lleva a `/buscar?que=luz&…&ccaa=Asturias` con el momento y el día
   de la página (e2e sin JS).
 
 027c

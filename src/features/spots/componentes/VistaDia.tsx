@@ -9,6 +9,7 @@ import { filasRanking, TOP_HTML, urlRanking } from "@/features/spots/ranking";
 import Almanaque, { type Mejor } from "@/features/spots/componentes/Almanaque";
 import Destacado from "@/features/spots/componentes/Destacado";
 import SelectorMomento from "@/features/spots/componentes/SelectorMomento";
+import FormularioComunidad from "@/features/spots/componentes/FormularioComunidad";
 import Mapa from "@/features/spots/componentes/MapaSpots";
 import Ranking from "@/features/spots/componentes/Ranking";
 
@@ -77,6 +78,13 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
           <h2 className="rotulo">
             Ranking · {NOMBRE_MOMENTO[filtro].toLowerCase()} · {cuando}
           </h2>
+          <noscript>
+            <FormularioComunidad
+              fecha={informe.fechas[d]}
+              filtro={filtro}
+              comunidades={[...new Set(filas.map((f) => f.ccaa).filter((c): c is string => !!c))].sort()}
+            />
+          </noscript>
           {filas.length === 0 ? (
             <p className="vacio">
               Sin previsión de {NOMBRE_MOMENTO[filtro].toLowerCase()} para el {et.largo}. Prueba otro día.
