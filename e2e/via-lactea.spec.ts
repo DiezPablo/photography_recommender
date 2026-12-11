@@ -1,0 +1,221 @@
+// La Vía Láctea aquí (spec 029b): el cálculo (funciones puras, astronomía real) y la página sin JavaScript.
+import { expect, test } from "@playwright/test";
+import { Body, Illumination } from "astronomy-engine";
+import { posicion } from "../src/features/alinear/calculo";
+import { posicionNucleo } from "../src/features/alinear/via";
+import { cupula, valorar } from "../src/features/vialactea/cielo";
+import { leerVia } from "../src/features/vialactea/consulta";
+import { buscarOscuro } from "../src/features/vialactea/oscuro";
+import { colorDe, detalle, noche, noches } from "../src/features/vialactea/noches";
+import type { DocRejilla } from "../src/features/vialactea/rejilla";
+import { calendario, fraseNubes, fraseVentana, mejoresVentanas } from "../src/features/vialactea/resumen";
+
+const MADRID = { lat: 40.4168, lon: -3.7038 };
+const PALMA = { lat: 28.45528, lon: -17.84341 };
+const OVIEDO = { lat: 43.3614, lon: -5.8593 };
+
+/** noche (fecha de la tarde) con la luna más nueva o más llena de un mes */
+function fasePorMes(lat: number, lon: number, desde: string, dias: number, nueva: boolean) {
+  const fs = noches(lat, lon, desde, dias).map((n) => ({
+    f: n.fecha,
+    i: Illumination(Body.Moon, new Date(`${n.fecha}T23:00:00Z`)).phase_fraction,
+  }));
+  return fs.reduce((m, x) => ((nueva ? x.i < m.i : x.i > m.i) ? x : m)).f;
+}
+
+test("Madrid en julio de 2027: la noche de luna nueva es buena y la de luna llena, nada", () => {
+  const nueva = fasePorMes(MADRID.lat, MADRID.lon, "2027-07-01", 31, true);
+  const llena = fasePorMes(MADRID.lat, MADRID.lon, "2027-07-01", 31, false);
+  expect(noche(MADRID.lat, MADRID.lon, nueva).clase).toBe("buena");
+  expect(noche(MADRID.lat, MADRID.lon, llena).clase).toBe("nada");
+});
+
+test("Madrid: ninguna noche de diciembre tiene minutos útiles, y en las útiles los extremos cumplen", () => {
+  for (const n of noches(MADRID.lat, MADRID.lon, "2027-12-01", 31)) expect(n.minutos).toBe(0);
+  const n = noche(MADRID.lat, MADRID.lon, fasePorMes(MADRID.lat, MADRID.lon, "2027-07-01", 31, true));
+  expect(n.tramos.length).toBeGreaterThan(0);
+  for (const x of n.tramos)
+    for (const t of [x.ini, x.fin]) {
+      // ±2 min: dentro de los extremos se cumple todo; justo fuera, deja de cumplirse algo
+      for (const dentro of [new Date(t.getTime() + (t === x.ini ? 120e3 : -120e3))]) {
+        expect(posicionNucleo(MADRID.lat, MADRID.lon, dentro).alt).toBeGreaterThanOrEqual(9.9);
+        expect(posicion("sol", MADRID.lat, MADRID.lon, dentro).alt).toBeLessThanOrEqual(-17.9);
+      }
+    }
+});
+
+test("en un año, La Palma tiene más noches buenas que Oviedo", () => {
+  const buenas = (p: { lat: number; lon: number }) =>
+    noches(p.lat, p.lon, "2027-01-01", 365).filter((n) => n.clase === "buena").length;
+  expect(buenas(PALMA)).toBeGreaterThan(buenas(OVIEDO));
+});
+
+test("los 365 días de un punto se calculan en menos de 3 s (holgura para CI; en local, ~0,3 s)", () => {
+  const t = performance.now();
+  noches(MADRID.lat, MADRID.lon, "2027-01-01", 365);
+  expect(performance.now() - t).toBeLessThan(3000);
+});
+
+/** una rejilla sintética de 1° (paso grande) con un solo valor y una celda distinta */
+function rejilla(base: number, extra: { lat: number; lon: number; v: number }[] = []): DocRejilla {
+  const paso = 1 / 60;
+  const filas = 60 * 6;
+  const columnas = 60 * 6;
+  const lat_max = 43;
+  const lon_min = -7;
+  const datos = Array.from({ length: filas }, (_, i) => {
+    const v = Array.from({ length: columnas }, (_, j) => {
+      const lat = lat_max - (i + 0.5) * paso;
+      const lon = lon_min + (j + 0.5) * paso;
+      return extra.find((e) => Math.abs(e.lat - lat) < paso && Math.abs(e.lon - lon) < paso)?.v ?? base;
+    });
+    const rle: number[] = [];
+    for (const x of v) {
+      if (rle.length && rle[rle.length - 2] === x) rle[rle.length - 1]++;
+      else rle.push(x, 1);
+    }
+    return rle;
+  });
+  return { paso, cajas: { x: { lat_max, lon_min, filas, columnas, datos } } };
+}
+
+test("el nivel sale del Bortle, la cúpula baja uno y el relieve al sur tapa el núcleo", () => {
+  const e = { origen: "", lat: 40, lon: -4, rejilla: null, horizonte: null, conSpot: false };
+  const nivel = (b: number) => valorar({ ...e, bortle: b }).nivel;
+  expect([2, 3, 4, 6].map(nivel)).toEqual(["muy bien", "bien", "regular", "mal"]);
+  // Bortle 8 a 20 km al sur (≈ 0,18° de latitud) baja un nivel; a 75 km no
+  const sur = (km: number) => ({ lat: 40 - km / 111.19, lon: -4, v: 8 });
+  const cerca = rejilla(2, [sur(20)]);
+  expect(cupula(cerca, 40, -4, 2)).toMatchObject({ km: 20, bortle: 8 });
+  expect(valorar({ ...e, bortle: 2, rejilla: cerca }).nivel).toBe("bien");
+  const lejos = rejilla(2, [sur(75)]);
+  expect(cupula(lejos, 40, -4, 2)).toBeNull();
+  expect(valorar({ ...e, bortle: 2, rejilla: lejos }).nivel).toBe("muy bien");
+  // un horizonte de 25° al sur
+  const hz = { angulos: Array.from({ length: 180 }, (_, i) => (i * 2 >= 140 && i * 2 <= 220 ? 250 : 0)) };
+  const v = valorar({ ...e, bortle: 2, horizonte: hz, conSpot: true });
+  expect(v.nivel).toBe("mal");
+  expect(v.motivos.map((m) => m.texto).join(" ")).toContain("el relieve tapa el núcleo");
+});
+
+test("cielo más oscuro cerca: el spot de Bortle ≤ 3 más cercano y su rumbo; sin ninguno, nada", () => {
+  const spots = [
+    { id: "a", nombre: "Ciudad", lat: 40.5, lon: -3.7, bortle: 7 },
+    { id: "b", nombre: "Sierra lejana", lat: 41.5, lon: -3.7, bortle: 2 },
+    { id: "c", nombre: "Páramo", lat: 40.9, lon: -3.7, bortle: 3 },
+    { id: "d", nombre: "Muy lejos", lat: 28.4, lon: -17.8, bortle: 1 },
+  ];
+  const o = buscarOscuro(spots, 40.4, -3.7)!;
+  expect(o.spot.id).toBe("c");
+  expect(o.hacia).toBe("norte");
+  expect(Math.round(o.km)).toBe(56);
+  expect(buscarOscuro(spots, 37, -5)).toBeNull();
+});
+
+test("sin rejilla de cielo la valoración funciona (sin cúpula) y sin ningún dato dice que no sabe", () => {
+  const e = { origen: "", lat: 40, lon: -4, rejilla: null, horizonte: null, conSpot: false };
+  expect(valorar({ ...e, bortle: 3 }).nivel).toBe("bien");
+  const sin = valorar({ ...e, bortle: null });
+  expect(sin.nivel).toBeNull();
+  expect(sin.motivos[0].texto).toMatch(/No sabemos/);
+});
+
+test("sin noches verdes salen las rachas amarillas con «regular»", () => {
+  const m = calendario(PALMA.lat, PALMA.lon, "2027-01-15", "regular");
+  const v = mejoresVentanas(m);
+  expect(v.length).toBeGreaterThan(0);
+  for (const x of v) expect(x.color).toBe("amarillo");
+  expect(fraseVentana(v[0], "regular", "Atlantic/Canary")).toMatch(/, regular$/);
+});
+
+test("el color mezcla noche y sitio", () => {
+  expect(colorDe("buena", "bien")).toBe("verde");
+  expect(colorDe("buena", "regular")).toBe("amarillo");
+  expect(colorDe("buena", "mal")).toBe("gris");
+  expect(colorDe("corta", "muy bien")).toBe("amarillo");
+  expect(colorDe("nada", "muy bien")).toBe("gris");
+  expect(colorDe("buena", null)).toBe("verde");
+});
+
+test("las ventanas salen por fecha, con la frase y las horas de la noche central; las nubes, a décimas", () => {
+  const m = calendario(PALMA.lat, PALMA.lon, "2027-01-15", "muy bien");
+  const v = mejoresVentanas(m);
+  expect(v.length).toBeGreaterThan(0);
+  expect(v.length).toBeLessThanOrEqual(3);
+  expect(v.map((x) => x.inicio)).toEqual([...v.map((x) => x.inicio)].sort());
+  const frase = fraseVentana(v[0], "muy bien", "Atlantic/Canary");
+  expect(frase).toMatch(
+    /^Del \d+ (al \d+ de [a-z]+|de [a-z]+ al \d+ de [a-z]+), de \d+:[0-5]0 a \d+:[0-5]0, muy bien$/,
+  );
+  expect(fraseNubes(68, 5)).toBe("7 de cada 10 noches de junio suelen estar despejadas");
+  expect(fraseNubes(null, 5)).toBeNull();
+});
+
+test("el detalle de una noche da aparición, máximo, fin y luna", () => {
+  const f = fasePorMes(PALMA.lat, PALMA.lon, "2027-06-01", 30, true);
+  const d = detalle(PALMA.lat, PALMA.lon, f, "Atlantic/Canary");
+  expect(d.cerrada).not.toBeNull();
+  expect(d.aparece!.t.getTime()).toBeLessThan(d.maximo!.t.getTime());
+  expect(d.maximo!.t.getTime()).toBeLessThan(d.deja!.t.getTime());
+  expect(d.maximo!.alt).toBeGreaterThan(15);
+  expect(d.luna).toMatch(/no molesta/);
+});
+
+test("leerVia: punto, fuera de España y noche", () => {
+  expect(leerVia({ punto: "28.45, -17.84", noche: "2027-06-04" })).toMatchObject({ lat: 28.45, noche: "2027-06-04" });
+  expect(leerVia({ punto: "48.85, 2.29" }).error).toMatch(/España/);
+  expect(leerVia({}).error).toBeNull();
+});
+
+test.describe("sin JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("sin punto: el formulario y los ejemplos", async ({ page }) => {
+    await page.goto("/luz/via-lactea");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Vía Láctea");
+    await expect(page.getByLabel(/Dónde estás/)).toBeVisible();
+    await expect(page.getByRole("link", { name: /Fuencaliente/ })).toBeVisible();
+  });
+
+  test("fuera de España: aviso", async ({ page }) => {
+    await page.goto("/luz/via-lactea?punto=48.85,2.29");
+    await expect(page.getByRole("alert")).toContainText("no está en España");
+  });
+
+  test("ejemplo de Fuencaliente: nivel, ventanas, calendario y detalle", async ({ page }, info) => {
+    await page.goto("/luz/via-lactea?punto=28.45528,-17.84341");
+    await expect(page.getByRole("heading", { name: "Cómo se ve aquí" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mejores ventanas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Los próximos doce meses" })).toBeVisible();
+    await page.screenshot({ path: `capturas/via-lactea-${info.project.name}.png`, fullPage: true });
+    await page.locator(".via-rejilla a.via-verde").first().click();
+    await expect(page.getByRole("heading", { name: /Noche del/ })).toBeVisible();
+    await expect(page.getByText(/Noche cerrada de/)).toBeVisible();
+    await expect(page.getByText(/aparece el núcleo/i)).toBeVisible();
+    await expect(page.getByText(/\d+°\)?/).first()).toBeVisible();
+    await expect(page.getByText(/La luna/).first()).toBeVisible();
+    const href = await page
+      .locator("#contenido")
+      .getByRole("link", { name: /Sobre un objeto/ })
+      .getAttribute("href");
+    expect(href).toContain("astro=via");
+    expect(href).toContain("punto=");
+  });
+});
+
+test("la ficha de un spot y la vista Noche enlazan a la página con el punto", async ({ page }) => {
+  await page.goto("/luz/dia/0/astro");
+  await expect(page.getByRole("link", { name: "La Vía Láctea aquí →" })).toHaveAttribute("href", "/luz/via-lactea");
+  const spot = await page.locator('#contenido a[href^="/luz/spot/"]').first().getAttribute("href");
+  await page.goto(spot!);
+  const enlace = page.getByRole("link", { name: "La Vía Láctea aquí", exact: true });
+  await expect(enlace).toHaveAttribute("href", /^\/luz\/via-lactea\?punto=-?[\d.]+,-?[\d.]+&spot=/);
+  await enlace.click();
+  await expect(page.getByRole("heading", { name: "Cómo se ve aquí" })).toBeVisible();
+});
+
+test("con JavaScript aparecen el mapa y «Dónde estoy»", async ({ page }) => {
+  await page.goto("/luz/via-lactea");
+  await expect(page.getByRole("button", { name: "Dónde estoy" })).toBeVisible();
+  await expect(page.locator(".via-mapa .leaflet-container, .via-mapa.leaflet-container")).toBeVisible();
+});

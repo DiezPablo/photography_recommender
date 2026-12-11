@@ -128,7 +128,7 @@ export default function Acerca() {
       </p>
       <p>
         Con el núcleo de la Vía Láctea (Sagitario A*), la cuenta es otra: es un punto fijo del cielo que cada noche pasa
-        por los mismos rumbos a la misma altura, unos cuatro minutos antes. Para cada rumbo por el que pasa a 8° o más,
+        por los mismos rumbos a la misma altura, unos cuatro minutos antes. Para cada rumbo por el que pasa a 10° o más,
         sale la altura, una distancia propuesta (lo alto del objeto a un tercio de la altura del núcleo) y las noches de
         los próximos doce meses en que, a esa hora, el sol está a 18° o más bajo el horizonte y la luna no está o casi
         no luce. El cielo de la zona es el del spot más cercano del catálogo.

@@ -4,7 +4,7 @@
 // pasa por ahí; la distancia solo cambia el tamaño del objeto en la foto. Lo que decide la fecha es que a esa hora
 // sea noche cerrada (sol 18° bajo el horizonte) y no haya luna (bajo el horizonte o casi nueva).
 //
-// Para cada dirección (cada 10°) en la que el núcleo pasa a 8° de altura o más: la altura a la que pasa, las noches
+// Para cada dirección (cada 10°) en la que el núcleo pasa a 10° de altura o más: la altura a la que pasa, las noches
 // buenas de los próximos doce meses agrupadas en ventanas, a qué hora y a qué distancia ponerse. Puro.
 import { Body, DefineStar, Equator, Illumination, Observer, SiderealTime } from "astronomy-engine";
 import { alturaAparente, destino, posicion } from "./calculo";
@@ -13,10 +13,10 @@ import { alturaAparente, destino, posicion } from "./calculo";
 DefineStar(Body.Star1, 17.761122, -29.007806, 26_000);
 
 /** por debajo, la bruma del horizonte se come el núcleo */
-export const ALTURA_MINIMA_NUCLEO = 8;
-const SOL_NOCHE = -18;
+export const ALTURA_MINIMA_NUCLEO = 10;
+export const SOL_NOCHE = -18;
 /** luna «que no molesta»: bajo el horizonte o con menos de esto iluminado */
-const LUNA_MAXIMA = 0.15;
+export const LUNA_MAXIMA = 0.15;
 const PASO_RUMBO = 10;
 /** lo alto del objeto, al menos tantos grados por debajo del núcleo */
 const HUECO = 5;

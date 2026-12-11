@@ -495,6 +495,9 @@ export default async function PaginaSpot({ params }: Props) {
           <a href={osmRuta} target="_blank" rel="noopener">
             Ruta en OpenStreetMap ↗
           </a>
+          <Link href={`/luz/via-lactea?punto=${spot.lat},${spot.lon}&spot=${encodeURIComponent(spot.id)}`}>
+            La Vía Láctea aquí
+          </Link>
           <GuardarSinConexion />
         </p>
         <details className="plegable mas-datos">

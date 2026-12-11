@@ -40,7 +40,7 @@ export function leerPunto(texto: string): { lat: number; lon: number } | null {
   return { lat: nums[0], lon: nums[1] };
 }
 
-const enEspana = (lat: number, lon: number) => lat > 27 && lat < 44.5 && lon > -19 && lon < 5;
+export const enEspana = (lat: number, lon: number) => lat > 27 && lat < 44.5 && lon > -19 && lon < 5;
 
 export function leerAlinear(q: Params, hoy = new Date()): ConsultaAlinear {
   const punto = uno(q.punto);

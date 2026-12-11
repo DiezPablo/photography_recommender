@@ -41,7 +41,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   - [ ] 028e — Sitios de paisaje de los mapas sin previsión («lo habitual», sin enlace «para las nubes») y ensayo sin publicar de su entrada en los 1 500
 - [ ] 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches, sin previsión (`docs/specs/029-via-lactea-aqui.md`, decisión 0031), en dos PR:
   - [x] 029a — Rejilla de contaminación lumínica en el pipeline, sin publicar hasta resolver la licencia (pregunta 1)
-  - [ ] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche (diseño: pendiente de `diseno`)
+  - [x] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche (diseño: pendiente de `diseno`)
 
 ## Después
 (vacío)

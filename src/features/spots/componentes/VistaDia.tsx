@@ -59,6 +59,11 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
           <SelectorMomento d={d} filtro={filtro} ruta={rutaDia} />
           <Almanaque fechas={informe.fechas} mejores={mejores} d={d} filtro={filtro} ruta={rutaDia} />
         </nav>
+        {filtro === "astro" && (
+          <p className="enlace-habitual">
+            <Link href="/luz/via-lactea">La Vía Láctea aquí →</Link>
+          </p>
+        )}
         <header className="titular">
           <p className="rotulo">
             {et.largo} · {buenos} de {filas.length} spots con buena nota · {TEXTO_FIABILIDAD[fiab]}
