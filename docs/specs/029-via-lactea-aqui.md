@@ -104,7 +104,7 @@ Funciona sin JavaScript. Dos PR:
 - [x] E2E sin JavaScript (móvil y escritorio, con captura): el ejemplo de Fuencaliente muestra el nivel, las
       ventanas, el calendario con nubes por mes, y una celda lleva al detalle con aparición, máximo, rumbo en grados
       y la luna; el enlace a «Sobre un objeto» lleva `astro=via` y el punto.
-- [x] E2E: la ficha de un spot y la vista Noche de `/luz` enlazan a la página con el punto; ningún otro cambio en
+- [x] E2E: la ficha de un spot y la vista Noche de `/luz` enlazan a la página (la ficha con su punto y su spot; la vista Noche sin punto, que se elige allí); ningún otro cambio en
       el diff de la ficha ni del selector.
 - [x] Sin llamadas a Open-Meteo en el diff (ni en servidor ni en navegador).
 - [x] `make check` y la e2e en verde.

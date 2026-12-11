@@ -5,6 +5,7 @@ import { posicion } from "../src/features/alinear/calculo";
 import { posicionNucleo } from "../src/features/alinear/via";
 import { cupula, valorar } from "../src/features/vialactea/cielo";
 import { leerVia } from "../src/features/vialactea/consulta";
+import { buscarOscuro } from "../src/features/vialactea/oscuro";
 import { colorDe, detalle, noche, noches } from "../src/features/vialactea/noches";
 import type { DocRejilla } from "../src/features/vialactea/rejilla";
 import { calendario, fraseNubes, fraseVentana, mejoresVentanas } from "../src/features/vialactea/resumen";
@@ -49,10 +50,10 @@ test("en un año, La Palma tiene más noches buenas que Oviedo", () => {
   expect(buenas(PALMA)).toBeGreaterThan(buenas(OVIEDO));
 });
 
-test("los 365 días de un punto se calculan en menos de 1 s", () => {
+test("los 365 días de un punto se calculan en menos de 3 s (holgura para CI; en local, ~0,3 s)", () => {
   const t = performance.now();
   noches(MADRID.lat, MADRID.lon, "2027-01-01", 365);
-  expect(performance.now() - t).toBeLessThan(1000);
+  expect(performance.now() - t).toBeLessThan(3000);
 });
 
 /** una rejilla sintética de 1° (paso grande) con un solo valor y una celda distinta */
@@ -95,6 +96,36 @@ test("el nivel sale del Bortle, la cúpula baja uno y el relieve al sur tapa el 
   const v = valorar({ ...e, bortle: 2, horizonte: hz, conSpot: true });
   expect(v.nivel).toBe("mal");
   expect(v.motivos.map((m) => m.texto).join(" ")).toContain("el relieve tapa el núcleo");
+});
+
+test("cielo más oscuro cerca: el spot de Bortle ≤ 3 más cercano y su rumbo; sin ninguno, nada", () => {
+  const spots = [
+    { id: "a", nombre: "Ciudad", lat: 40.5, lon: -3.7, bortle: 7 },
+    { id: "b", nombre: "Sierra lejana", lat: 41.5, lon: -3.7, bortle: 2 },
+    { id: "c", nombre: "Páramo", lat: 40.9, lon: -3.7, bortle: 3 },
+    { id: "d", nombre: "Muy lejos", lat: 28.4, lon: -17.8, bortle: 1 },
+  ];
+  const o = buscarOscuro(spots, 40.4, -3.7)!;
+  expect(o.spot.id).toBe("c");
+  expect(o.hacia).toBe("norte");
+  expect(Math.round(o.km)).toBe(56);
+  expect(buscarOscuro(spots, 37, -5)).toBeNull();
+});
+
+test("sin rejilla de cielo la valoración funciona (sin cúpula) y sin ningún dato dice que no sabe", () => {
+  const e = { origen: "", lat: 40, lon: -4, rejilla: null, horizonte: null, conSpot: false };
+  expect(valorar({ ...e, bortle: 3 }).nivel).toBe("bien");
+  const sin = valorar({ ...e, bortle: null });
+  expect(sin.nivel).toBeNull();
+  expect(sin.motivos[0].texto).toMatch(/No sabemos/);
+});
+
+test("sin noches verdes salen las rachas amarillas con «regular»", () => {
+  const m = calendario(PALMA.lat, PALMA.lon, "2027-01-15", "regular");
+  const v = mejoresVentanas(m);
+  expect(v.length).toBeGreaterThan(0);
+  for (const x of v) expect(x.color).toBe("amarillo");
+  expect(fraseVentana(v[0], "regular", "Atlantic/Canary")).toMatch(/, regular$/);
 });
 
 test("el color mezcla noche y sitio", () => {
@@ -174,10 +205,7 @@ test.describe("sin JavaScript", () => {
 
 test("la ficha de un spot y la vista Noche enlazan a la página con el punto", async ({ page }) => {
   await page.goto("/luz/dia/0/astro");
-  await expect(page.getByRole("link", { name: /La Vía Láctea aquí: elige un punto/ })).toHaveAttribute(
-    "href",
-    "/luz/via-lactea",
-  );
+  await expect(page.getByRole("link", { name: "La Vía Láctea aquí →" })).toHaveAttribute("href", "/luz/via-lactea");
   const spot = await page.locator('#contenido a[href^="/luz/spot/"]').first().getAttribute("href");
   await page.goto(spot!);
   const enlace = page.getByRole("link", { name: "La Vía Láctea aquí", exact: true });

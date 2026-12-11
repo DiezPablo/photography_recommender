@@ -1,9 +1,9 @@
 // Los datos de /luz/via-lactea (spec 029b): spots del catálogo (cielo y horizonte) y la rejilla de Bortle, que puede
 // no estar publicada (spec 029a). Solo servidor. Sin llamadas a ninguna previsión.
 import "server-only";
-import { rumboTexto } from "@/features/alinear/calculo";
 import type { Horizonte } from "@/features/vialactea/cielo";
 import type { DocRejilla } from "@/features/vialactea/rejilla";
+import { type OscuroCerca, buscarOscuro } from "@/features/vialactea/oscuro";
 import { leerDatos } from "@/lib/datos";
 import { distanciaKm } from "@/lib/fechas";
 
@@ -75,29 +75,7 @@ export function cieloDeSpotCercano(lat: number, lon: number, maxKm = 15): { spot
   return mejor;
 }
 
-function rumbo(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
-  const r = Math.PI / 180;
-  const y = Math.sin((b.lon - a.lon) * r) * Math.cos(b.lat * r);
-  const x =
-    Math.cos(a.lat * r) * Math.sin(b.lat * r) -
-    Math.sin(a.lat * r) * Math.cos(b.lat * r) * Math.cos((b.lon - a.lon) * r);
-  return (((Math.atan2(y, x) / r) % 360) + 360) % 360;
-}
-
-export interface OscuroCerca {
-  spot: SpotVia;
-  km: number;
-  hacia: string;
-}
-
 /** El spot del catálogo con Bortle ≤ 3 más cercano (hasta 150 km). */
 export function oscuroCerca(lat: number, lon: number, maxKm = 150): OscuroCerca | null {
-  let mejor: OscuroCerca | null = null;
-  for (const s of spots()) {
-    if (!s.bortle || s.bortle > 3) continue;
-    const km = distanciaKm({ lat, lon }, s);
-    if (km >= 1 && km <= maxKm && (!mejor || km < mejor.km))
-      mejor = { spot: s, km, hacia: rumboTexto(rumbo({ lat, lon }, s)) };
-  }
-  return mejor;
+  return buscarOscuro(spots(), lat, lon, maxKm);
 }

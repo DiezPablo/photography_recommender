@@ -1,7 +1,7 @@
 // Las piezas de /luz/via-lactea (spec 029b), en servidor: titular con motivos, ventanas, calendario y detalle de noche.
 import Link from "next/link";
 import { rumboTexto } from "@/features/alinear/calculo";
-import type { OscuroCerca } from "@/features/vialactea/datos";
+import type { OscuroCerca } from "@/features/vialactea/oscuro";
 import type { Nivel, Valoracion } from "@/features/vialactea/cielo";
 import { urlVia } from "@/features/vialactea/consulta";
 import type { ColorNoche, DetalleNoche, Hito } from "@/features/vialactea/noches";

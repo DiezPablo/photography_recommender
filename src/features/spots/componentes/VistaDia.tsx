@@ -61,7 +61,7 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
         </nav>
         {filtro === "astro" && (
           <p className="enlace-habitual">
-            <Link href="/luz/via-lactea">La Vía Láctea aquí: elige un punto y mira qué noches se ve →</Link>
+            <Link href="/luz/via-lactea">La Vía Láctea aquí →</Link>
           </p>
         )}
         <header className="titular">
