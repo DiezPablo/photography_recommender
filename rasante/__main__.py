@@ -14,6 +14,10 @@ ORDENES = {
     "auditar": ("rasante.lugares.auditoria", "Auditoría de lugares.json: cobertura, vacíos y duplicados → informe .md"),
     "clima": ("rasante.clima.cli", "Climatología fotográfica por mes (ERA5) → clima.json"),
     "acceso": ("rasante.acceso.cli", "Aparcamiento más cercano y minutos andando (OSM) → acceso.json"),
+    "cielo-rejilla": (
+        "rasante.cielo.rejilla",
+        "Rejilla de clases de Bortle de España (atlas de Lorenz) → cielo_rejilla.json",
+    ),
     "dron": ("rasante.dron.cli", "¿Se puede volar un dron en cada spot? (ENAIRE y espacios protegidos) → dron.json"),
     "verificar": ("rasante.verificacion.cli", "Lo previsto frente a lo observado (METAR) → verificacion.json"),
     "validar": ("rasante.validacion.cli", "Validación histórica de las notas"),
@@ -21,7 +25,7 @@ ORDENES = {
 
 
 def ayuda() -> str:
-    filas = "\n".join(f"  {o:<10} {texto}" for o, (_, texto) in ORDENES.items())
+    filas = "\n".join(f"  {o:<14} {texto}" for o, (_, texto) in ORDENES.items())
     return f"Uso: python -m rasante <orden> [opciones]\n\nÓrdenes:\n{filas}\n\nAyuda de cada orden: python -m rasante <orden> --help"
 
 
