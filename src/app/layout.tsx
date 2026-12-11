@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { SITIO } from "@/lib/sitio";
 import { Logo } from "@/ui/Iconos";
-import ModoNoche, { SCRIPT_TEMA } from "@/ui/ModoNoche";
+import Tema, { SCRIPT_TEMA } from "@/ui/Tema";
 import { BarraInferior, MenuPrincipal, Mundos } from "@/ui/Navegacion";
 import "./globals.css";
 
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning className={`${ui.variable} ${mono.variable}`}>
       <head>
-        {/* el tema elegido (modo noche), antes de pintar: sin parpadeo */}
+        {/* el tema elegido (claro, oscuro o rojo), antes de pintar: sin parpadeo */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
       <body>
@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Mundos />
               <MenuPrincipal />
             </Suspense>
-            <ModoNoche />
+            <Tema />
           </div>
         </header>
         <div id="contenido">{children}</div>

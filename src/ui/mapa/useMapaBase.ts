@@ -41,7 +41,6 @@ export function useMapaBase(opciones: MapOptions = {}, fondo: Fondo = "osm"): Ma
     let cancelado = false;
     (async () => {
       const L = (await import("leaflet")).default;
-      await import("leaflet/dist/leaflet.css");
       if (cancelado || !caja.current || mapa.current) return;
       const m = L.map(caja.current, { zoomControl: true, attributionControl: true, ...opciones });
       // Teselas estándar de OSM (CARTO ya pide clave); en los temas oscuros se tiñen con CSS

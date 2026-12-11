@@ -1,17 +1,19 @@
 /* Rasante — estilos globales. Cada área en src/estilos/; el orden de importación es el de la cascada. Las piezas
    01-11 vienen de Rasante; 12-diseno.css, la última, da el aspecto propio (guía de campo editorial). */
-@import "../estilos/01-tokens.css";
-@import "../estilos/02-base.css";
-@import "../estilos/03-cabecera.css";
-@import "../estilos/04-portada.css";
-@import "../estilos/05-ranking.css";
-@import "../estilos/06-mapa.css";
-@import "../estilos/07-ficha.css";
-@import "../estilos/08-pie-y-textos.css";
-@import "../estilos/09-rutas.css";
-@import "../estilos/11-calendario.css";
-@import "../estilos/10-movil.css";
-@import "../estilos/12-diseno.css";
-@import "../estilos/13-carta.css";
-@import "../estilos/14-rasante.css";
-@import "../estilos/15-via-lactea.css";
+@layer tokens, base, componentes, pantallas, utilidades;
+@import "../estilos/01-tokens.css" layer(tokens);
+@import "../../node_modules/leaflet/dist/leaflet.css" layer(base);
+@import "../estilos/02-base.css" layer(base);
+@import "../estilos/03-cabecera.css" layer(componentes);
+@import "../estilos/04-portada.css" layer(componentes);
+@import "../estilos/05-ranking.css" layer(componentes);
+@import "../estilos/06-mapa.css" layer(componentes);
+@import "../estilos/07-ficha.css" layer(componentes);
+@import "../estilos/08-pie-y-textos.css" layer(componentes);
+@import "../estilos/09-rutas.css" layer(componentes);
+@import "../estilos/11-calendario.css" layer(componentes);
+@import "../estilos/10-movil.css" layer(componentes);
+@import "../estilos/12-diseno.css" layer(pantallas);
+@import "../estilos/13-carta.css" layer(pantallas);
+@import "../estilos/14-rasante.css" layer(pantallas);
+@import "../estilos/15-via-lactea.css" layer(pantallas);

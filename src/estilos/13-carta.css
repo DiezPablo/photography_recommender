@@ -28,14 +28,21 @@
   font-family: var(--f-cuerpo);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="claro"]) .carta {
+  :root:not([data-tema]):not(:has(.tema input:not([value="auto"]):checked)) .carta {
     --carta-sol-texto: #f6c58e;
     --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
   }
 }
-:root[data-tema="oscuro"] .carta {
+:root[data-tema="oscuro"] .carta,
+:root:has(.tema input[value="oscuro"]:checked) .carta {
   --carta-sol-texto: #f6c58e;
   --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
+}
+:root[data-tema="rojo"] .carta,
+:root:has(.tema input[value="rojo"]:checked) .carta {
+  --carta-sol-texto: var(--texto);
+  --carta-agua: var(--texto-2);
+  --carta-filtro: var(--mapa-filtro);
 }
 
 .carta-mapa {

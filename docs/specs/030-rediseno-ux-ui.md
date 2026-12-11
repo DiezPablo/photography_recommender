@@ -1,6 +1,6 @@
 # 030 — Rediseño de la interfaz: una sola forma de leer la nota, Luz con Noche y una ficha que decide
 
-Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026)
+Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a hecha (tokens, temas y capas).
 Modo: ambos
 Situación del fotógrafo: una tarde · un finde · un viaje · un evento
 
@@ -215,7 +215,7 @@ Los nombres viejos se mantienen como alias un PR (030a) y se borran en 030k. Con
 | `--superficie` | `#ffffff` | `#1b1f1c` | `#0d0100` | Tarjetas, barra | — |
 | `--superficie-2` | `#f1f1ec` | `#232825` | `#1a0402` | Bandas, activo | — |
 | `--borde` | `#d6d8d2` | `#343a36` | `#3a0d08` | Filetes decorativos | — |
-| `--borde-control` | `#8c918b` | `#6b736d` | `#c23524` | Bordes de controles | ≥ 3:1 |
+| `--borde-control` | `#868b85` | `#6b736d` | `#c23524` | Bordes de controles | ≥ 3:1 |
 | `--texto` | `#1f2420` | `#e9ebe6` | `#ff4a36` | Tinta | ≥ 6:1 |
 | `--texto-2` | `#4d544e` | `#bfc4bd` | `#e03e2b` | Secundaria | ≥ 4,5:1 |
 | `--texto-3` | `#5f6660` | `#9aa198` | `#e03e2b` | Notas al pie | ≥ 4,5:1 |
@@ -224,9 +224,9 @@ Los nombres viejos se mantienen como alias un PR (030a) y se borran en 030k. Con
 | `--nivel-2` | `#7d6a45` | `#bfa67a` | `#e03e2b` | Regular | ≥ 4,5:1 |
 | `--nivel-1` | `#6b6f6a` | `#9aa198` | `#e03e2b` | Floja / mal | ≥ 4,5:1 |
 | `--estado-bien` | `#2c7a4b` | `#5fc48a` | `#ff4a36` | Icono ✓ | ≥ 4,5:1 |
-| `--estado-mal` | `#b0533c` | `#e58a72` | `#ff4a36` | Icono ✗ | ≥ 4,5:1 |
+| `--estado-mal` | `#ab4f39` | `#e58a72` | `#ff4a36` | Icono ✗ | ≥ 4,5:1 |
 | `--estado-regular` | `#4d544e` | `#bfc4bd` | `#e03e2b` | Icono ~ | ≥ 4,5:1 |
-| `--fauna` | `#a3105f` | `#e8559f` | `#ff4a36` | Lo de fauna | ≥ 4,5:1 |
+| `--fauna` | `#a3105f` | `#ea5aa3` | `#ff4a36` | Lo de fauna | ≥ 4,5:1 |
 | `--sol` | `#a85a00` | `#f0a04a` | `#ff4a36` | Sol (líneas, iconos) | ≥ 3:1 |
 | `--luna` | `#4f5d7a` | `#a9b7d6` | `#e03e2b` | Luna | ≥ 3:1 |
 | `--vl` | `#5a3fa3` | `#a98bf0` | `#e03e2b` | Vía Láctea | ≥ 3:1 |
