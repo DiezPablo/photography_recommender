@@ -1,0 +1,5 @@
+fecha,momento,zona,lat,lon,nota_rasante,nota_phototools,resultado,donde_color,notas
+2026-11-23,atardecer,Madrid capital y La Pedriza,40.437,-3.719,"Rasante 6,6 de media en Madrid y 10 en la sierra (previsión del 22, dos días antes)",sin dato,bueno,—,acierto
+2026-11-24,amanecer,Madrid capital,40.437,-3.719,"Rasante 1,1 de media (previsión parada desde el 22 a las 05:06)",sin dato,bueno,—,"fallo por previsión antigua; con las nubes reales la fórmula daba 6,1 en Moncloa y 4,1 en La Pedriza"
+2026-11-25,amanecer,Madrid capital y sierra,40.437,-3.719,"Rasante 1,0-1,5 (""cielo plano""; nubes del frente a 80-150 km)",sin dato,bueno,"hacia el aeropuerto (ENE), lejos y desviado del sol","fallo del modelo: no cuenta las nubes lejanas ni desviadas como lienzo; la variante con nubes lejanas no mejoró el AUC en la validación histórica (0,591 → 0,592)"
+2026-12-11,amanecer,Madrid (Faro de Moncloa),40.437,-3.719,"Rasante 4,0 (previsión de las 02:29)",PhotoTools+ 90/100,pendiente,—,"con los datos de PhotoTools+ la fórmula de Rasante da 9,5"

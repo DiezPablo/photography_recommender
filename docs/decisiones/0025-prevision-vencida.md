@@ -1,5 +1,5 @@
 # 0025 — Si la última previsión tiene 8 h, se calcula aunque no haya ventana
-Fecha: 2026-11-24 · Estado: vigente
+Fecha: 2026-11-24 · Estado: vigente (ajustada el 11-12-2026: de noche, 16 h; ventana de mañana 5-7)
 Contexto: con la 0024, GitHub lanzó el cron horario solo tres o cuatro veces al día (23-11-2026: 02:08, 10:51 y
 23:14), ninguna en una ventana: la previsión se quedó en la del 22 a las 05:06 y la web dio el amanecer del 24
 como malo con datos de dos días antes (fue bueno en Madrid). Además, `toca.py` contaba como «buenas» las
