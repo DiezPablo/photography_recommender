@@ -5,13 +5,17 @@ import type { ConsultaAlinear } from "@/features/alinear/alinear";
 export default function FormularioAlinear({ c }: { c: ConsultaAlinear }) {
   return (
     <form action="/luz/alinear" method="get" className="consulta" aria-label="La luna o la Vía Láctea sobre un objeto">
-      <label>
-        <span>Sobre el objeto</span>
-        <select name="astro" defaultValue={c.astro}>
-          <option value="luna">Luna llena</option>
-          <option value="via">Vía Láctea (núcleo)</option>
-        </select>
-      </label>
+      <fieldset className="selector-astro">
+        <legend className="sr">Sobre el objeto</legend>
+        <label>
+          <input type="radio" name="astro" value="luna" defaultChecked={c.astro === "luna"} />
+          Luna llena
+        </label>
+        <label>
+          <input type="radio" name="astro" value="via" defaultChecked={c.astro === "via"} />
+          Vía Láctea
+        </label>
+      </fieldset>
       <label>
         <span>Qué (opcional)</span>
         <input name="nombre" defaultValue={c.nombre} placeholder="Castillo, torre, pico…" maxLength={80} />

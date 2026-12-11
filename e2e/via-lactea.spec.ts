@@ -175,6 +175,29 @@ test.describe("sin JavaScript", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Vía Láctea");
     await expect(page.getByLabel(/Dónde estás/)).toBeVisible();
     await expect(page.getByRole("link", { name: /Fuencaliente/ })).toBeVisible();
+    // los ejemplos van arriba, antes del formulario
+    const ejemplo = await page.getByRole("link", { name: /Fuencaliente/ }).boundingBox();
+    const campo = await page.getByLabel(/Dónde estás/).boundingBox();
+    expect(ejemplo!.y).toBeLessThan(campo!.y);
+  });
+
+  test("los 7 días de una semana caben sin desplazamiento horizontal en 390 px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/luz/via-lactea?punto=28.45528,-17.84341");
+    const r = page.locator(".noches-rejilla").first();
+    const { sw, cw } = await r.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
+    expect(sw).toBeLessThanOrEqual(cw);
+    const horizontal = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+    expect(horizontal).toBe(true);
+  });
+
+  test("Noche: luna, esta noche, herramientas y próximas noches", async ({ page }) => {
+    await page.goto("/luz/noche");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Noche");
+    await expect(page.locator(".entradilla")).toContainText(/Luna al \d+ %/);
+    await expect(page.getByRole("link", { name: /La Vía Láctea aquí/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Sobre un objeto/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Próximas noches señaladas" })).toBeVisible();
   });
 
   test("fuera de España: aviso", async ({ page }) => {
@@ -188,7 +211,14 @@ test.describe("sin JavaScript", () => {
     await expect(page.getByRole("heading", { name: "Mejores ventanas" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Los próximos doce meses" })).toBeVisible();
     await page.screenshot({ path: `capturas/via-lactea-${info.project.name}.png`, fullPage: true });
-    await page.locator(".via-rejilla a.via-verde").first().click();
+    // sin caracteres ✓ ~ ✗ – como símbolo: iconos con aria-label en cada casilla
+    const html = await page.locator(".noches-rejilla").first().innerHTML();
+    expect(html).not.toMatch(/[✓✗]/);
+    const celda = page.locator(".noches-rejilla [role=listitem]").first();
+    await expect(celda).toHaveAttribute("aria-label", /de .*: /);
+    await expect(celda.locator("svg")).toHaveCount(1);
+    await expect(page.locator(".noches-resto summary")).toHaveText("Ver los 12 meses");
+    await page.locator(".noches-rejilla a.noche-buena").first().click();
     await expect(page.getByRole("heading", { name: /Noche del/ })).toBeVisible();
     await expect(page.getByText(/Noche cerrada de/)).toBeVisible();
     await expect(page.getByText(/aparece el núcleo/i)).toBeVisible();

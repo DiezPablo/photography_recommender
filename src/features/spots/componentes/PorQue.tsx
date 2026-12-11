@@ -12,11 +12,14 @@ const ICONO: Record<Estado, () => React.ReactNode> = {
 export default function ListaPorQue({
   filas,
   lista,
+  resumen,
   titulo = "Por qué esta nota",
 }: {
   filas: FilaPorQue[];
   /** para el recuento («2 en contra · 5 a favor») */
-  lista: FactorLista[];
+  lista?: FactorLista[];
+  /** el recuento ya hecho, para quien no tiene factores de nota (el cielo de la Vía Láctea) */
+  resumen?: string;
   titulo?: string;
 }) {
   if (filas.length === 0) return null;
@@ -24,7 +27,7 @@ export default function ListaPorQue({
     <section className="porque-bloque" aria-label={titulo}>
       <div className="porque-cab">
         <h4 className="rotulo">{titulo}</h4>
-        <span className="porque-recuento">{recuento(lista)}</span>
+        <span className="porque-recuento">{resumen ?? (lista ? recuento(lista) : "")}</span>
       </div>
       <ul className="porque">
         {filas.map((f, i) => (
