@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .base import Acumulador, Nota, clamp, por_tramos, valor
+from .base import Acumulador, Nota, clamp, estado_fraccion, num, por_tramos, valor
 
 # ===================================================== amanecer / atardecer ====
 # Peso de las nubes bajas en cada punto del camino del sol (km → peso). Un banco de nubes bajas a
@@ -123,32 +123,79 @@ def nota_luz(
     n = Nota(3.0, f"Base: luz rasante del sol al {momento}")
     a = Acumulador(n)
     luz = 3.0
-    # 1) lienzo
+    # Cada factor principal sale siempre, aunque sume 0, con nombre, valor y estado (decisión 0030, spec 027c)
+    # 1) lienzo (aditivo, hasta +7)
     color = 7.0 * q
     if c < 0.1:
-        n.suma(f"Cielo casi sin nubes altas ni medias ({c * 100:.0f} %): luz bonita, cielo plano", 0.0, minimo=0)
+        texto = f"Cielo casi sin nubes altas ni medias ({c * 100:.0f} %): luz bonita, cielo plano"
+        n.suma(texto, 0.0, 0, "Lienzo de nubes", f"{c * 100:.0f} %", estado_fraccion(color, 7.0))
     else:
         texto = "Buen lienzo" if 0.35 <= c <= 0.8 else "Lienzo escaso" if c < 0.35 else "Cielo muy cubierto por arriba"
-        n.suma(f"{texto} de nubes altas/medias ({c * 100:.0f} % sobre ti y hacia el sol)", color)
+        n.suma(
+            f"{texto} de nubes altas/medias ({c * 100:.0f} % sobre ti y hacia el sol)",
+            color,
+            0,
+            "Lienzo de nubes",
+            f"{c * 100:.0f} %",
+            estado_fraccion(color, 7.0),
+        )
     # 2) camino de la luz
-    total = a.paso(f"Camino del sol: {texto_camino}", luz + color, luz * t_media + color * T)
+    if camino:
+        valor_camino = f"hasta {max(valor(p, 'low') for p in camino):.0f} %"
+    else:
+        texto_camino, valor_camino = "sin datos", "sin datos"
+    total = a.paso(
+        f"Camino del sol: {texto_camino}",
+        luz + color,
+        luz * t_media + color * T,
+        0,
+        "Camino del sol",
+        valor_camino,
+        None if camino else "regular",
+    )
     luz, color = luz * t_media, color * T
     # 3) nubes bajas sobre el spot tapan el lienzo
     vis_cielo = 1 - 0.85 * (L / 100) ** 1.3
-    total = a.paso(f"Nubes bajas sobre el spot ({L:.0f} %) tapan el cielo", total, luz + color * vis_cielo)
+    total = a.paso(
+        f"Nubes bajas sobre el spot ({L:.0f} %) tapan el cielo",
+        total,
+        luz + color * vis_cielo,
+        0,
+        "Nubes bajas",
+        f"{L:.0f} %",
+    )
     color *= vis_cielo
     # 4) aire: afecta sobre todo al color; con calima o aerosoles densos vela también la luz directa
+    aod = aire.get("aod")
+    valor_aire = f"AOD {num(aod, 2)}" if aod is not None else f"humedad {hum:.0f} %"
     if motivos_aire:
         k_luz = min(1.0, 0.3 + 0.7 * k) if k < 1 else 1.0
-        total = a.paso("Aire: " + ", ".join(motivos_aire), total, luz * k_luz + color * k)
+        total = a.paso("Aire: " + ", ".join(motivos_aire), total, luz * k_luz + color * k, 0, "Aire", valor_aire)
         luz, color = luz * k_luz, color * k
+    else:
+        total = a.paso("Aire: sin calima ni aerosoles notables", total, total, 0, "Aire", valor_aire)
     # 5) lluvia y visibilidad
     m = (1 - 0.6 * P / 100) * (0.5 if lluvia >= 0.5 else 1.0)
-    if m < 0.99:
-        t = f"Lluvia: {P:.0f} % de probabilidad" + (f", {lluvia:.1f} mm previstos" if lluvia >= 0.5 else "")
-        total = a.paso(t, total, total * m)
+    t = f"Lluvia: {P:.0f} % de probabilidad" + (f", {lluvia:.1f} mm previstos" if lluvia >= 0.5 else "")
+    total = a.paso(t, total, total * m if m < 0.99 else total, 0, "Lluvia", f"{P:.0f} %")
     if V < 5000:
-        total = a.paso(f"Visibilidad {V / 1000:.1f} km: niebla o bruma en el spot", total, total * 0.6)
+        total = a.paso(
+            f"Visibilidad {V / 1000:.1f} km: niebla o bruma en el spot",
+            total,
+            total * 0.6,
+            0,
+            "Visibilidad",
+            f"{num(V / 1000, 1)} km",
+        )
+    else:
+        total = a.paso(
+            f"Visibilidad {V / 1000:.1f} km: sin niebla ni bruma",
+            total,
+            total,
+            0,
+            "Visibilidad",
+            f"{num(V / 1000, 1)} km",
+        )
     # 6) relieve hacia el sol: una montaña delante quita la luz rasante y tapa el cielo bajo, donde
     #    está el color más intenso (rasante.terreno.horizonte, modelo digital de elevaciones)
     if relieve is not None and relieve > 1.0:
@@ -159,10 +206,23 @@ def nota_luz(
             + (f" a las {hora_relieve}" if hora_relieve else ""),
             total,
             luz * f_luz + color * f_color,
+            0,
+            "Relieve",
+            f"{relieve:.0f}°",
         )
         luz, color = luz * f_luz, color * f_color
+    elif relieve is not None:
+        total = a.paso(
+            f"Relieve hacia el sol a {relieve:.0f}°: horizonte despejado", total, total, 0, "Relieve", f"{relieve:.0f}°"
+        )
     if es_agua and viento < 6:
-        n.suma(f"Viento casi nulo ({viento:.0f} km/h): reflejos en el agua", 0.4)
+        n.suma(
+            f"Viento casi nulo ({viento:.0f} km/h): reflejos en el agua",
+            0.4,
+            nombre="Reflejos",
+            valor=f"{viento:.0f} km/h",
+            estado=estado_fraccion(0.4, 0.4),
+        )
         n.avisos.append("reflejos")
     n.extra = {"lienzo": round(c * 100), "transmision": round(T * 100), "claridad": round(k, 2)}
     if relieve is not None:

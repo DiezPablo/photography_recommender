@@ -36,6 +36,37 @@ def por_tramos(x: float, puntos: list[tuple[float, float]]) -> float:
     return puntos[-1][1]
 
 
+ESTADOS = ("bien", "regular", "mal")
+
+
+def estado_cociente(antes: float, despues: float) -> str:
+    """Estado de un paso multiplicativo (decisión 0030): ≥ 0,9 bien, ≥ 0,6 regular, si no mal."""
+    if antes <= 0:
+        return "bien"
+    c = despues / antes
+    return "bien" if c >= 0.9 else "regular" if c >= 0.6 else "mal"
+
+
+def estado_fraccion(puntos: float, maximo: float) -> str:
+    """Estado de un factor aditivo (decisión 0030): fracción de su máximo ≥ 2/3 bien, ≥ 1/3 regular."""
+    f = puntos / maximo if maximo > 0 else 0.0
+    return "bien" if f >= 2 / 3 else "regular" if f >= 1 / 3 else "mal"
+
+
+def num(x: float, decimales: int = 0) -> str:
+    """Número con coma decimal española."""
+    return f"{x:.{decimales}f}".replace(".", ",")
+
+
+class Factor(tuple):
+    """(texto, puntos) como siempre, con `nombre`, `valor` y `estado` opcionales (decisión 0030)."""
+
+    def __new__(cls, texto, puntos, nombre=None, valor=None, estado=None):
+        f = super().__new__(cls, (texto, puntos))
+        f.nombre, f.valor, f.estado = nombre, valor, estado
+        return f
+
+
 @dataclass
 class Nota:
     base: float
@@ -44,9 +75,10 @@ class Nota:
     avisos: list[str] = field(default_factory=list)
     extra: dict = field(default_factory=dict)  # datos del modelo útiles para la web
 
-    def suma(self, texto: str, puntos: float, minimo: float = 0.05):
+    def suma(self, texto: str, puntos: float, minimo: float = 0.05, nombre=None, valor=None, estado=None):
         if abs(puntos) >= minimo:
-            self.factores.append((texto, round(puntos, 1)))
+            # `+ 0.0` evita un «-0.0» al redondear un valor casi nulo
+            self.factores.append(Factor(texto, round(puntos, 1) + 0.0, nombre, valor, estado))
 
     @property
     def bruta(self) -> float:
@@ -60,12 +92,21 @@ class Nota:
         d = {
             "nota": self.valor,
             "desglose": [{"texto": self.texto_base, "puntos": round(self.base, 1)}]
-            + [{"texto": t, "puntos": p} for t, p in self.factores],
+            + [_factor_a_dict(f) for f in self.factores],
             "avisos": self.avisos,
         }
         if self.extra:
             d["modelo"] = self.extra
         return d
+
+
+def _factor_a_dict(f) -> dict:
+    d = {"texto": f[0], "puntos": f[1]}
+    for k in ("nombre", "valor", "estado"):
+        v = getattr(f, k, None)
+        if v is not None:
+            d[k] = v
+    return d
 
 
 class Acumulador:
@@ -74,6 +115,10 @@ class Acumulador:
     def __init__(self, nota: Nota):
         self.n = nota
 
-    def paso(self, texto: str, antes: float, despues: float, minimo: float = 0.05) -> float:
-        self.n.suma(texto, despues - antes, minimo)
+    def paso(
+        self, texto: str, antes: float, despues: float, minimo: float = 0.05, nombre=None, valor=None, estado=None
+    ) -> float:
+        if nombre is not None and estado is None:
+            estado = estado_cociente(antes, despues)
+        self.n.suma(texto, despues - antes, minimo, nombre, valor, estado)
         return despues

@@ -1,0 +1,302 @@
+{
+ "luz_despejado": {
+  "nota": 3.0,
+  "base": 3.0,
+  "factores": [],
+  "suma": 3.0,
+  "avisos": []
+ },
+ "luz_ideal": {
+  "nota": 9.7,
+  "base": 3.0,
+  "factores": [
+   [
+    "Buen lienzo de nubes altas/medias (48 % sobre ti y hacia el sol)",
+    6.7
+   ]
+  ],
+  "suma": 9.7,
+  "avisos": []
+ },
+ "luz_banco": {
+  "nota": 2.0,
+  "base": 3.0,
+  "factores": [
+   [
+    "Lienzo escaso de nubes altas/medias (30 % sobre ti y hacia el sol)",
+    5.0
+   ],
+   [
+    "Camino del sol: nubes bajas hacia el sol (hasta 100 %, sobre todo a 40 km)",
+    -6.0
+   ]
+  ],
+  "suma": 2.0,
+  "avisos": []
+ },
+ "luz_cubierto": {
+  "nota": 0.1,
+  "base": 3.0,
+  "factores": [
+   [
+    "Lienzo escaso de nubes altas/medias (30 % sobre ti y hacia el sol)",
+    5.0
+   ],
+   [
+    "Camino del sol: nubes bajas hacia el sol (hasta 100 %, sobre todo a 40 km)",
+    -7.7
+   ],
+   [
+    "Nubes bajas sobre el spot (100 %) tapan el cielo",
+    -0.2
+   ]
+  ],
+  "suma": 0.1,
+  "avisos": []
+ },
+ "luz_lluvia_vis": {
+  "nota": 1.0,
+  "base": 3.0,
+  "factores": [
+   [
+    "Buen lienzo de nubes altas/medias (36 % sobre ti y hacia el sol)",
+    6.0
+   ],
+   [
+    "Camino del sol: nubes bajas hacia el sol (hasta 70 %, sobre todo a 40 km)",
+    -5.8
+   ],
+   [
+    "Nubes bajas sobre el spot (50 %) tapan el cielo",
+    -0.7
+   ],
+   [
+    "Aire: calima o aerosoles (AOD 0.30), humedad 95 %",
+    -0.4
+   ],
+   [
+    "Lluvia: 40 % de probabilidad",
+    -0.5
+   ],
+   [
+    "Visibilidad 3.0 km: niebla o bruma en el spot",
+    -0.6
+   ]
+  ],
+  "suma": 1.0,
+  "avisos": []
+ },
+ "luz_calima": {
+  "nota": 2.7,
+  "base": 3.0,
+  "factores": [
+   [
+    "Lienzo escaso de nubes altas/medias (30 % sobre ti y hacia el sol)",
+    5.0
+   ],
+   [
+    "Aire: calima o aerosoles (AOD 0.70), calima: polvo en suspensión (150 µg/m³)",
+    -5.3
+   ]
+  ],
+  "suma": 2.7,
+  "avisos": []
+ },
+ "luz_aire_lavado": {
+  "nota": 8.6,
+  "base": 3.0,
+  "factores": [
+   [
+    "Lienzo escaso de nubes altas/medias (30 % sobre ti y hacia el sol)",
+    5.0
+   ],
+   [
+    "Aire: aire muy limpio (AOD 0.05), aire lavado por la lluvia (6 mm en las 24 h previas)",
+    0.6
+   ]
+  ],
+  "suma": 8.6,
+  "avisos": []
+ },
+ "luz_relieve_amanecer": {
+  "nota": 5.4,
+  "base": 3.0,
+  "factores": [
+   [
+    "Lienzo escaso de nubes altas/medias (30 % sobre ti y hacia el sol)",
+    5.0
+   ],
+   [
+    "Relieve hacia el sol a 5°: asoma tras las montañas a las 08:10",
+    -2.6
+   ]
+  ],
+  "suma": 5.4,
+  "avisos": []
+ },
+ "luz_agua": {
+  "nota": 8.4,
+  "base": 3.0,
+  "factores": [
+   [
+    "Lienzo escaso de nubes altas/medias (30 % sobre ti y hacia el sol)",
+    5.0
+   ],
+   [
+    "Viento casi nulo (2 km/h): reflejos en el agua",
+    0.4
+   ]
+  ],
+  "suma": 8.4,
+  "avisos": [
+   "reflejos"
+  ]
+ },
+ "luz_sin_camino": {
+  "nota": 9.6,
+  "base": 3.0,
+  "factores": [
+   [
+    "Buen lienzo de nubes altas/medias (40 % sobre ti y hacia el sol)",
+    6.6
+   ]
+  ],
+  "suma": 9.6,
+  "avisos": []
+ },
+ "astro_perfecta": {
+  "nota": 9.8,
+  "base": 10.0,
+  "factores": [
+   [
+    "Transparencia: spot alto, sobre la bruma",
+    -0.2
+   ]
+  ],
+  "suma": 9.8,
+  "avisos": []
+ },
+ "astro_luna": {
+  "nota": 2.5,
+  "base": 10.0,
+  "factores": [
+   [
+    "Luz de la luna en esa ventana",
+    -7.5
+   ]
+  ],
+  "suma": 2.5,
+  "avisos": []
+ },
+ "astro_nublada": {
+  "nota": 0,
+  "base": 10.0,
+  "factores": [
+   [
+    "Nubes en la mejor ventana (21:00–00:00): 100 %",
+    -10.0
+   ]
+  ],
+  "suma": 0.0,
+  "avisos": []
+ },
+ "astro_urbana": {
+  "nota": 2.2,
+  "base": 10.0,
+  "factores": [
+   [
+    "Transparencia: spot alto, sobre la bruma",
+    -0.2
+   ],
+   [
+    "Contaminación lumínica local (zona 7b, 18.00 mag/″²)",
+    -7.6
+   ]
+  ],
+  "suma": 2.2,
+  "avisos": []
+ },
+ "astro_cupula_rachas": {
+  "nota": 1.7,
+  "base": 10.0,
+  "factores": [
+   [
+    "Nubes en la mejor ventana (21:00–00:00): 40 %",
+    -5.4
+   ],
+   [
+    "Luz de la luna en esa ventana",
+    -1.0
+   ],
+   [
+    "Transparencia: spot alto, sobre la bruma",
+    -0.1
+   ],
+   [
+    "Contaminación lumínica local (zona 1b, 20.30 mag/″²)",
+    -1.1
+   ],
+   [
+    "Cúpula de luz hacia el sur (zona 6a a 20 km)",
+    -0.4
+   ],
+   [
+    "Rachas de 45 km/h: trípode inestable",
+    -0.3
+   ]
+  ],
+  "suma": 1.7,
+  "avisos": []
+ },
+ "astro_transparencia": {
+  "nota": 4.0,
+  "base": 10.0,
+  "factores": [
+   [
+    "Transparencia: vapor de agua 35 mm, aerosoles/calima (AOD 0.50), humedad 95 %",
+    -6.0
+   ]
+  ],
+  "suma": 4.0,
+  "avisos": []
+ },
+ "astro_via_lactea": {
+  "nota": 10,
+  "base": 10.0,
+  "factores": [
+   [
+    "Transparencia: spot alto, sobre la bruma",
+    -0.2
+   ],
+   [
+    "Núcleo de la Vía Láctea fotografiable 3.0 h (hasta 20°)",
+    0.8
+   ]
+  ],
+  "suma": 10.6,
+  "avisos": []
+ },
+ "astro_sin_sqm": {
+  "nota": 6.1,
+  "base": 10.0,
+  "factores": [
+   [
+    "Nubes en la mejor ventana (21:00–00:00): 20 %",
+    -2.8
+   ],
+   [
+    "Contaminación lumínica local (zona ?, 0.00 mag/″²)",
+    -1.1
+   ]
+  ],
+  "suma": 6.1,
+  "avisos": []
+ },
+ "astro_sin_noche": {
+  "nota": 0,
+  "base": 0.0,
+  "factores": [],
+  "suma": 0.0,
+  "avisos": []
+ }
+}

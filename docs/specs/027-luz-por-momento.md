@@ -1,6 +1,6 @@
 # 027 — `/luz` por momento: Amanecer, Atardecer, Noche; cerca de mí y una ficha que se lee de un vistazo
 
-Estado: propuesta
+Estado: en curso (027c hecha; 027a, 027b y 027d pendientes)
 Modo: Luz
 Situación del fotógrafo: una tarde (también la víspera de un finde)
 
@@ -102,11 +102,11 @@ Cuatro entregas, cada una un PR y una sesión. Orden: 027c (sin interfaz) puede 
   de la página (e2e sin JS).
 
 027c
-- [ ] Test: para las mismas entradas grabadas, `nota` y la suma del desglose son idénticas antes y después.
-- [ ] Test: amanecer/atardecer y astro traen siempre los factores principales, cada uno con `nombre`, `valor`
+- [x] Test: para las mismas entradas grabadas, `nota` y la suma del desglose son idénticas antes y después.
+- [x] Test: amanecer/atardecer y astro traen siempre los factores principales, cada uno con `nombre`, `valor`
   y `estado`; un factor con −1,5 puntos o menos nunca sale `bien`.
-- [ ] `informe.json.gz` no crece más de un 15 % (medido en el PR).
-- [ ] `docs/modelos.md` recoge umbrales y factores.
+- [x] `informe.json.gz` no crece más de un 15 % (medido en el PR: +12,9 % sobre el informe real, 2,54 → 2,87 MB).
+- [x] `docs/modelos.md` recoge umbrales y factores.
 
 027d
 - [ ] La tarjeta de atardecer de un spot de prueba muestra «Mejor momento HH:MM–HH:MM» con el sol a +1° y −3°
