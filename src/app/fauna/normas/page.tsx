@@ -14,7 +14,7 @@ export const dynamic = "force-static";
 
 export default function PaginaNormas() {
   return (
-    <main className="calendario safaris espana">
+    <main className="calendario espana">
       <header className="titular">
         <p className="rotulo">
           <Link href="/fauna">Fauna</Link>

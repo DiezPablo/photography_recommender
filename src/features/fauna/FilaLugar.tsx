@@ -1,0 +1,29 @@
+// Una fila de «Dónde ir» en fauna (spec 030j): nivel de la escala por cuartiles del mes, nombre, tipo, comunidad y
+// distancia, y las especies que más se ven. Servidor; sin JavaScript.
+import Link from "next/link";
+import { escalaCuartil } from "@/features/escala";
+import type { FilaLugarFauna } from "@/features/fauna/lista";
+import Escala from "@/ui/Escala";
+
+export default function FilaLugar({ fila, n, mostrarZona }: { fila: FilaLugarFauna; n: number; mostrarZona: boolean }) {
+  const { l, nivel, ccaa } = fila;
+  const donde = [l.t, mostrarZona ? ccaa : null, l.km > 0 ? `a ${Math.round(l.km)} km` : null]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <li className="fila-lugar" data-lugar={l.id}>
+      <span className="fila-lugar-n" aria-hidden="true">
+        {String(n).padStart(2, "0")}
+      </span>
+      <Link href={`/fauna/lugar/${encodeURIComponent(l.id)}`} className="fila-lugar-enlace">
+        <b>{l.n}</b>
+        <small>{donde}</small>
+        <small>
+          {l.especies} {l.especies === 1 ? "especie" : "especies"} este mes
+          {l.destacadas.length ? ` · ${l.destacadas.slice(0, 3).join(", ")}` : ""}
+        </small>
+      </Link>
+      <Escala peldano={escalaCuartil(nivel)} />
+    </li>
+  );
+}

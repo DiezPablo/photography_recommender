@@ -36,7 +36,7 @@ test("sin errores en las páginas principales", async ({ page }) => {
 });
 
 test("fauna en España: luz, tiempo y especies (o aviso sin datos)", async ({ page }) => {
-  await page.goto("/fauna?zona=gallocanta&fecha=2026-11-08");
+  await page.goto("/fauna/aqui?zona=gallocanta&fecha=2026-11-08");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cerca de mí");
   await expect(page.locator(".resumen-dia")).toContainText("Mejor momento");
   // la luz y el tiempo por horas van plegados debajo
@@ -49,7 +49,7 @@ test("fauna en España: luz, tiempo y especies (o aviso sin datos)", async ({ pa
 
 test("«Buscar especie» de España lleva a la carta con la especie y el mes (D8)", async ({ page }) => {
   await page.goto("/fauna?modo=donde&k=2474950&mes=10");
-  await expect(page).toHaveURL(/\/fauna\?especie=2474950&mes=noviembre$/);
+  await expect(page).toHaveURL(/\/fauna\/carta\?especie=2474950&mes=noviembre$/);
 });
 
 test("fauna en España: buscar un lugar y lugares cerca", async ({ page, request }) => {
@@ -59,7 +59,7 @@ test("fauna en España: buscar un lugar y lugares cerca", async ({ page, request
   // de más cerca a más lejos; la actividad de eBird (spec 021) elige el punto de cada cuadrícula, no el orden
   expect(cerca.lugares.map((l) => l.km)).toEqual(cerca.lugares.map((l) => l.km).sort((x, y) => x - y));
   for (const l of cerca.lugares) if (l.listas7 !== undefined) expect(l.listas7).toBeGreaterThan(0);
-  await page.goto("/fauna?lat=40.420&lon=-3.700&radio=10&fecha=2026-11-08");
+  await page.goto("/fauna/aqui?lat=40.420&lon=-3.700&radio=10&fecha=2026-11-08");
   if (!cerca.lugares.length) return; // sin lugares publicados aún
   await expect(page.locator(".cerca-de-aqui summary")).toContainText("lugares para ver fauna");
   const nombre = cerca.lugares[0].n;
@@ -84,7 +84,7 @@ test("fauna en España: lugar que no existe da 404", async ({ request }) => {
 });
 
 test("fauna en España: este finde cerca", async ({ page }) => {
-  await page.goto("/fauna?modo=finde&lat=37.390&lon=-5.990&lugar=Sevilla&km=50");
+  await page.goto("/fauna/aqui?modo=finde&lat=37.390&lon=-5.990&lugar=Sevilla&km=50");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este finde");
   await expect(page.locator(".lista-finde li, .nota-pie").first()).toBeVisible({ timeout: 20000 });
 });
@@ -164,9 +164,9 @@ test("safaris retirados de esta versión: sus páginas llevan a la portada y sus
     await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(\?.*)?$/);
     await expect(page.locator("h1")).toHaveText("¿Cuándo tienes tiempo?");
   }
-  // la carta de fauna tuvo /fauna/mapa y /fauna/especie: no se confunden con las de safaris
-  await page.goto("/fauna/mapa");
-  await expect(page).toHaveURL(/\/fauna$/);
+  // la carta de fauna tuvo /fauna/carta y /fauna/especie: no se confunden con las de safaris
+  await page.goto("/fauna/carta");
+  await expect(page).toHaveURL(/\/fauna\/carta$/);
   for (const f of ["/migracion.ics", "/recientes.xml", "/buscar.json", "/datos/safaris_indice.json"])
     expect((await request.get(f)).status()).toBe(404);
   // ni la cabecera ni el pie enlazan ya a los safaris

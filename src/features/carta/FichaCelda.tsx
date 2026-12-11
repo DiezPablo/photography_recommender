@@ -249,7 +249,7 @@ export default function FichaCelda({
           Cómo llegar (OpenStreetMap)
         </a>
         {lugar && <Link href={`/fauna/lugar/${encodeURIComponent(lugar.id)}`}>Ficha de {lugar.n}</Link>}
-        <Link href={`/fauna?modo=aqui&lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&radio=10&fecha=${fecha}`}>
+        <Link href={`/fauna/aqui?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&radio=10&fecha=${fecha}`}>
           Plan del día aquí
         </Link>
       </nav>

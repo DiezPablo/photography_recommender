@@ -25,7 +25,7 @@ que la 030 aún no haya implementado se marca «(030x)» con el PR que lo trae.
   relleno, texto 700 y raya superior de 3 px:
   - **Luz**: Hoy (`/luz`) · Noche (`/luz/noche`: esta noche, sitios para la noche, La Vía Láctea aquí, Sobre un
     objeto) · Calendario · Más (Avisos, Lo habitual, Plan, Método, Fuentes).
-  - **Fauna**: Dónde ir (`/fauna`, lista con Hoy · Este finde · Este mes) · Mapa (`/fauna/mapa`) · Calendario ·
+  - **Fauna**: Dónde ir (`/fauna`, lista con Hoy · Este finde · Este mes) · Mapa (`/fauna/carta`) · Calendario ·
     Más (Hides, Rarezas, Normas, Qué veo aquí un día, Fuentes).
 - Sin barra en la portada ni en `/buscar`, `/plan` y `/fuentes`.
 - Las secciones van en el **path**, no en la query: la navegación solo usa `usePathname` y sale sin JS.
