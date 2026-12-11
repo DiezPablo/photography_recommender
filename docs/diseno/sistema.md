@@ -38,11 +38,11 @@ Papel y tinta; el color se reserva para el dato. Tres temas con los mismos token
 |---|---|---|---|---|
 | `--fondo` / `--superficie` / `--superficie-2` | `#fcfcfa` / `#fff` / `#f1f1ec` | `#151816` / `#1b1f1c` / `#232825` | `#000` / `#0d0100` / `#1a0402` | Papel, tarjetas, bandas |
 | `--borde` | `#d6d8d2` | `#343a36` | `#3a0d08` | Filetes decorativos |
-| `--borde-control` | `#8c918b` | `#6b736d` | `#c23524` | Bordes que hay que ver (≥ 3:1) |
+| `--borde-control` | `#868b85` | `#6b736d` | `#c23524` | Bordes que hay que ver (≥ 3:1) |
 | `--texto` / `--texto-2` / `--texto-3` | `#1f2420` / `#4d544e` / `#5f6660` | `#e9ebe6` / `#bfc4bd` / `#9aa198` | `#ff4a36` / `#e03e2b` / `#e03e2b` | Tinta (≥ 4,5:1) |
 | `--nivel-4` … `--nivel-1` | `#8a4500` `#965c00` `#7d6a45` `#6b6f6a` | `#f3b642` `#d99a3a` `#bfa67a` `#9aa198` | `#ff4a36` `#ff4a36` `#e03e2b` `#e03e2b` | Escala (≥ 4,5:1) |
-| `--estado-bien` / `--estado-regular` / `--estado-mal` | `#2c7a4b` / `#4d544e` / `#b0533c` | `#5fc48a` / `#bfc4bd` / `#e58a72` | rojo | Iconos ✓ ~ ✗ |
-| `--fauna` | `#a3105f` | `#e8559f` | `#ff4a36` | Lo de fauna |
+| `--estado-bien` / `--estado-regular` / `--estado-mal` | `#2c7a4b` / `#4d544e` / `#ab4f39` | `#5fc48a` / `#bfc4bd` / `#e58a72` | rojo | Iconos ✓ ~ ✗ |
+| `--fauna` | `#a3105f` | `#ea5aa3` | `#ff4a36` | Lo de fauna |
 | `--sol` / `--luna` / `--vl` | `#a85a00` / `#4f5d7a` / `#5a3fa3` | `#f0a04a` / `#a9b7d6` / `#a98bf0` | rojo | Sol, luna, Vía Láctea (líneas e iconos) |
 | `--aviso` | `#8a5a00` | `#f0b75a` | `#ff4a36` | Borde e icono de avisos |
 | `--foco` | `#1f5fbf` | `#8fb8ff` | `#ff4a36` | Anillo de foco |
@@ -56,7 +56,7 @@ Papel y tinta; el color se reserva para el dato. Tres temas con los mismos token
 
 ## Tema
 Automático (sistema) · Claro · Oscuro · **Rojo** (noche de campo: fondo negro, todo en rojo, fotos y mapas
-filtrados a rojo, ningún píxel blanco, verde o azul). `ui/Tema.tsx`: un `<details>` con cuatro radios; sin JS el
+filtrados a rojo, ningún píxel blanco, verde o azul). `ui/Tema.tsx` (030a): un `<details>` con cuatro radios; sin JS el
 CSS aplica el tema con `:root:has(...)` en la página actual; con JS se guarda en `localStorage("tema")` y el
 script del `<head>` lo pone en `data-tema` antes de pintar.
 

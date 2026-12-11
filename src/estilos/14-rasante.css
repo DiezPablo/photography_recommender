@@ -248,23 +248,67 @@
   font-size: 0.85em;
 }
 
-/* Conmutador de modo noche (spec 004): icono en la cabecera, objetivo táctil de 44 px */
-.modo-noche {
+/* Tema (spec 030a): <details> con cuatro radios; botón de 44 px y panel flotante */
+.tema {
+  position: relative;
+  margin-left: 4px;
+}
+.tema > summary {
   display: inline-grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: 4px;
-  border: 0;
   border-radius: var(--radio-s);
-  background: none;
   color: var(--texto-2);
   cursor: pointer;
+  list-style: none;
 }
-.modo-noche:hover,
-.modo-noche:focus-visible {
+.tema > summary::-webkit-details-marker {
+  display: none;
+}
+.tema > summary:hover,
+.tema[open] > summary {
   color: var(--texto);
   background: var(--superficie-2);
+}
+.tema fieldset {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+  min-width: 13rem;
+  margin: var(--e-1) 0 0;
+  padding: var(--e-2);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-alta);
+}
+.tema legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.tema label {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 44px;
+  padding: 0 var(--e-2);
+  border-radius: var(--radio-s);
+  font-size: var(--t-cuerpo);
+  cursor: pointer;
+}
+.tema label:hover {
+  background: var(--superficie-2);
+}
+.tema input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--texto);
 }
 
 /* Los dos catálogos enlazados (spec 010): «Luz cerca» en la ficha de fauna y «Fauna cerca» en la de un spot */

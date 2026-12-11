@@ -1,97 +1,116 @@
-/* Atlas de fauna — tokens (rediseño B, 11-2026): los de la carta para toda la web. Papel casi blanco, tinta casi
-   negra, un solo color de dato (magenta, la tinta que se sobreimprime en los mapas) y el naranja del sol. Todo en
-   Archivo (títulos estrechos con su eje de anchura) y las cifras en monoespaciada. Esquinas de 2-4 px. Claro u
-   oscuro según el sistema. Los nombres de las variables vienen de antes (--ocre ya no es ocre: es lo destacado). */
+/* Rasante — tokens (spec 030a, decisión 0033). Tres temas con los mismos nombres: claro, oscuro y rojo (noche de
+   campo). Valores y usos en docs/diseno/sistema.md; e2e/contraste.spec.ts mide los pares. Los nombres viejos
+   (--acento, --n-top, --suma, --ocre…) siguen como alias hasta 030k.
+   Tema: automático = el del sistema. «oscuro» y «rojo» se activan con data-tema (JS, antes de pintar) o, sin JS,
+   con el radio marcado en el desplegable de la cabecera (:has). */
+@layer tokens {
+  :root {
+    --fondo: #fcfcfa;
+    --superficie: #fff;
+    --superficie-2: #f1f1ec;
+    --borde: #d6d8d2;
+    --borde-control: #868b85;
+    --texto: #1f2420;
+    --texto-2: #4d544e;
+    --texto-3: #5f6660;
+    --nivel-4: #8a4500;
+    --nivel-3: #965c00;
+    --nivel-2: #7d6a45;
+    --nivel-1: #6b6f6a;
+    --estado-bien: #2c7a4b;
+    --estado-regular: #4d544e;
+    --estado-mal: #ab4f39;
+    --fauna: #a3105f;
+    --sol: #a85a00;
+    --luna: #4f5d7a;
+    --vl: #5a3fa3;
+    --aviso: #8a5a00;
+    --foco: #1f5fbf;
+    --n-texto: #fff;
+    --n-top-texto: #fff;
+    --sombra-alta: 0 8px 24px rgb(20 25 22 / 14%);
+    --mapa-filtro: saturate(0.55) contrast(0.96) brightness(1.03);
+    --foto-filtro: none;
+    --cielo-noche: #22283a;
+    --cielo-azul: #4f6b99;
+    --cielo-dorada: #e9a64a;
+    --cielo-dia: #d9e3e8;
+    --t-gr: #d22d1e;
+    --t-pr: #e9b10c;
+    --t-sl: #2f8a3c;
+    --t-santiago: #2a5bb0;
+    --t-natural: #8a5a2b;
+    --t-otro: #7d7a73;
+    --t-blanco: #fff;
+    --c-flora: #c4568a;
+    --c-otono: #c8611c;
+    --c-paisaje: #2f7f86;
+    --c-agua: #2f6fb0;
+    --c-nieve: #7d8fa8;
+    color-scheme: light;
+  }
 
-:root {
-  --fondo: #fcfcfa;
-  --superficie: #ffffff;
-  --superficie-2: #f1f1ec;
-  --borde: #d6d8d2;
-  --texto: #1f2420;
-  --texto-2: #4d544e;
-  --texto-3: #5f6660;
-  --acento: #1f2420;
-  --acento-suave: #e9ebe5;
-  --enlace: #1f2420;
-  --sol: #d9821e;
-  --luna: #5d6b88;
-  --vl: #6a4fb3;
-  --suma: #2c7a4b;
-  --resta: #b0533c;
-  --n-top: #b07410;
-  --n-buena: #e0a53a;
-  --n-regular: #d5c49a;
-  --n-floja: #a8a49b;
-  --n-texto: #fff;
-  --n-top-texto: #fff;
-  --mezcla-nota: 84%; /* las cifras se oscurecen con la tinta: el ámbar sobre papel claro se lee mal */
-  --tinte-regular: color-mix(in srgb, var(--n-regular) 30%, var(--fondo));
-  --tinte-buena: color-mix(in srgb, var(--n-buena) 38%, var(--fondo));
-  --sombra: none;
-  --sombra-alta: 0 8px 24px rgb(20 25 22 / 14%);
-  --radio: 4px;
-  --radio-m: 3px;
-  --radio-s: 2px;
-  --cristal: color-mix(in srgb, var(--fondo) 78%, transparent);
-  --mapa-filtro: saturate(0.55) contrast(0.96) brightness(1.03);
-  --foto-filtro: none;
-  --cielo-noche: #22283a;
-  --cielo-azul: #4f6b99;
-  --cielo-dorada: #e9a64a;
-  --cielo-dia: #d9e3e8;
-  --t-gr: #d22d1e;
-  --t-pr: #e9b10c;
-  --t-sl: #2f8a3c;
-  --t-santiago: #2a5bb0;
-  --t-natural: #8a5a2b;
-  --t-otro: #7d7a73;
-  --t-blanco: #fff;
-  --c-flora: #c4568a;
-  --c-otono: #c8611c;
-  --c-fauna: #b0126a;
-  --ocre: #b0126a;
-  --ocre-suave: #f6e3ee;
-  --c-paisaje: #2f7f86;
-  --c-agua: #2f6fb0;
-  --c-nieve: #7d8fa8;
-  --f-cuerpo: var(--f-ui), "Helvetica Neue", Arial, sans-serif;
-  --f-titulo: var(--f-cuerpo);
-  --f-datos: var(--f-mono), ui-monospace, "SF Mono", Menlo, monospace;
-  --ancho: 1240px;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="claro"]) {
+  /* Oscuro: el del sistema (salvo que se elija otro) o el elegido */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema]):not(:has(.tema input:not([value="auto"]):checked)) {
+      --fondo: #151816;
+      --superficie: #1b1f1c;
+      --superficie-2: #232825;
+      --borde: #343a36;
+      --borde-control: #6b736d;
+      --texto: #e9ebe6;
+      --texto-2: #bfc4bd;
+      --texto-3: #9aa198;
+      --nivel-4: #f3b642;
+      --nivel-3: #d99a3a;
+      --nivel-2: #bfa67a;
+      --nivel-1: #9aa198;
+      --estado-bien: #5fc48a;
+      --estado-regular: #bfc4bd;
+      --estado-mal: #e58a72;
+      --fauna: #ea5aa3;
+      --sol: #f0a04a;
+      --luna: #a9b7d6;
+      --vl: #a98bf0;
+      --aviso: #f0b75a;
+      --foco: #8fb8ff;
+      --n-texto: #151816;
+      --n-top-texto: #151816;
+      --sombra-alta: 0 2px 8px rgb(0 0 0 / 45%), 0 18px 44px rgb(0 0 0 / 45%);
+      --mapa-filtro: grayscale(1) invert(1) brightness(0.82) contrast(0.88);
+      --cielo-noche: #090b14;
+      --cielo-azul: #2c4370;
+      --cielo-dorada: #b8772e;
+      --cielo-dia: #3b4a55;
+      color-scheme: dark;
+    }
+  }
+  :root[data-tema="oscuro"],
+  :root:has(.tema input[value="oscuro"]:checked) {
     --fondo: #151816;
     --superficie: #1b1f1c;
     --superficie-2: #232825;
     --borde: #343a36;
+    --borde-control: #6b736d;
     --texto: #e9ebe6;
     --texto-2: #bfc4bd;
     --texto-3: #9aa198;
-    --acento: #e9ebe6;
-    --acento-suave: #262b28;
-    --enlace: #e9ebe6;
-    --c-fauna: #e0479b;
-    --ocre: #e0479b;
-    --ocre-suave: #3a1a2b;
+    --nivel-4: #f3b642;
+    --nivel-3: #d99a3a;
+    --nivel-2: #bfa67a;
+    --nivel-1: #9aa198;
+    --estado-bien: #5fc48a;
+    --estado-regular: #bfc4bd;
+    --estado-mal: #e58a72;
+    --fauna: #ea5aa3;
     --sol: #f0a04a;
     --luna: #a9b7d6;
     --vl: #a98bf0;
-    --suma: #5fc48a;
-    --resta: #e58a72;
-    --n-top: #f3b642;
-    --n-buena: #c98f35;
-    --n-regular: #7f6f4f;
-    --n-floja: #5c5b57;
-    --n-top-texto: #1a1305;
-    --mezcla-nota: 100%;
-    --sombra: none;
+    --aviso: #f0b75a;
+    --foco: #8fb8ff;
+    --n-texto: #151816;
+    --n-top-texto: #151816;
     --sombra-alta: 0 2px 8px rgb(0 0 0 / 45%), 0 18px 44px rgb(0 0 0 / 45%);
-    --tinte-regular: color-mix(in srgb, var(--n-regular) 30%, var(--fondo));
-    --tinte-buena: color-mix(in srgb, var(--n-buena) 34%, var(--fondo));
     --mapa-filtro: grayscale(1) invert(1) brightness(0.82) contrast(0.88);
     --cielo-noche: #090b14;
     --cielo-azul: #2c4370;
@@ -99,41 +118,102 @@
     --cielo-dia: #3b4a55;
     color-scheme: dark;
   }
-}
 
-:root[data-tema="oscuro"] {
-  --fondo: #151816;
-  --superficie: #1b1f1c;
-  --superficie-2: #232825;
-  --borde: #343a36;
-  --texto: #e9ebe6;
-  --texto-2: #bfc4bd;
-  --texto-3: #9aa198;
-  --acento: #e9ebe6;
-  --acento-suave: #262b28;
-  --enlace: #e9ebe6;
-  --c-fauna: #e0479b;
-  --ocre: #e0479b;
-  --ocre-suave: #3a1a2b;
-  --sol: #f0a04a;
-  --luna: #a9b7d6;
-  --vl: #a98bf0;
-  --suma: #5fc48a;
-  --resta: #e58a72;
-  --n-top: #f3b642;
-  --n-buena: #c98f35;
-  --n-regular: #7f6f4f;
-  --n-floja: #5c5b57;
-  --n-top-texto: #1a1305;
-  --mezcla-nota: 100%;
-  --sombra: none;
-  --sombra-alta: 0 2px 8px rgb(0 0 0 / 45%), 0 18px 44px rgb(0 0 0 / 45%);
-  --tinte-regular: color-mix(in srgb, var(--n-regular) 30%, var(--fondo));
-  --tinte-buena: color-mix(in srgb, var(--n-buena) 34%, var(--fondo));
-  --mapa-filtro: grayscale(1) invert(1) brightness(0.82) contrast(0.88);
-  --cielo-noche: #090b14;
-  --cielo-azul: #2c4370;
-  --cielo-dorada: #b8772e;
-  --cielo-dia: #3b4a55;
-  color-scheme: dark;
+  /* Rojo (noche de campo): fondo negro y todo en rojo; fotos y mapas filtrados a rojo. Los niveles se
+     distinguen por forma y palabra, no por color. */
+  :root[data-tema="rojo"],
+  :root:has(.tema input[value="rojo"]:checked) {
+    --fondo: #000;
+    --superficie: #0d0100;
+    --superficie-2: #1a0402;
+    --borde: #3a0d08;
+    --borde-control: #c23524;
+    --texto: #ff4a36;
+    --texto-2: #e03e2b;
+    --texto-3: #e03e2b;
+    --nivel-4: #ff4a36;
+    --nivel-3: #ff4a36;
+    --nivel-2: #e03e2b;
+    --nivel-1: #e03e2b;
+    --estado-bien: #ff4a36;
+    --estado-regular: #e03e2b;
+    --estado-mal: #ff4a36;
+    --fauna: #ff4a36;
+    --sol: #ff4a36;
+    --luna: #e03e2b;
+    --vl: #e03e2b;
+    --aviso: #ff4a36;
+    --foco: #ff4a36;
+    --n-texto: #000;
+    --n-top-texto: #000;
+    --sombra-alta: none;
+    --mapa-filtro: grayscale(1) invert(1) brightness(0.5) sepia(1) hue-rotate(-50deg) saturate(5);
+    --foto-filtro: grayscale(1) brightness(0.55) sepia(1) hue-rotate(-50deg) saturate(4);
+    --cielo-noche: #0d0100;
+    --cielo-azul: #3a0d08;
+    --cielo-dorada: #8a1d10;
+    --cielo-dia: #1a0402;
+    --t-gr: #ff4a36;
+    --t-pr: #e03e2b;
+    --t-sl: #c23524;
+    --t-santiago: #ff4a36;
+    --t-natural: #c23524;
+    --t-otro: #8a1d10;
+    --t-blanco: #ff4a36;
+    --c-flora: #ff4a36;
+    --c-otono: #e03e2b;
+    --c-paisaje: #c23524;
+    --c-agua: #ff4a36;
+    --c-nieve: #e03e2b;
+    color-scheme: dark;
+  }
+
+  /* Alias de los nombres viejos (se borran en 030k) y tokens que no cambian con el tema */
+  :root {
+    --acento: var(--texto);
+    --acento-suave: var(--superficie-2);
+    --enlace: var(--texto);
+    --suma: var(--estado-bien);
+    --resta: var(--estado-mal);
+    --n-top: var(--nivel-4);
+    --n-buena: var(--nivel-3);
+    --n-regular: var(--nivel-2);
+    --n-floja: var(--nivel-1);
+    --mezcla-nota: 100%;
+    --tinte-regular: color-mix(in srgb, var(--nivel-2) 14%, var(--fondo));
+    --tinte-buena: color-mix(in srgb, var(--nivel-3) 14%, var(--fondo));
+    --c-fauna: var(--fauna);
+    --ocre: var(--fauna);
+    --ocre-suave: color-mix(in srgb, var(--fauna) 12%, var(--fondo));
+    --sombra: none;
+    --cristal: color-mix(in srgb, var(--fondo) 78%, transparent);
+    --radio-m: 3px;
+
+    /* Forma y espacio */
+    --radio: 4px;
+    --radio-s: 2px;
+    --radio-pastilla: 999px;
+    --e-1: 4px;
+    --e-2: 8px;
+    --e-3: 12px;
+    --e-4: 16px;
+    --e-5: 24px;
+    --e-6: 32px;
+    --e-7: 48px;
+    --ancho: 1240px;
+    --columna: 620px;
+
+    /* Tipografía */
+    --f-cuerpo: var(--f-ui), "Helvetica Neue", Arial, sans-serif;
+    --f-titulo: var(--f-cuerpo);
+    --f-datos: var(--f-mono), ui-monospace, "SF Mono", Menlo, monospace;
+    --t-titulo: clamp(1.75rem, 6vw, 2.6rem);
+    --t-seccion: 1.25rem;
+    --t-cuerpo: 1rem;
+    --t-pequeno: 0.875rem;
+    --t-rotulo: 0.75rem;
+    --t-cifra: 1.75rem;
+    --t-cifra-grande: 2.75rem;
+    --t-cifra-enorme: clamp(3.5rem, 11vw, 5rem);
+  }
 }
