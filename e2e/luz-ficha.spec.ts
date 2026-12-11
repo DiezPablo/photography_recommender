@@ -186,7 +186,7 @@ test("sin JavaScript, «Ver en puntos» despliega el desglose que suma la nota",
   await t.locator("summary", { hasText: "Ver en puntos" }).click();
   await expect(t.locator("ul.desglose")).toBeVisible();
   const total = Number((await t.locator("ul.desglose .total .pts").innerText()).replace(",", "."));
-  const nota = Number((await t.locator(".cifra").first().innerText()).replace(",", "."));
+  const nota = Number((await t.locator(".cifra-num").first().innerText()).replace(",", "."));
   expect(total).toBeCloseTo(nota, 1);
   await ctx.close();
 });

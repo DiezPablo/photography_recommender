@@ -144,7 +144,7 @@
   margin: 0 0 8px;
   font: 600 16px/1.25 var(--f-cuerpo);
 }
-.carta .cifra {
+.carta .dato-mono {
   /* la .cifra general (02-base.css) es la nota grande de la portada: aquí, solo monoespaciada y del tamaño del texto */
   font: 400 0.93em/inherit var(--f-mono);
   font-variation-settings: normal;
@@ -323,7 +323,7 @@
 }
 .lista-mejores .muestra,
 .lista-mejores .cod,
-.lista-sube .cifra {
+.lista-sube .dato-mono {
   color: var(--carta-tinta-3);
   font-size: 13px;
 }
@@ -436,7 +436,7 @@
   font-weight: 600;
   padding: 6px 0 2px;
 }
-.tabla-celda caption .cifra {
+.tabla-celda caption .dato-mono {
   font-weight: 400;
 }
 .tabla-celda[data-fiabilidad="poca"] tbody,
@@ -472,7 +472,7 @@
   padding: 3px 0;
   break-inside: avoid;
 }
-.lista-recientes .cifra {
+.lista-recientes .dato-mono {
   color: var(--carta-tinta-3);
   font-size: 12px;
 }

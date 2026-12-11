@@ -127,7 +127,7 @@ export default function Portada() {
           <h2 id="m-luego">Más adelante</h2>
           {habitual ? (
             <p className="plan-momento">
-              <span className="cifra cifra-habitual">{habitual.cifra}</span>
+              <Cifra habitual={Math.round(habitual.nota * 10)} />
               <span>
                 <Link href={`/luz/spot/${habitual.id}`}>{habitual.nombre}</Link>
                 <small>

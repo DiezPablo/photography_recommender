@@ -1,13 +1,7 @@
-import { filasPorQue, listaPorQue, type MejorMomento, recuento, type Estado } from "@/features/spots/ficha";
-import { calificacion, type Momento, NOMBRE_MOMENTO, type NotaMomento, TEXTO_CONFIANZA } from "@/features/spots/modelo";
+import { filasPorQue, listaPorQue, type MejorMomento } from "@/features/spots/ficha";
+import { type Momento, NOMBRE_MOMENTO, type NotaMomento, TEXTO_CONFIANZA } from "@/features/spots/modelo";
 import Cifra from "@/ui/Cifra";
-import { IconoBien, IconoMal, IconoRegular } from "@/ui/Iconos";
-
-const ICONO: Record<Estado, () => React.ReactNode> = {
-  bien: () => <IconoBien />,
-  regular: () => <IconoRegular />,
-  mal: () => <IconoMal />,
-};
+import ListaPorQue from "@/features/spots/componentes/PorQue";
 
 /** Tarjeta de una nota: mejor momento, previsión, por qué esta nota y, plegado, el desglose en puntos. */
 export default function Desglose({
@@ -27,7 +21,6 @@ export default function Desglose({
   mejor: MejorMomento | null;
   id?: string;
 }) {
-  const cal = calificacion(n.nota);
   const max = Math.max(...n.desglose.slice(1).map((f) => Math.abs(f.puntos)), 1);
   const suma = n.desglose.reduce((a, f) => a + f.puntos, 0);
   const lista = listaPorQue(n);
@@ -62,14 +55,12 @@ export default function Desglose({
     <article className="nota-tarjeta" data-momento={momento} id={id}>
       <p className="nota-dia rotulo">{dia}</p>
       <header>
-        <Cifra nota={n.nota} className="grande" />
+        <Cifra nota={n.nota} variante="tarjeta" />
         <div>
           <h3>{NOMBRE_MOMENTO[momento]}</h3>
           <p>
-            <span className={`cal ${cal.clase}`}>{cal.texto}</span>
             {prevision && (
               <>
-                {" · "}
                 <span className="prevision">
                   {prevision.replace(/\d{2}:\d{2}$/, "")}
                   <span className="hora">{prevision.match(/\d{2}:\d{2}$/)?.[0]}</span>
@@ -96,28 +87,7 @@ export default function Desglose({
           {TEXTO_CONFIANZA[n.confianza]}
         </p>
       )}
-      {lista.length > 0 && (
-        <section className="porque-bloque" aria-label="Por qué esta nota">
-          <div className="porque-cab">
-            <h4 className="rotulo">Por qué esta nota</h4>
-            <span className="porque-recuento">{recuento(lista)}</span>
-          </div>
-          <ul className="porque">
-            {filas.map((f, i) => (
-              <li key={i} data-estado={f.estado}>
-                <span className="porque-icono" aria-hidden="true">
-                  {ICONO[f.estado]()}
-                </span>
-                <span className="porque-nombre">
-                  <span className="sr">{f.textoEstado}: </span>
-                  {f.nombre}
-                </span>
-                {f.valor && <span className="porque-valor">{f.valor}</span>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ListaPorQue filas={filas} lista={lista} />
       <details className="plegable ver-puntos" open={lista.length === 0}>
         <summary>Ver en puntos</summary>
         {puntos}

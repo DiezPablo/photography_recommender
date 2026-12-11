@@ -127,10 +127,6 @@
 }
 
 /* «Lo habitual» (spec 013): ranking por mes sin previsión */
-.cifra.cifra-habitual {
-  font-size: 1.25rem;
-  white-space: nowrap;
-}
 .selector-habitual {
   display: flex;
   flex-wrap: wrap;
@@ -540,7 +536,9 @@
 .ficha-veredicto.claro small {
   color: var(--texto-2);
 }
-.cifra.cifra-fauna {
+.num-fauna {
+  font: 700 2.75rem/0.9 var(--f-cuerpo);
+  font-variation-settings: "wdth" 72;
   color: var(--c-fauna);
 }
 

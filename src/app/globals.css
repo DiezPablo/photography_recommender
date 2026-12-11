@@ -13,6 +13,7 @@
 @import "../estilos/09-rutas.css" layer(componentes);
 @import "../estilos/11-calendario.css" layer(componentes);
 @import "../estilos/10-movil.css" layer(componentes);
+@import "../estilos/16-componentes.css" layer(componentes);
 @import "../estilos/12-diseno.css" layer(pantallas);
 @import "../estilos/13-carta.css" layer(pantallas);
 @import "../estilos/14-rasante.css" layer(pantallas);
