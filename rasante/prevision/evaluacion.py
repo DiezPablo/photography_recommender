@@ -15,17 +15,25 @@ from rasante.notas import KM_CAMINO, capa_nubosa, nota_astro, nota_luna, nota_lu
 from rasante.terreno import horizonte
 
 from . import mar, openmeteo, series
-from .openmeteo import AIRE_URL, MODELO_ALT, VARS_ALT, VARS_CAMINO, VARS_PERFIL, VARS_SPOT, pedir
+from .openmeteo import AIRE_URL, MODELO_ALT, VARS_ALT, VARS_CAMINO, VARS_PERFIL, VARS_SPOT, contar, pedir
 from .series import en, filas_entre, perfil_en, suma_entre
 
 # Rejillas (grados) para compartir peticiones entre spots: lejos del spot basta una rejilla gruesa
 REDONDEO_SPOT = 0.05
 
 
-REDONDEO_CAMINO = {15: 0.1, 40: 0.25, 80: 0.25, 150: 0.5}
+# Cupo diario de Open-Meteo: el camino de 80 y 150 km usa rejilla gruesa (la nubosidad baja lejos del spot varía
+# poco en 25-50 km) y el de 40 km comparte punto y petición con el perfil vertical (REDONDEO_PERFIL).
+REDONDEO_CAMINO = {15: 0.1, 40: 0.5, 80: 0.5, 150: 1.0}
 
 
 REDONDEO_PERFIL = 0.5
+
+
+REDONDEO_HORIZONTE = 0.25  # el punto de 40 km que se publica en "horizonte" no cambia con la rejilla de la petición
+
+
+MEDIODIA_DESDE = 11  # desde esta hora local, si ya hay una previsión de hoy, no se repiten perfil ni Marine
 
 
 REDONDEO_ALT = 0.25  # ECMWF IFS tiene 0,25° de resolución: más fino no aporta
@@ -104,9 +112,12 @@ def zona_de(lon: float, defecto: ZoneInfo) -> ZoneInfo:
     return ZoneInfo("Atlantic/Canary") if lon < -12 else defecto
 
 
-def evaluar_spot_dia(spot: dict, dia: date, indice: int, tz: ZoneInfo, datos: dict) -> dict:
+def evaluar_spot_dia(
+    spot: dict, dia: date, indice: int, tz: ZoneInfo, datos: dict, heredado: dict | None = None
+) -> dict:
     """datos: {"spot": df, "elevacion", "camino": {momento: [(km, df)]}, "perfil": [(df, elevación)],
-    "alt": df, "aire": df}."""
+    "alt": df, "aire": df}. heredado: el mismo spot y día de la previsión de madrugada, de donde se toman la niebla
+    y el vapor de agua cuando esta ejecución no ha pedido el perfil vertical."""
     df, alt, aq = datos["spot"], datos.get("alt"), datos.get("aire")
     perfil_relieve = spot.get("relieve")
     hz = (lambda az: horizonte.angulo(perfil_relieve, az) or 0.0) if perfil_relieve else None
@@ -173,6 +184,8 @@ def evaluar_spot_dia(spot: dict, dia: date, indice: int, tz: ZoneInfo, datos: di
             cup["hacia"] = "el núcleo de la Vía Láctea" if hacia_nucleo else "el sur"
         perfiles = [p for p, _ in datos.get("perfil", []) if p is not None]
         vapor = en(perfiles[0], mitad).get("total_column_integrated_water_vapour") if perfiles else None
+        if vapor is None and heredado:
+            vapor = (heredado.get("meteo", {}).get("noche") or {}).get("vapor_mm")
         args = dict(
             sqm=lp.get("sqm"),
             zona_lp=lp.get("zona"),
@@ -233,7 +246,11 @@ def evaluar_spot_dia(spot: dict, dia: date, indice: int, tz: ZoneInfo, datos: di
         notas["luna"] = nota_luna(None).a_dict()
 
     # ---- niebla y mar de nubes, al amanecer
-    if sol.amanecer:
+    if heredado and "niebla" in heredado["notas"]:
+        notas["niebla"] = heredado["notas"]["niebla"]
+        if "capa_nubosa" in heredado["meteo"]:
+            meteo["capa_nubosa"] = heredado["meteo"]["capa_nubosa"]
+    elif sol.amanecer:
         madrugada = filas_entre(df, sol.amanecer - timedelta(hours=3), sol.amanecer + timedelta(hours=1))
         capas = [
             c for c in (capa_nubosa(perfil_en(p, sol.amanecer, suelo)) for p, suelo in datos.get("perfil", [])) if c
@@ -328,33 +345,49 @@ def planificar(spots: list[dict], dia0: date, tz: ZoneInfo) -> tuple[dict, list[
                 continue
             plan["camino"][momento] = []
             for km in KM_CAMINO:
-                c = _redondear(astro.punto_destino(s["lat"], s["lon"], az, km), REDONDEO_CAMINO[km])
-                plan["camino"][momento].append((km, indice("camino", c)))
+                destino = astro.punto_destino(s["lat"], s["lon"], az, km)
                 if km == KM_PERFIL:
-                    plan["perfil"].append(indice("perfil", _redondear(c, REDONDEO_PERFIL)))
-                    plan["horizonte"][momento] = list(c)
+                    # el camino de 40 km se pide con el perfil vertical: mismo punto, misma petición
+                    i = indice("perfil", _redondear(destino, REDONDEO_PERFIL))
+                    plan["perfil"].append(i)
+                    plan["camino"][momento].append((km, "perfil", i))
+                    plan["horizonte"][momento] = list(_redondear(destino, REDONDEO_HORIZONTE))
+                else:
+                    c = _redondear(destino, REDONDEO_CAMINO[km])
+                    plan["camino"][momento].append((km, "camino", indice("camino", c)))
         planes.append(plan)
     return puntos, planes
 
 
-def pedir_todo(puntos: dict, dias: int, tz_nombre: str) -> dict:
+def pedir_todo(puntos: dict, dias: int, tz_nombre: str, con_perfil: bool = True) -> dict:
+    """con_perfil=False (ejecución de mediodía): los puntos de 40 km se piden solo con las nubes del camino."""
     c_spot, c_camino, c_perfil, c_alt = (list(puntos[k]) for k in ("spot", "camino", "perfil", "alt"))
     print(
         f"  Open-Meteo: {len(c_spot)} celdas de spots, {len(c_camino)} puntos del camino del sol, "
-        f"{len(c_perfil)} perfiles verticales, {len(c_alt)} celdas del segundo modelo"
+        f"{len(c_perfil)} puntos a 40 km {'con perfil vertical' if con_perfil else 'sin perfil'}, "
+        f"{len(c_alt)} celdas del segundo modelo"
     )
+    # en los puntos de 40 km van también las nubes por capas del camino (VARS_CAMINO), en la misma petición
+    vars_40 = VARS_CAMINO + VARS_PERFIL if con_perfil else VARS_CAMINO
     prev = {
-        "spot": pedir(c_spot, VARS_SPOT, dias, tz_nombre, extra={"past_days": 2}),
-        "camino": pedir(c_camino, VARS_CAMINO, dias, tz_nombre),
-        "perfil": pedir(c_perfil, VARS_PERFIL, dias, tz_nombre),
-        "alt": pedir(c_alt, VARS_ALT, dias, tz_nombre, extra={"models": MODELO_ALT}, obligatorio=False),
+        "spot": contar("spot", lambda: pedir(c_spot, VARS_SPOT, dias, tz_nombre, extra={"past_days": 2})),
+        "camino": contar("camino", lambda: pedir(c_camino, VARS_CAMINO, dias, tz_nombre)),
+        "perfil": contar("perfil", lambda: pedir(c_perfil, vars_40, dias, tz_nombre)),
+        "alt": contar(
+            "alt",
+            lambda: pedir(c_alt, VARS_ALT, dias, tz_nombre, extra={"models": MODELO_ALT}, obligatorio=False),
+        ),
     }
     # Aerosoles y polvo (CAMS): rejilla de 0,4°, basta un punto por celda
     celdas = sorted({_redondear(c, 0.4) for c in c_spot})
-    aire = pedir(celdas, ["aerosol_optical_depth", "dust"], min(dias, 4), tz_nombre, url=AIRE_URL, obligatorio=False)
+    aire = contar(
+        "aire",
+        lambda: pedir(
+            celdas, ["aerosol_optical_depth", "dust"], min(dias, 4), tz_nombre, url=AIRE_URL, obligatorio=False
+        ),
+    )
     por_celda = dict(zip(celdas, aire, strict=True))
     prev["aire"] = [por_celda.get(_redondear(c, 0.4)) for c in c_spot]
-    print(f"  ≈ {openmeteo.LLAMADAS['total']:.0f} llamadas a Open-Meteo en esta ejecución")
     return prev
 
 
@@ -364,7 +397,7 @@ def pedir_mar(spots: list[dict], dias: int, tz_nombre: str) -> dict:
     costeros = [s for s in spots if costa.es_costero(s)]
     celdas = sorted({_redondear((s["lat"], s["lon"]), mar.REDONDEO) for s in costeros})
     print(f"  Open-Meteo Marine: {len(costeros)} spots de costa en {len(celdas)} celdas")
-    por_celda = dict(zip(celdas, mar.pedir_mar(celdas, dias, tz_nombre), strict=True))
+    por_celda = dict(zip(celdas, contar("mar", lambda: mar.pedir_mar(celdas, dias, tz_nombre)), strict=True))
     salida = {}
     for s in costeros:
         x = por_celda.get(_redondear((s["lat"], s["lon"]), mar.REDONDEO))
@@ -373,15 +406,40 @@ def pedir_mar(spots: list[dict], dias: int, tz_nombre: str) -> dict:
     return salida
 
 
+def es_de_mediodia(previo: dict | None, ahora: datetime) -> bool:
+    """¿Esta ejecución puede aprovechar la previsión de madrugada? Sí si es de mediodía en adelante y el informe
+    previo es de hoy: la niebla, el mar y el vapor de agua salen de él (spec de cupo de Open-Meteo)."""
+    if not previo or ahora.hour < MEDIODIA_DESDE:
+        return False
+    try:
+        return datetime.fromisoformat(previo["generado"]).date() == ahora.date()
+    except (KeyError, ValueError, TypeError):
+        return False
+
+
 def evaluar(
-    spots: list[dict], dias: int, tz_nombre: str, hoy: date | None = None, previsiones: dict | None = None
+    spots: list[dict],
+    dias: int,
+    tz_nombre: str,
+    hoy: date | None = None,
+    previsiones: dict | None = None,
+    previo: dict | None = None,
+    ahora: datetime | None = None,
 ) -> dict:
     """previsiones (para tests): {"spot": [...], "camino": [...], "perfil": [...], "alt": [...],
-    "aire": [...]} con el formato de pedir(), en el orden de planificar()."""
+    "aire": [...]} con el formato de pedir(), en el orden de planificar().
+    previo: el informe publicado antes; si es de hoy y es mediodía (es_de_mediodia), no se pide perfil ni Marine y
+    la niebla, el mar y el vapor de agua se heredan de él."""
     tz = ZoneInfo(tz_nombre)
     series.ZONA_SERIES = tz
     hoy = hoy or datetime.now(tz).date()
     fechas = [hoy + timedelta(days=i) for i in range(dias)]
+    heredar = es_de_mediodia(previo, ahora or datetime.now(tz))
+    previo_por_spot = {}
+    if heredar:
+        for sp in previo["spots"]:
+            previo_por_spot[sp["id"]] = {d["fecha"]: d for d in sp["dias"]}
+        print(f"  Mediodía: perfil vertical y Marine heredados de la previsión de {previo['generado']}")
 
     for s in spots:
         if s.get("contaminacion") is None:
@@ -392,8 +450,9 @@ def evaluar(
 
     puntos, planes = planificar(spots, fechas[0], tz)
     if previsiones is None:
-        previsiones = pedir_todo(puntos, dias, tz_nombre)
-        previsiones["mar"] = pedir_mar(spots, dias, tz_nombre)
+        previsiones = pedir_todo(puntos, dias, tz_nombre, con_perfil=not heredar)
+        previsiones["mar"] = {} if heredar else pedir_mar(spots, dias, tz_nombre)
+        print(f"  {openmeteo.resumen_bloques()}")
 
     def horas(lista, i):
         x = lista[i] if lista and i < len(lista) else None
@@ -406,9 +465,11 @@ def evaluar(
             "spot": p["horas"],
             "elevacion": p["elevacion"],
             "camino": {
-                m: [(km, horas(previsiones["camino"], i)) for km, i in pts] for m, pts in plan["camino"].items()
+                m: [(km, horas(previsiones[fuente], i)) for km, fuente, i in pts] for m, pts in plan["camino"].items()
             },
-            "perfil": [
+            "perfil": []
+            if heredar
+            else [
                 (horas(previsiones["perfil"], i), (previsiones["perfil"][i] or {}).get("elevacion"))
                 for i in plan["perfil"]
             ],
@@ -416,7 +477,13 @@ def evaluar(
             "aire": horas(previsiones.get("aire"), plan["spot"]),
         }
         tz_spot = zona_de(s["lon"], tz)
-        dias_spot = [evaluar_spot_dia(s, d, i, tz_spot, datos) for i, d in enumerate(fechas)]
+        previo_spot = previo_por_spot.get(s["id"], {})
+        dias_spot = [
+            evaluar_spot_dia(s, d, i, tz_spot, datos, previo_spot.get(d.isoformat())) for i, d in enumerate(fechas)
+        ]
+        for d, dia_spot in zip(fechas, dias_spot, strict=True):
+            if "mar" in previo_spot.get(d.isoformat(), {}):
+                dia_spot["mar"] = previo_spot[d.isoformat()]["mar"]
         if (serie_mar := (previsiones.get("mar") or {}).get(s["id"])) is not None:
             for d, dia_spot in zip(fechas, dias_spot, strict=True):
                 sol = astro.calcular_sol(s["lat"], s["lon"], d, tz_spot)
@@ -447,6 +514,7 @@ def evaluar(
         "generado": datetime.now(tz).isoformat(timespec="minutes"),
         "zona_horaria": tz_nombre,
         "modelo": "v2",
+        **({"perfil_de": previo["generado"]} if heredar else {}),
         "fechas": [f.isoformat() for f in fechas],
         "fuentes": {
             "tiempo": "Open-Meteo (open-meteo.com), CC BY 4.0; segundo modelo: ECMWF IFS",

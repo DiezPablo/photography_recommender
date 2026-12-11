@@ -23,6 +23,37 @@ def sin_nan(obj) -> None:
             sin_nan(v)
 
 
+def _componer(grabacion: dict, url: str, params: dict):
+    """Respuesta para una petición que no se grabó tal cual (cambia la rejilla o el reparto de variables entre
+    peticiones): se compone con las columnas de las respuestas grabadas de la misma API y los mismos días, repitiendo
+    las series grabadas si hay más coordenadas. Vale para probar la estructura, no el tiempo de un lugar."""
+    n = len(params["latitude"].split(","))
+    grabadas = []
+    for k, v in grabacion.items():
+        g = json.loads(k)
+        if g["url"] == url and all(g.get(c) == params.get(c) for c in ("forecast_days", "past_days", "models")):
+            grabadas.append(v if isinstance(v, list) else [v])
+    assert grabadas, f"petición no grabada: {params.get('hourly', '')[:60]}"
+    salida = []
+    for i in range(n):
+        base = grabadas[0][i % len(grabadas[0])]
+        hourly = {"time": base["hourly"]["time"]}
+        for var in params["hourly"].split(","):
+            origen = next(
+                (
+                    r
+                    for r in grabadas
+                    if any(var in x["hourly"] or f"{var}_{params.get('models')}" in x["hourly"] for x in r)
+                ),
+                None,
+            )
+            assert origen, f"variable no grabada: {var}"
+            x = origen[i % len(origen)]
+            hourly[var] = x["hourly"].get(var, x["hourly"].get(f"{var}_{params.get('models')}"))
+        salida.append({**base, "hourly": hourly})
+    return salida if n > 1 else salida[0]
+
+
 @pytest.fixture
 def prevision_grabada(monkeypatch, tmp_path):
     """Open-Meteo (tiempo, perfil vertical, segundo modelo y CAMS) servido desde la grabación, caché vacía y
@@ -38,8 +69,9 @@ def prevision_grabada(monkeypatch, tmp_path):
 
     def obtener_grabado(url, params, obligatorio=True):
         clave = json.dumps({"url": url, **params}, sort_keys=True)
-        assert clave in grabacion, f"petición no grabada: {params.get('hourly', '')[:60]}"
-        return grabacion[clave]
+        if clave in grabacion:
+            return grabacion[clave]
+        return _componer(grabacion, url, params)
 
     monkeypatch.setattr(openmeteo, "obtener", obtener_grabado)
     return evaluacion

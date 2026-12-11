@@ -102,10 +102,12 @@ jobs:
             echo "Sin spots en la release: se usan los del repositorio"
           fi
 
+      # Con la previsión de esta mañana, la de mediodía no pide perfil vertical ni Marine (cupo de Open-Meteo)
       - name: Calcular condiciones
         run: |
           mkdir -p salida
-          python -m rasante prevision --salida salida/informe.json
+          .github/scripts/bajar_dato.sh informe.json salida/informe_previo.json
+          python -m rasante prevision --salida salida/informe.json --previo salida/informe_previo.json
 
       - name: Calendario de eventos
         run: python -m rasante eventos --salida salida/eventos.json

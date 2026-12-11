@@ -67,7 +67,7 @@ LLAMADAS_POR_MINUTO = 450
 LOTE_COORDS = 100
 
 
-# Open-Meteo permite 5000 llamadas/hora y una ejecución de la previsión hace ~5900: se reparten en dos horas a
+# Open-Meteo permite 5000 llamadas/hora y una ejecución de la previsión hace ~5200: se reparten en dos horas a
 # propósito (se duerme hasta la hora siguiente) en vez de chocar con el 429 horario.
 LLAMADAS_POR_HORA = 4500
 
@@ -177,8 +177,27 @@ _hora_actual = {"hora": -1, "usadas": 0.0}
 LLAMADAS = {"total": 0.0}
 
 
+# Llamadas por bloque de la ejecución (spot, camino, perfil, alt, aire, mar): para medir qué gasta el cupo diario
+BLOQUES: dict[str, float] = {}
+
+
+def contar(bloque: str, peticion):
+    """Ejecuta peticion() y apunta en BLOQUES cuántas llamadas (en el cómputo de Open-Meteo) ha gastado."""
+    antes = LLAMADAS["total"]
+    try:
+        return peticion()
+    finally:
+        BLOQUES[bloque] = BLOQUES.get(bloque, 0.0) + LLAMADAS["total"] - antes
+
+
+def resumen_bloques() -> str:
+    partes = ", ".join(f"{k} {v:.0f}" for k, v in BLOQUES.items())
+    return f"≈ {LLAMADAS['total']:.0f} llamadas a Open-Meteo en esta ejecución ({partes})"
+
+
 def _ritmo(llamadas: float) -> None:
     """Respeta el límite por minuto de Open-Meteo (las llamadas se miden por punto y variables)."""
+    LLAMADAS["total"] += llamadas
     if os.environ.get("SIN_RITMO"):
         return
     _presupuesto_hora(llamadas)
@@ -190,7 +209,6 @@ def _ritmo(llamadas: float) -> None:
         time.sleep(max(0.0, espera))
         _ventana_llamadas.clear()
     _ventana_llamadas.append((time.time(), llamadas))
-    LLAMADAS["total"] += llamadas
 
 
 def _presupuesto_hora(llamadas: float, ahora: float | None = None) -> None:
