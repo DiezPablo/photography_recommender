@@ -1,6 +1,6 @@
 # 030 — Rediseño de la interfaz: una sola forma de leer la nota, Luz con Noche y una ficha que decide
 
-Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) y 030d (mapa común y FiltroZona) hechas.
+Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) 030d (mapa común y FiltroZona) y 030e (portada) hechas.
 Modo: ambos
 Situación del fotógrafo: una tarde · un finde · un viaje · un evento
 
@@ -685,6 +685,9 @@ Si 028c/028d no están en main al llegar a 030f/030g, esos PR dejan el hueco y l
   marcador coincide con la fila (e2e con `data-spot`).
 
 ### 030e — Portada
+- Hecho (12-2026): una sola ruta `/` dinámica (lee la cookie `rasante_ccaa`, así que no hay dos rutas estáticas; `?cuando=finde`
+  da el finde). La lógica en `features/consulta/portada.ts`. La escala de fauna de la tarjeta es provisional (el mejor
+  lugar de la zona, nivel «Mucha»); 030j la afina con los cuartiles por mes.
 - Alcance: la portada de «Portada `/`», variante de finde, tarjetas de respuesta de Luz y Fauna, «Esta noche», «En
   temporada», «Elige tu zona». El formulario de cuatro campos sale de la portada.
 - Ficheros: `src/app/page.tsx`, `src/app/finde/page.tsx` o equivalente interno, `src/features/consulta/*`,

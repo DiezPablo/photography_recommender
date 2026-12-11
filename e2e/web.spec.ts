@@ -234,33 +234,19 @@ test("calendario de fauna: los fenómenos de cada mes, de una sola lista (spec 0
   await expect(page.locator('main a[href*="wikipedia.org/wiki/Grus_grus"]')).toHaveCount(1);
 });
 
-test("portada: ¿cuándo tienes tiempo? Hoy, este finde y más adelante (spec 004)", async ({ page }) => {
+test("portada: ¿cuándo tienes tiempo? responde de entrada (spec 030e)", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Cuándo tienes tiempo?");
-  await expect(page.locator(".momento h2")).toHaveText(["Hoy", "Este finde", "Más adelante"]);
-  // cada momento lleva a Luz y a Fauna
-  await expect(
-    page
-      .locator("#m-hoy")
-      .locator("..")
-      .getByRole("link", { name: /fauna veo cerca/ }),
-  ).toHaveAttribute("href", "/fauna?modo=aqui");
-  await expect(
-    page
-      .locator("#m-finde")
-      .locator("..")
-      .getByRole("link", { name: /fauna para el finde/ }),
-  ).toHaveAttribute("href", "/fauna?modo=finde");
-  await expect(
-    page
-      .locator("#m-luego")
-      .locator("..")
-      .getByRole("link", { name: /Calendario de fauna/ }),
-  ).toBeVisible();
-  // con previsión publicada, arriba manda el mejor plan de hoy, que lleva a su ficha
-  const hoy = page.locator(".portada-hoy");
-  if (await hoy.count()) {
-    await hoy.click();
+  const cuando = page.getByRole("navigation", { name: "¿Cuándo?" });
+  await expect(cuando.getByRole("link")).toHaveText(["Hoy", "Este finde", "Otra fecha", "Varios días"]);
+  await expect(cuando.locator("a[aria-current=page]")).toHaveText("Hoy");
+  await expect(cuando.getByRole("link", { name: "Otra fecha" })).toHaveAttribute("href", "/buscar");
+  await expect(cuando.getByRole("link", { name: "Varios días" })).toHaveAttribute("href", "/plan");
+  await expect(page.getByRole("link", { name: "→ Dónde ir en fauna" })).toHaveAttribute("href", "/fauna");
+  // con previsión publicada, la tarjeta de luz lleva a la ficha del spot
+  const tarjeta = page.locator(".inicio-luz .tarjeta-plan");
+  if (await tarjeta.count()) {
+    await tarjeta.click();
     await expect(page).toHaveURL(/\/luz\/spot\//);
   }
 });
@@ -298,10 +284,10 @@ test("consulta común: cuándo, dónde y qué en la URL, con pestañas y sin Jav
   browser,
   baseURL,
 }) => {
-  // sin JavaScript: el formulario de la portada lleva a /buscar y la URL reproduce el resultado
+  // sin JavaScript: el formulario de /buscar vuelve a /buscar y la URL reproduce el resultado
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
-  await page.goto("/");
+  await page.goto("/buscar");
   const form = page.locator("form.consulta").first();
   await form.locator("select[name=ccaa]").selectOption("Comunidad de Madrid");
   await form.getByRole("button", { name: "Buscar" }).click();
@@ -336,8 +322,8 @@ test("plan de varios días: Asturias en octubre da por día luz, fauna y lo que 
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await page.getByRole("link", { name: "Un plan de varios días" }).click();
-  await expect(page).toHaveURL(/\/plan\?/);
+  await page.getByRole("link", { name: "Varios días" }).click();
+  await expect(page).toHaveURL(/\/plan$/);
   await page.goto("/plan?ccaa=Principado+de+Asturias&cuando=octubre&dias=3");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("3 días en octubre");
   const dias = page.locator(".dia-plan");
