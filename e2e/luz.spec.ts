@@ -92,7 +92,7 @@ test("ficha de un spot: notas con desglose, sol, luna, Vía Láctea, fotos y có
   const hoy = page.locator("details.dia").first();
   await expect(hoy).toHaveAttribute("open", "");
   await expect(hoy.locator(".nota-tarjeta")).toHaveCount(5);
-  await expect(hoy.locator(".desglose li").first()).toBeVisible();
+  await expect(hoy.locator(".porque li").first()).toBeVisible(); // el desglose en puntos va plegado (027d)
   for (const t of [
     "Salida del sol",
     "Puesta del sol",

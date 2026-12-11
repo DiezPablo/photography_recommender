@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Cifra from "@/ui/Cifra";
 import AbrirFragmento from "@/features/spots/componentes/AbrirFragmento";
 import Desglose from "@/features/spots/componentes/Desglose";
+import { mejorMomento, textoPrevision } from "@/features/spots/ficha";
 import PlanDelDia from "@/features/spots/componentes/PlanDelDia";
 import MapaSpot from "@/features/spots/componentes/MapaSpot";
 import { filasRanking, TOP_HTML } from "@/features/spots/ranking";
@@ -20,6 +21,7 @@ import {
   calificacion,
   type Dia,
   etiquetaDia,
+  cargar,
   getSpot,
   horaDe,
   MESES_LARGOS,
@@ -280,6 +282,7 @@ function BloqueNoche({ dia, spot }: { dia: Dia; spot: Spot }) {
 
 function BloqueDia({ dia, indice, spot }: { dia: Dia; indice: number; spot: Spot }) {
   const et = etiquetaDia(dia.fecha, indice);
+  const prevision = textoPrevision(cargar().informe?.generado, spot.dias[0]?.fecha, spot.lon);
   return (
     <details className="dia" open={indice === 0} id={`dia-${indice}`}>
       <summary>
@@ -311,7 +314,17 @@ function BloqueDia({ dia, indice, spot }: { dia: Dia; indice: number; spot: Spot
         <div className="notas-grid">
           {MOMENTOS.map((m) => {
             const n = dia.notas[m];
-            return n ? <Desglose key={m} momento={m} n={n} subtitulo={horaDe(dia, m)} id={`d${indice}-${m}`} /> : null;
+            return n ? (
+              <Desglose
+                key={m}
+                momento={m}
+                n={n}
+                dia={et.corto === et.largo.slice(0, 3) ? et.largo : `${et.corto} · ${et.largo}`}
+                prevision={prevision}
+                mejor={mejorMomento(dia, m, n, spot.lat, spot.lon)}
+                id={`d${indice}-${m}`}
+              />
+            ) : null;
           })}
         </div>
         <div className="datos-grid">

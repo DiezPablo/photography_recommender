@@ -598,3 +598,83 @@ details.dia:has(.nota-tarjeta:target)::details-content {
   content-visibility: visible;
   block-size: auto;
 }
+
+/* Tarjeta del momento (spec 027d): día, mejor momento, previsión, «Por qué esta nota» y «Ver en puntos» */
+.nota-dia {
+  margin: 0;
+}
+.nota-tarjeta .hora {
+  font-family: var(--f-datos);
+}
+.nota-tarjeta .prevision {
+  color: var(--texto-3);
+}
+.mejor-momento {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.mejor-momento .relieve {
+  font-weight: 400;
+  color: var(--texto-2);
+}
+.porque-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.porque-cab h4 {
+  margin: 0;
+}
+.porque-recuento {
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+.porque {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 0.88rem;
+}
+.porque li {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+  border-bottom: 1px solid color-mix(in srgb, var(--borde) 70%, transparent);
+}
+.porque-icono {
+  display: inline-flex;
+}
+.porque li[data-estado="bien"] .porque-icono {
+  color: var(--suma);
+}
+.porque li[data-estado="mal"] .porque-icono {
+  color: var(--resta);
+}
+.porque li[data-estado="regular"] .porque-icono {
+  color: var(--texto-2);
+}
+.porque-nombre {
+  color: var(--texto);
+}
+.porque-valor {
+  text-align: right;
+  font: 500 0.82rem var(--f-datos);
+  color: var(--texto-2);
+}
+.ver-puntos > summary {
+  font-size: 0.86rem;
+  color: var(--texto-2);
+}
+@media (forced-colors: active) {
+  .porque-icono {
+    color: CanvasText;
+  }
+}
+.porque li:last-child {
+  border-bottom: 0;
+}
