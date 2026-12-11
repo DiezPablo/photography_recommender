@@ -14,6 +14,8 @@ import ClimaSpot from "@/features/clima/componentes/ClimaSpot";
 import GuardarSinConexion from "@/ui/GuardarSinConexion";
 import FaunaCerca from "@/features/lugares/componentes/FaunaCerca";
 import { SelloDron } from "@/features/dron/Dron";
+import NocheEnSitio from "@/features/spots/componentes/NocheEnSitio";
+import { notaNocheDe } from "@/features/lugares/datos";
 import FichaSitio from "@/features/spots/componentes/FichaSitio";
 import LineaAcceso from "@/features/acceso/LineaAcceso";
 import { textoMarea } from "@/features/spots/mar";
@@ -365,6 +367,7 @@ export default async function PaginaSpot({ params }: Props) {
   }
   const desc = spot.descubierto;
   const hoy = spot.dias[0];
+  const notaNoche = desc?.noche ? notaNocheDe(spot.id) : null;
   const vista = azimutVista(desc?.direccion_vista);
   const starlight = starlightDe(cargarEventos()?.starlight?.zonas ?? [], spot);
   const lineas: LineaMapa[] = [];
@@ -562,6 +565,16 @@ export default async function PaginaSpot({ params }: Props) {
         ))}
       </section>
       <AbrirFragmento />
+      {desc?.noche && notaNoche && (
+        <NocheEnSitio
+          id={spot.id}
+          nombre={spot.nombre}
+          lat={spot.lat}
+          lon={spot.lon}
+          nota={notaNoche}
+          sinPrevision={false}
+        />
+      )}
 
       {hoy && <PlanDelDia dia={hoy} />}
 

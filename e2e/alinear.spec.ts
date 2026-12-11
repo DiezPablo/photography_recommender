@@ -46,6 +46,11 @@ test("altura aparente con curvatura y coordenadas pegadas de un mapa", () => {
   expect(leerAlinear({ punto: "48.85, 2.29", altura: "300" }).error).toMatch(/España/);
   expect(leerAlinear({ punto: "40.4, -3.7", altura: "2" }).error).toMatch(/altura/);
   expect(leerAlinear({}).error).toBeNull();
+  // spec 028c: un punto sin altura no da error y deja el punto para rellenar el formulario
+  const sinAltura = leerAlinear({ astro: "via", punto: "40.4, -3.7", nombre: "Faro" });
+  expect(sinAltura.error).toBeNull();
+  expect(sinAltura.punto).toBe("40.4, -3.7");
+  expect(sinAltura.altura).toBeNull();
 });
 
 test.describe("sin JavaScript", () => {

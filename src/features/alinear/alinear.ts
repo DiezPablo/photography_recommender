@@ -56,6 +56,8 @@ export function leerAlinear(q: Params, hoy = new Date()): ConsultaAlinear {
   if (!p)
     return { ...base, error: "No entiendo las coordenadas. Pégalas como «40.4773, -3.6874» (latitud, longitud)." };
   if (!enEspana(p.lat, p.lon)) return { ...base, error: "Ese punto no está en España." };
+  // un punto sin altura (spec 028c, desde la ficha de un sitio): el formulario sale relleno y pide la altura
+  if (!textoAltura) return base;
   if (!(altura >= 5 && altura <= 1000))
     return { ...base, error: "La altura del objeto tiene que estar entre 5 y 1000 metros." };
   if (!Number.isFinite(desnivel) || desnivel < -500 || desnivel > 1500)

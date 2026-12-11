@@ -1,6 +1,6 @@
 # 028 — El catálogo: sitios de los mapas de fotógrafos y un generador de sitios para nocturna
 
-Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar
+Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar; 028a y 028c hechas
 Modo: Luz (amanecer, atardecer y noche)
 Situación del fotógrafo: una tarde · un finde · un viaje (noches sin luna)
 

@@ -5,6 +5,8 @@ import LineaAcceso from "@/features/acceso/LineaAcceso";
 import { SelloDron } from "@/features/dron/Dron";
 import { cargarEventos, starlightDe } from "@/features/eventos/datos";
 import MapaSpot from "@/features/spots/componentes/MapaSpot";
+import NocheEnSitio from "@/features/spots/componentes/NocheEnSitio";
+import { notaNocheDe } from "@/features/lugares/datos";
 import type { SitioSinPrevision } from "@/features/spots/modelo";
 
 const TIPO: Record<string, string> = {
@@ -30,6 +32,7 @@ const TIPO: Record<string, string> = {
 export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
   const cielo = sitio.contaminacion;
   const starlight = starlightDe(cargarEventos()?.starlight?.zonas ?? [], sitio);
+  const notaNoche = sitio.noche ? notaNocheDe(sitio.id) : null;
   const tipo = sitio.tipo_osm ? TIPO[sitio.tipo_osm] : null;
   const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${sitio.lat},${sitio.lon}`;
   const osmRuta = `https://www.openstreetmap.org/directions?to=${sitio.lat}%2C${sitio.lon}#map=13/${sitio.lat}/${sitio.lon}`;
@@ -79,6 +82,16 @@ export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
           </a>
         </p>
       </section>
+      {notaNoche && (
+        <NocheEnSitio
+          id={sitio.id}
+          nombre={sitio.nombre}
+          lat={sitio.lat}
+          lon={sitio.lon}
+          nota={notaNoche}
+          sinPrevision
+        />
+      )}
       <section>
         <MapaSpot
           punto={{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lon: sitio.lon, clase: "n-top" }}

@@ -78,12 +78,20 @@ export default function MapaSpots({
   const seguir = !!urlTodos && enlazar && todos.length > 0 && (!!ubic || !!ccaa);
   const resaltados = useMemo(() => {
     if (!seguir) return puntos;
-    return filtrar(todos, ubic, radio, ccaa)
+    const spots = filtrar(todos, ubic, radio, ccaa)
       .slice(0, POR_PAGINA)
       .map((p) => ({
         ...p,
         texto: p.momento && p.hora ? `${NOMBRE_CORTO[p.momento]} · ${p.hora}` : undefined,
       }));
+    // los sitios de noche sin previsión (marcador hueco, spec 028c) siguen el mismo filtro de distancia
+    const huecos = filtrar(
+      puntos.filter((p) => p.clase === "hueco"),
+      ubic,
+      radio,
+      "",
+    );
+    return [...spots, ...huecos];
   }, [seguir, puntos, todos, ubic, radio, ccaa]);
 
   useEffect(() => {
