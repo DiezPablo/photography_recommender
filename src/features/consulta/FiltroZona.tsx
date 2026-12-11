@@ -13,13 +13,19 @@ export default function FiltroZona({
   fecha,
   momento,
   onCambiaZona,
+  accion = "/buscar",
+  sinCerca = false,
 }: {
   comunidades: string[];
   /** fecha (AAAA-MM-DD) y momento (amanecer, atardecer, noche, todos) de la página, para el formulario sin JS */
   fecha?: string;
   momento?: string;
   /** al cambiar de comunidad (la lista vuelve a su primera página) */
-  onCambiaZona?: () => void;
+  onCambiaZona?: (comunidad: string) => void;
+  /** a dónde va el formulario sin JavaScript: /buscar (Luz) o /fauna (030j, el proxy recuerda la comunidad en los dos) */
+  accion?: "/buscar" | "/fauna";
+  /** sin la parte de «Cerca de mí» con JavaScript (la página trae la suya) */
+  sinCerca?: boolean;
 }) {
   const js = useHidratado();
   const ubic = useUbicacion();
@@ -37,7 +43,7 @@ export default function FiltroZona({
   function cambiarCcaa(c: string) {
     guardarCcaa(c);
     document.cookie = `${COOKIE_CCAA}=${encodeURIComponent(c)}; max-age=${60 * 24 * 3600}; path=/; samesite=lax`;
-    onCambiaZona?.();
+    onCambiaZona?.(c);
   }
 
   const resumen = js && ubic ? `A menos de ${radio} km de ti` : js && ccaa ? `En ${ccaa}` : "En toda España";
@@ -47,8 +53,8 @@ export default function FiltroZona({
     <details className="filtro-zona">
       <summary>{resumen}</summary>
       <div className="filtro-zona-cuerpo">
-        <form action="/buscar" method="get" aria-label="Spots por comunidad" onSubmit={(e) => js && e.preventDefault()}>
-          <input type="hidden" name="que" value="luz" />
+        <form action={accion} method="get" aria-label="Spots por comunidad" onSubmit={(e) => js && e.preventDefault()}>
+          {accion === "/buscar" && <input type="hidden" name="que" value="luz" />}
           {fecha && <input type="hidden" name="cuando" value={fecha} />}
           {momento && <input type="hidden" name="momento" value={momento} />}
           {comunidades.length > 1 && (
@@ -70,7 +76,7 @@ export default function FiltroZona({
             </button>
           )}
         </form>
-        {js && (
+        {js && !sinCerca && (
           <div className="filtro-zona-cerca">
             {ubic ? (
               <>

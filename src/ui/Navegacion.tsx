@@ -22,7 +22,7 @@ const en = (r: string, ...prefijos: string[]) => prefijos.some((p) => r === p ||
 const esNoche = (r: string) =>
   en(r, "/luz/noche", "/luz/via-lactea", "/luz/alinear") || /^\/luz\/dia\/\d+\/astro$/.test(r);
 const MAS_LUZ = ["/luz/mas", "/luz/alertas", "/luz/metodo"];
-const MAS_FAUNA = ["/fauna/mas", "/fauna/hides", "/fauna/rarezas", "/fauna/normas"];
+const MAS_FAUNA = ["/fauna/mas", "/fauna/hides", "/fauna/rarezas", "/fauna/normas", "/fauna/aqui"];
 
 // «Más» es la cuarta sección de cada modo: la página /<modo>/mas y, en escritorio, un <details> con la lista.
 const LUZ: Seccion[] = [
@@ -49,11 +49,9 @@ const EXTRA_LUZ: Extra[] = [
   { href: "/fuentes", texto: "Fuentes y licencias" },
 ];
 
-// Transición hasta 030j: «Dónde ir» lleva a «Este finde» y «Mapa» a la carta; ambos viven en /fauna (con
-// ?modo=), así que desde la ruta solo se marca «Mapa» en /fauna y «Dónde ir» en la ficha de un lugar.
 const FAUNA: Seccion[] = [
-  { href: "/fauna?modo=finde", texto: "Dónde ir", Icono: IconoMarcador, activa: (r) => en(r, "/fauna/lugar") },
-  { href: "/fauna", texto: "Mapa", Icono: IconoCarta, activa: (r) => r === "/fauna" || en(r, "/fauna/especie") },
+  { href: "/fauna", texto: "Dónde ir", Icono: IconoMarcador, activa: (r) => r === "/fauna" || en(r, "/fauna/lugar") },
+  { href: "/fauna/mapa", texto: "Mapa", Icono: IconoCarta, activa: (r) => en(r, "/fauna/mapa", "/fauna/especie") },
   {
     href: "/fauna/calendario",
     texto: "Calendario",
@@ -66,7 +64,7 @@ const EXTRA_FAUNA: Extra[] = [
   { href: "/fauna/hides", texto: "Hides" },
   { href: "/fauna/rarezas", texto: "Rarezas de la semana" },
   { href: "/fauna/normas", texto: "Normas" },
-  { href: "/fauna?modo=aqui", texto: "Qué veo aquí un día" },
+  { href: "/fauna/aqui", texto: "Qué veo aquí un día" },
   { href: "/fuentes", texto: "Fuentes y licencias" },
 ];
 

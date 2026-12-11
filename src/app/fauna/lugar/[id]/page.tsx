@@ -4,6 +4,9 @@ import LuzCerca from "@/features/lugares/componentes/LuzCerca";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import VeredictoFauna from "@/features/fauna/VeredictoFauna";
+import { nivelDe } from "@/features/fauna/lista";
+import { escalaCuartil } from "@/features/escala";
 import MapaEventos from "@/ui/mapa/MapaEventos";
 import CalendarioPorGrupo from "@/features/fauna/CalendarioPorGrupo";
 import FenomenosEspana from "@/features/fauna/FenomenosEspana";
@@ -72,6 +75,9 @@ export default async function PaginaLugar({ params }: Props) {
     .filter((x) => x.id !== l.id)
     .slice(0, 8);
   const acceso = accesoDe("fauna", l.id);
+  // el nivel de la escala: especies esperadas del lugar entre las de los lugares de España en el mes (cuartiles)
+  const propio = lugaresCerca(l.lat, l.lon, mesHoy, 25, 0).find((x) => x.id === l.id);
+  const peldano = propio ? escalaCuartil(nivelDe(propio.esperadas, mesHoy)) : undefined;
   const hides = hidesCerca(l.lat, l.lon, 60).slice(0, 6);
   const actividad = actividadPunto(l.id);
   const region = actividadRegion(actividad?.r);
@@ -87,27 +93,25 @@ export default async function PaginaLugar({ params }: Props) {
       ? { href: `https://www.wikidata.org/wiki/${l.id.slice(3)}`, texto: "Wikidata" }
       : null;
   return (
-    <main className="calendario safaris espana">
-      <header className="titular">
-        <p className="rotulo">
-          <Link href="/fauna">Fauna</Link> · {l.t}
-        </p>
-        <h1>{l.n}</h1>
-        {/* el veredicto (sistema de diseño): cuánto se ve ahora, y lo de estos días en la rejilla de datos */}
-        <p className="ficha-veredicto claro">
-          <span className="num-fauna">{probables}</span>
-          <span>
-            <b>especies frecuentes en {MESES[mesHoy]}</b>
-            <small>
-              {[
-                l.e ? `${l.e} aves vistas en eBird` : null,
-                fenomenos.some((f) => f.meses.includes(mesHoy + 1)) ? "hay un fenómeno de temporada ahora" : null,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
-          </span>
-        </p>
+    <main className="calendario espana">
+      <VeredictoFauna
+        rotulo={
+          <>
+            <Link href="/fauna">Fauna</Link> · {l.t}
+          </>
+        }
+        nombre={l.n}
+        peldano={peldano}
+        kicker={`Ahora · ${MESES[mesHoy]}`}
+        titulo={`${probables} ${probables === 1 ? "especie frecuente" : "especies frecuentes"} en ${MESES[mesHoy]}`}
+        detalle={[
+          peldano ? "Nivel entre los lugares de España este mes" : null,
+          l.e ? `${l.e} aves vistas en eBird` : null,
+          fenomenos.some((f) => f.meses.includes(mesHoy + 1)) ? "hay un fenómeno de temporada ahora" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      >
         {(actividad || region || acceso) && (
           <dl className="ficha-datos">
             {actividad && (
@@ -143,7 +147,7 @@ export default async function PaginaLugar({ params }: Props) {
         <p className="enlaces-lugar">
           <Link
             className="boton"
-            href={`/fauna?lat=${l.lat.toFixed(3)}&lon=${l.lon.toFixed(3)}&radio=${l.r <= 5 ? 5 : l.r <= 10 ? 10 : 20}&lugar=${encodeURIComponent(l.n)}`}
+            href={`/fauna/aqui?lat=${l.lat.toFixed(3)}&lon=${l.lon.toFixed(3)}&radio=${l.r <= 5 ? 5 : l.r <= 10 ? 10 : 20}&lugar=${encodeURIComponent(l.n)}`}
           >
             Qué veo aquí un día concreto, con luz y tiempo →
           </Link>{" "}
@@ -165,7 +169,7 @@ export default async function PaginaLugar({ params }: Props) {
             <GuardarSinConexion />
           </span>
         </p>
-      </header>
+      </VeredictoFauna>
 
       <MapaEventos
         etiqueta={l.n}

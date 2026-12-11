@@ -19,7 +19,7 @@ export default function MasFauna() {
         <TarjetaSeccion href="/fauna/normas" icono={<IconoLibro />} titulo="Normas">
           Código ético y normas para fotografiar sin molestar.
         </TarjetaSeccion>
-        <TarjetaSeccion href="/fauna?modo=aqui" icono={<IconoUbicacion />} titulo="Qué veo aquí un día">
+        <TarjetaSeccion href="/fauna/aqui" icono={<IconoUbicacion />} titulo="Qué veo aquí un día">
           Las especies de un lugar y un día, con la luz y el tiempo.
         </TarjetaSeccion>
         <TarjetaSeccion href="/fuentes" icono={<IconoInfo />} titulo="Fuentes y licencias">

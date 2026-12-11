@@ -335,37 +335,12 @@
   margin: -6px 0 0 48px;
 }
 
-/* Ficha de fauna: el veredicto en línea (la ficha de Luz usa .veredicto, 07-ficha.css) */
-.ficha-veredicto {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 4px 0 0;
-  max-width: 52ch;
-}
-.ficha-veredicto > span {
-  display: grid;
-  gap: 2px;
-}
 .mas-datos {
   margin-top: 10px;
 }
 .mas-datos .ficha-datos {
   margin-top: 8px;
 }
-/* sin foto (fauna): el veredicto en claro, con la cifra en el color de la fauna */
-.ficha-veredicto.claro {
-  margin: 10px 0 12px;
-}
-.ficha-veredicto.claro small {
-  color: var(--texto-2);
-}
-.num-fauna {
-  font: 700 2.75rem/0.9 var(--f-cuerpo);
-  font-variation-settings: "wdth" 72;
-  color: var(--c-fauna);
-}
-
 /* La luna sobre un objeto (spec 025): las horas con la mejor luz, marcadas */
 .alinear .item-plan.destacada {
   border-left: 3px solid var(--acento);
@@ -385,4 +360,57 @@
 }
 .portada .titular h1 {
   max-width: none;
+}
+
+/* «Dónde ir» en fauna (spec 030j): la lista del servidor, sus filas y el filtro */
+.dondeir-fauna {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: var(--e-4) var(--e-4) var(--e-7);
+  display: grid;
+  gap: var(--e-4);
+}
+.dondeir-fauna h2.rotulo {
+  margin: 0 0 var(--e-2);
+}
+.filtro-fauna {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--e-3);
+}
+.lista-lugares-fauna,
+.lista-fenomenos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-2);
+}
+.fila-lugar {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.fila-lugar-n {
+  font-family: var(--f-datos);
+  color: var(--texto-3);
+}
+.fila-lugar-enlace {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--texto);
+  text-decoration: none;
+}
+.fila-lugar-enlace b {
+  font-size: 1.05rem;
+}
+.fila-lugar-enlace small {
+  color: var(--texto-2);
 }

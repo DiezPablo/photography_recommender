@@ -4,7 +4,8 @@ import "server-only";
 import type { Nivel } from "@/features/escala";
 import { filasHabituales } from "@/features/clima/habitual";
 import { activoEn, ambito, cargarEventos, type EventoNaturaleza } from "@/features/eventos/datos";
-import { type LugarCerca, lugaresCerca } from "@/features/fauna/datos";
+import type { LugarCerca } from "@/features/fauna/datos";
+import { listaLugares } from "@/features/fauna/lista";
 import { type Filtro, cargar } from "@/features/spots/datos";
 import { filasRanking } from "@/features/spots/ranking";
 import type { FilaRanking } from "@/features/spots/tipos";
@@ -96,14 +97,10 @@ export function fenomenosEnMarcha(
 }
 
 export function respuestaFauna(plan: PlanLuz, zona: string | null, hoy: string): RespuestaFauna {
-  if (zona && plan.fila && plan.enZona) {
-    const lugares = lugaresCerca(plan.fila.lat, plan.fila.lon, plan.mes, 15, 100).sort(
-      (a, b) => b.esperadas - a.esperadas,
-    );
-    if (lugares.length) {
-      // es el de más especies esperadas de la zona: cuartil superior de los lugares cercanos (030j afinará la escala)
-      return { lugar: { l: lugares[0], nivel: 4 } };
-    }
+  if (zona) {
+    // el lugar de la zona con más especies esperadas; su nivel es el cuartil entre los lugares de España del mes (030j)
+    const primero = listaLugares(zona, plan.mes, 1)[0];
+    if (primero) return { lugar: { l: primero.l, nivel: primero.nivel } };
   }
   return { fenomeno: fenomenosEnMarcha(hoy, "fauna", zona)[0] };
 }

@@ -19,7 +19,7 @@ const PROPONER =
 export default function PaginaHides() {
   const claves = Object.fromEntries(HIDES.flatMap((h) => h.especies.map((e) => [e.c, claveDe(e.c)])));
   return (
-    <main className="calendario safaris espana">
+    <main className="calendario espana">
       <header className="titular">
         <p className="rotulo">
           <Link href="/fauna">Fauna</Link>

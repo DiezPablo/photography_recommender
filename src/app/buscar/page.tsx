@@ -131,7 +131,7 @@ export default async function Buscar({ searchParams }: Props) {
             {c.lat === null && (
               <p className="nota-pie">
                 Para ver los lugares de fauna con lo que se registra cada mes, busca «cerca de mí» o mira el{" "}
-                <Link href="/fauna">mapa de fauna</Link>.
+                <Link href="/fauna/mapa">mapa de fauna</Link>.
               </p>
             )}
           </section>

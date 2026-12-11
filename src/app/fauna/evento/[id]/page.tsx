@@ -2,14 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FichaEvento from "@/features/eventos/componentes/FichaEvento";
-import { cargarEventos, fechaCorta, getEvento } from "@/features/eventos/datos";
+import { activoEn, cargarEventos, fechaCorta, getEvento } from "@/features/eventos/datos";
 import { claveDe } from "@/features/fauna/datos";
 import { fenomenosFauna, getFenomeno, lugaresDelFenomeno } from "@/features/fauna/eventoFauna";
+import VeredictoFauna from "@/features/fauna/VeredictoFauna";
+import { fechaLocal } from "@/lib/sol";
 import MapaEventos from "@/ui/mapa/MapaEventos";
 
 type Props = { params: Promise<{ id: string }> };
 
 export const dynamicParams = false;
+// una vez al día: «en marcha» depende de la fecha
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   // un fenómeno con sus lugares («berrea») o la ficha de uno de ellos («berrea-monfrague»)
@@ -54,17 +58,29 @@ export default async function PaginaFenomeno({ params }: Props) {
     .sort()
     .at(-1)!;
   const clave = claveDe(f.especie);
+  const hoy = fechaLocal(new Date());
+  const activos = lugares.filter((l) => activoEn(l.evento, hoy));
   return (
     <main className="ficha evento cat-fauna fenomeno-fauna">
       <nav className="migas rotulo" aria-label="Migas">
         <Link href="/fauna">Fauna</Link>
         <Link href="/fauna/calendario">Calendario</Link>
       </nav>
-      <header className="ficha-cab">
-        <p className="rotulo cat-fauna">
-          <span className="punto-cat" aria-hidden /> Fauna · {lugares.length} lugares en {comunidades.size} comunidades
-        </p>
-        <h1>{f.nombre}: dónde y cuándo</h1>
+      <VeredictoFauna
+        rotulo={
+          <>
+            Fauna · {lugares.length} lugares en {comunidades.size} comunidades
+          </>
+        }
+        nombre={f.nombre}
+        kicker="Ahora"
+        titulo={
+          activos.length
+            ? `En marcha en ${activos.length} de ${lugares.length} lugares`
+            : `Fuera de temporada: habitualmente del ${fechaCorta(desde)} al ${fechaCorta(hasta)}`
+        }
+        detalle={activos.length ? `Del ${fechaCorta(desde)} al ${fechaCorta(hasta)}, según el lugar` : null}
+      >
         <p className="entradilla">{f.descripcion}</p>
         <div className="temporada">
           <p>
@@ -86,7 +102,7 @@ export default async function PaginaFenomeno({ params }: Props) {
             )}
           </p>
         </div>
-      </header>
+      </VeredictoFauna>
 
       <section className="seccion">
         <h2 className="rotulo">Dónde</h2>

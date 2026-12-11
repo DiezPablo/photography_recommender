@@ -1,77 +1,128 @@
-// Modo Fauna (docs/especificacion-fauna.md). Sin modo, la carta (mapa con la fauna por cuadrícula, la luz y la
-// ficha de cada cuadrícula); «¿Qué veo aquí?» (un lugar y un día → luz, tiempo, mejores franjas y especies), «¿Dónde
-// veo…?» (una especie → lista de lugares y meses) y «Este finde» siguen con su modo.
+// «Dónde ir» en fauna (spec 030j): una lista del servidor con los lugares de tu comunidad (o de toda España, o cerca
+// de un punto) para hoy, este finde o este mes, y los fenómenos de fauna en marcha. Funciona sin JavaScript (decisión
+// 0014); la comunidad se recuerda en la cookie `rasante_ccaa` (la escribe el proxy). Sin previsión del tiempo: es lo
+// que suele verse en el mes (la herramienta con tiempo está en /fauna/aqui). Las URLs antiguas (?modo=, ?especie=…) se
+// redirigen: la carta vive en /fauna/mapa.
 import type { Metadata } from "next";
-import CartaEspana from "@/features/carta/CartaEspana";
-import { especiesPorMes } from "@/features/fauna/datos";
-import PlanificadorEspana from "@/features/fauna/PlanificadorEspana";
-import FindeEspana from "@/features/fauna/FindeEspana";
-import { listaFenomenos } from "@/features/fauna/eventoFauna";
+import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { fechaLocal } from "@/lib/sol";
+import { comunidades } from "@/features/consulta/resultados";
+import { resolverZona } from "@/features/consulta/portada";
+import { activoEn, activoEnMes, cargarEventos, fechaCorta, rutaEvento } from "@/features/eventos/datos";
+import FiltroFauna from "@/features/fauna/FiltroFauna";
+import FilaLugar from "@/features/fauna/FilaLugar";
+import { redireccion } from "@/features/fauna/redirecciones";
+import { diasFinde } from "@/features/fauna/finde";
+import { listaCerca, listaLugares } from "@/features/fauna/lista";
 import { MESES } from "@/lib/fechas";
+import { fechaLocal } from "@/lib/sol";
+import { COOKIE_CCAA } from "@/lib/zona";
 
 export const metadata: Metadata = {
-  title: "Fauna en España: dónde y cuándo, en el mapa",
+  title: "Dónde ir a ver fauna en España: hoy, este finde, este mes",
   description:
-    "Mapa de España por cuadrícula de 10 km: cuánto se registra cada especie cada mes (GBIF y eBird), con la muestra detrás, la luz del día y el tiempo.",
+    "Los lugares de tu comunidad con más fauna ahora, y los fenómenos en marcha (berrea, grullas, celo…): sin previsión, lo que suele verse cada mes.",
 };
 
 export const dynamic = "force-dynamic";
 
-type Props = {
-  searchParams: Promise<Record<string, string | string[] | undefined> & { modo?: string; lat?: string; zona?: string }>;
-};
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-const TITULOS: Record<string, [string, string]> = {
-  aqui: [
-    "Cerca de mí",
-    "Las especies que más se registran en un lugar y un día, con la luz y el tiempo para fotografiar.",
-  ],
-  finde: ["Este finde", "Los mejores sitios cerca de ti para el sábado y el domingo."],
-};
+const CUANDO = ["hoy", "finde", "mes"] as const;
+type Cuando = (typeof CUANDO)[number];
+const TEXTO: Record<Cuando, string> = { hoy: "Hoy", finde: "Este finde", mes: "Este mes" };
+const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export default async function PaginaEspana({ searchParams }: Props) {
+function punto(c: string | undefined): { lat: number; lon: number } | null {
+  const [lat, lon] = (c ?? "").split(",").map(Number);
+  return Number.isFinite(lat) && Number.isFinite(lon) && lat > 26 && lat < 45 && lon > -20 && lon < 6
+    ? { lat, lon }
+    : null;
+}
+
+export default async function DondeIrFauna({ searchParams }: Props) {
   const q = await searchParams;
-  const modo = q.modo;
-  // «Buscar especie» se unió a la carta (D8, 09-11-2026): la especie y el mes van allí
-  if (modo === "donde") {
-    const p = new URLSearchParams();
-    if (typeof q.k === "string" && /^\d+$/.test(q.k)) p.set("especie", q.k);
-    const mesQ = Number(q.mes);
-    if (typeof q.mes === "string" && Number.isInteger(mesQ) && mesQ >= 0 && mesQ < 12) p.set("mes", MESES[mesQ]);
-    redirect(p.size ? `/fauna?${p}` : "/fauna");
-  }
-  const finde = modo === "finde";
-  // sin modo ni punto, la portada; los enlaces antiguos (?lat=…, ?zona=…) siguen abriendo «¿Qué veo aquí?»
-  const inicio = !modo && !q.lat && !q.zona;
+  const aOtra = redireccion(q);
+  if (aOtra) redirect(aOtra);
+  const cuando: Cuando = CUANDO.find((c) => c === un(q.cuando)) ?? "hoy";
+  const todas = comunidades();
+  // ?ccaa= manda sobre la cookie (vacío = toda España); sin él, la comunidad recordada
+  const pedida = un(q.ccaa);
+  const zona = resolverZona(pedida !== undefined ? pedida : (await cookies()).get(COOKIE_CCAA)?.value, todas);
+  const cerca = punto(un(q.cerca));
   const hoy = fechaLocal(new Date());
-  if (inicio)
-    return (
-      <main className="carta-pagina">
-        <CartaEspana hoy={hoy} delMes={especiesPorMes()} />
-      </main>
-    );
+  const dias = cuando === "finde" ? diasFinde(hoy) : [hoy];
+  const mes = Number(dias[0].slice(5, 7)) - 1;
+  const lugares = cerca ? listaCerca(cerca.lat, cerca.lon, mes, 100) : listaLugares(zona, mes);
+  const fenomenos = (cargarEventos()?.naturaleza ?? [])
+    .filter((e) => e.categoria === "fauna" && (!zona || e.ccaa === zona))
+    .filter((e) => (cuando === "mes" ? activoEnMes(e, mes) : dias.some((d) => activoEn(e, d))));
+  const donde = cerca ? "cerca de ti" : zona ? `en ${zona}` : "en toda España";
+  const cuandoTexto = cuando === "finde" ? "este finde" : cuando === "mes" ? `en ${MESES[mes]}` : "hoy";
+  const enlace = (c: Cuando) => `/fauna${c === "hoy" ? "" : `?cuando=${c}`}`;
   return (
-    <main className="calendario safaris espana">
-      <header className="titular titular-compacto">
-        <h1>{TITULOS[finde ? "finde" : "aqui"][0]}</h1>
-        <p className="entradilla">{TITULOS[finde ? "finde" : "aqui"][1]}</p>
+    <main className="dondeir-fauna" data-seccion="fauna">
+      <header className="portada-cabecera">
+        <h1>Dónde ir · Fauna</h1>
+        <nav className="cuando" aria-label="¿Cuándo?">
+          {CUANDO.map((c) => (
+            <Link key={c} href={enlace(c)} aria-current={c === cuando ? "page" : undefined}>
+              {TEXTO[c]}
+            </Link>
+          ))}
+        </nav>
       </header>
-      {finde ? (
-        <FindeEspana hoy={hoy} fenomenos={listaFenomenos()} />
-      ) : (
-        <PlanificadorEspana hoy={hoy} fenomenos={listaFenomenos()} />
+      <FiltroFauna comunidades={todas} cuando={cuando} />
+      <p className="entradilla">
+        Lugares {donde} con más fauna {cuandoTexto}, según lo que se registra cada {MESES[mes]} (GBIF y eBird).
+        {cuando === "finde" && (
+          <>
+            {" "}
+            <Link href="/fauna/aqui?modo=finde">Con la previsión del tiempo →</Link>
+          </>
+        )}
+      </p>
+
+      {fenomenos.length > 0 && (
+        <section aria-labelledby="fauna-marcha">
+          <h2 className="rotulo" id="fauna-marcha">
+            En marcha {cuandoTexto}
+          </h2>
+          <ul className="lista-fenomenos">
+            {fenomenos.slice(0, 6).map((e) => (
+              <li key={e.id}>
+                <Link href={rutaEvento(e)}>{e.nombre}</Link>{" "}
+                <small>
+                  hasta el {fechaCorta(e.hasta)}
+                  {e.ccaa && !zona ? ` · ${e.ccaa}` : ""}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-      <details className="fuentes">
-        <summary>De dónde salen los datos</summary>
-        <p className="nota-pie">
-          Luz: posición del sol calculada aquí. Tiempo y mareas: Open-Meteo (previsión hasta 16 días; más allá, lo
-          normal en los diez últimos años). Especies: GBIF por cuadrícula de 10 km (cuánto se ve cada especie respecto a
-          las de su grupo) y, para las aves, eBird (en qué parte de las listas sale). Recientes: eBird e iNaturalist.
-          Las especies sensibles, solo por zonas.
-        </p>
-      </details>
+
+      <section aria-labelledby="fauna-lugares">
+        <h2 className="rotulo" id="fauna-lugares">
+          Lugares
+        </h2>
+        {lugares.length ? (
+          <ol className="lista-lugares-fauna">
+            {lugares.map((f, i) => (
+              <FilaLugar key={f.l.id} fila={f} n={i + 1} mostrarZona={!zona && !cerca} />
+            ))}
+          </ol>
+        ) : (
+          <p className="nota-pie">
+            No hay lugares con datos {donde}. <Link href="/fauna">Prueba con toda España</Link>.
+          </p>
+        )}
+      </section>
+
+      <p className="nota-pie">
+        <Link href="/fauna/mapa">Ver el mapa →</Link> · <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
+      </p>
     </main>
   );
 }

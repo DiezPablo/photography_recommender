@@ -1,6 +1,6 @@
 # 030 — Rediseño de la interfaz: una sola forma de leer la nota, Luz con Noche y una ficha que decide
 
-Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) 030d (mapa común y FiltroZona) y 030e (portada) y 030f (Luz · Hoy) hechas.
+Estado: lista (Pablo encargó el rediseño completo y su implementación sin esperar visto bueno, 11-12-2026). 030a (tokens, temas y capas), 030b (componentes base) y 030c (navegación) 030d (mapa común y FiltroZona) y 030e (portada) y 030f (Luz · Hoy) hechas, y 030j (Fauna).
 Modo: ambos
 Situación del fotógrafo: una tarde · un finde · un viaje · un evento
 
@@ -753,7 +753,17 @@ Si 028c/028d no están en main al llegar a 030f/030g, esos PR dejan el hueco y l
 - Criterios: los eventos salen por fecha (test del orden); cada categoría con icono y nombre; el botón
   «Suscribirse» en la primera pantalla del móvil.
 
-### 030j — Fauna · Dónde ir, ficha de lugar, especie y evento
+### 030j — Fauna · Dónde ir, ficha de lugar, especie y evento (hecha)
+- Hecho (12-2026): `/fauna` es la lista del servidor (`?cuando=hoy|finde|mes`, `?ccaa=` o la cookie `rasante_ccaa`, que el
+  proxy escribe también desde `/fauna`; `?cerca=lat,lon` con JS) con `FilaLugar` y los fenómenos en marcha, sin llamadas
+  a Open-Meteo. La carta está en `/fauna/mapa`; `/fauna/aqui` es la herramienta de cliente (y, con `?modo=finde`, «Este
+  finde» con previsión, que la 0033 daba por retirado: se conserva enlazado desde la lista del finde). Redirecciones en
+  `features/fauna/redirecciones.ts` y `next.config.ts`. `aria-current` de la barra con las rutas finales. Fichas de
+  lugar, especie y fenómeno con `VeredictoFauna` (misma caja que Luz, con la escala de fauna). La escala se calcula con
+  los cuartiles de especies esperadas entre los lugares evaluados de España en el mes (`features/fauna/lista.ts`); la
+  portada la usa. Los lugares de fauna no llevan comunidad: se toma la del spot más cercano a menos de 80 km (decisión
+  0034). Fuera `safaris`, `.ficha-veredicto` y `.num-fauna`. No hecho: «Cerca de mí» sin JS solo filtra por comunidad
+  (no hay ubicación sin JS); `FichaEvento` (evento de un solo lugar) no cambia de orden.
 - Alcance: `/fauna` como lista del servidor con `?cuando=` y `FiltroZona`; la carta a `/fauna/mapa`; `/fauna/aqui`
   para la herramienta cliente; redirecciones; `FilaLugar`; ficha de lugar, especie y evento con `Veredicto` y el
   orden nuevo. Clases heredadas (`calendario safaris espana`) fuera.
