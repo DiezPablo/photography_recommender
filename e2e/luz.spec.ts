@@ -40,7 +40,7 @@ test("portada: ranking, mapa con marcadores y filtros", async ({ page }, info) =
   expect(n).toBeGreaterThan(0);
 
   // notas ordenadas de mayor a menor
-  const notas = (await page.locator(".ranking .cifra").allInnerTexts()).map(Number);
+  const notas = (await page.locator(".ranking .cifra-num").allInnerTexts()).map(Number);
   expect([...notas].sort((a, b) => b - a)).toEqual(notas);
 
   // mapa con un marcador por spot
@@ -325,7 +325,7 @@ test("lo habitual: ranking de un mes sin previsión, por clima y por lugar (spec
   // de más a menos días buenos, y como porcentaje, no como nota
   expect(filas.map((f) => f.nota)).toEqual(filas.map((f) => f.nota).sort((a, b) => b - a));
   const primera = page.locator("ol.ranking li").first();
-  await expect(primera.locator(".cifra-habitual")).toHaveText(filas[0].cifra);
+  await expect(primera.locator(".cifra-habitual .cifra-num")).toHaveText(filas[0].cifra.replace(" ", ""));
   await expect(primera.locator(".por-que")).toContainText(/El \d+ % de los atardeceres de octubre salen buenos/);
   await expect(primera.locator(".por-que")).toContainText(/Lugar: [\d,]+ de 10/);
   await esperarTeselas(page);

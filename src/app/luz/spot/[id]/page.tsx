@@ -431,7 +431,7 @@ export default async function PaginaSpot({ params }: Props) {
           <h1>{spot.nombre}</h1>
           {mejorHoy ? (
             <p className="ficha-veredicto">
-              <Cifra nota={mejorHoy.nota.nota} />
+              <Cifra nota={mejorHoy.nota.nota} variante="veredicto" />
               <span>
                 <b>Lo mejor de hoy: {NOMBRE_CORTO[mejorHoy.momento].toLowerCase()}</b>
                 <small>
@@ -542,7 +542,7 @@ export default async function PaginaSpot({ params }: Props) {
                 <li key={m}>
                   <a href={`#d0-${m}`}>
                     <span className="rotulo">{NOMBRE_CORTO[m]}</span>
-                    <Cifra nota={hoy.notas[m]!.nota} className="grande" />
+                    <Cifra nota={hoy.notas[m]!.nota} variante="tarjeta" />
                     <span className={`medidor ${calificacion(hoy.notas[m]!.nota).clase}`}>
                       <i style={{ width: `${hoy.notas[m]!.nota * 10}%` }} />
                     </span>

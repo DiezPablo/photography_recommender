@@ -144,13 +144,7 @@ export default function Ranking({
                 data-spot={f.id}
               >
                 <span className="pos">{String(i + 1).padStart(2, "0")}</span>
-                {f.cifra ? (
-                  <span className={`cifra cifra-habitual ${f.clase}`} title="Días buenos aquí en un mes como este">
-                    {f.cifra}
-                  </span>
-                ) : (
-                  <Cifra nota={f.nota} />
-                )}
+                {f.cifra ? <Cifra habitual={Math.round(f.nota * 10)} /> : <Cifra nota={f.nota} />}
                 <div className="fila-txt">
                   <h3>{f.nombre}</h3>
                   <p className="meta">

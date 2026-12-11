@@ -126,17 +126,17 @@ export default function FranjaDia({ lat, lon, fecha }: { lat: number; lon: numbe
       <dl className="franja-datos">
         <div>
           <dt>Sale el sol</dt>
-          <dd className="cifra">{horaLocal(cielo.sale.d, lon)}</dd>
+          <dd className="dato-mono">{horaLocal(cielo.sale.d, lon)}</dd>
         </div>
         <div>
           <dt>Luz dorada</dt>
-          <dd className="cifra">
+          <dd className="dato-mono">
             hasta {horaLocal(cielo.do1.d, lon)} y desde {horaLocal(cielo.do2.d, lon)}
           </dd>
         </div>
         <div>
           <dt>Se pone</dt>
-          <dd className="cifra">{horaLocal(cielo.pone.d, lon)}</dd>
+          <dd className="dato-mono">{horaLocal(cielo.pone.d, lon)}</dd>
         </div>
       </dl>
       <p className="franja-nota">

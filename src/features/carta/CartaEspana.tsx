@@ -394,7 +394,7 @@ export default function CartaEspana({ hoy, delMes }: { hoy: string; delMes: Espe
                         <th scope="row">
                           <span className="muestra-tramo" style={{ opacity: op }} /> {texto}
                         </th>
-                        <td className="num cifra">{porTramo[i]}</td>
+                        <td className="num dato-mono">{porTramo[i]}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -406,8 +406,8 @@ export default function CartaEspana({ hoy, delMes }: { hoy: string; delMes: Espe
                       {mejores.map(([codigo, , , v, n]) => (
                         <li key={codigo}>
                           <button type="button" onClick={() => irA(codigo)}>
-                            <span className="cifra">{v} ‰</span>
-                            <span className="cifra muestra">{n.toLocaleString("es-ES")} reg.</span>
+                            <span className="dato-mono">{v} ‰</span>
+                            <span className="dato-mono muestra">{n.toLocaleString("es-ES")} reg.</span>
                             <span className="cod">{codigo.replace("10km", "")}</span>
                           </button>
                         </li>
@@ -427,7 +427,7 @@ export default function CartaEspana({ hoy, delMes }: { hoy: string; delMes: Espe
                 <li key={e.k}>
                   <button type="button" onClick={() => elegirEspecie(e.k)}>
                     <b>{e.n ?? e.c}</b>
-                    <span className="cifra">
+                    <span className="dato-mono">
                       {e.mes} ‰ frente a {e.media.toLocaleString("es-ES")} de media
                     </span>
                   </button>

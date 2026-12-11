@@ -95,7 +95,7 @@ export default async function PaginaLugar({ params }: Props) {
         <h1>{l.n}</h1>
         {/* el veredicto (sistema de diseño): cuánto se ve ahora, y lo de estos días en la rejilla de datos */}
         <p className="ficha-veredicto claro">
-          <span className="cifra cifra-fauna">{probables}</span>
+          <span className="num-fauna">{probables}</span>
           <span>
             <b>especies frecuentes en {MESES[mesHoy]}</b>
             <small>

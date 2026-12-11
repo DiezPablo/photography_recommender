@@ -126,7 +126,7 @@ export default function FichaCelda({
       <header className="ficha-celda-cabecera">
         <div>
           <h2 id="titulo-celda">{lugar ? (lugar.km < 1 ? lugar.n : `Cerca de ${lugar.n}`) : "Cuadrícula de 10 km"}</h2>
-          <p className="ficha-celda-sub cifra">
+          <p className="ficha-celda-sub dato-mono">
             {codigo.replace("10km", "")} · {lat.toFixed(3)}, {lon.toFixed(3)}
             {lugar && lugar.km >= 1 ? ` · a ${Math.round(lugar.km)} km del centro` : ""}
           </p>
@@ -146,14 +146,14 @@ export default function FichaCelda({
             <p className="ficha-celda-elegida">
               {elegida ? (
                 <>
-                  <b>{elegida.nombre}</b> en {MESES[mes]}: <span className="cifra">{elegida.v} ‰</span> de los registros
-                  de {GRUPO[elegida.clase] ?? "su grupo"}s ({TEXTO_FIABILIDAD[fiabilidad(elegida.muestra)]},{" "}
-                  <span className="cifra">{elegida.muestra.toLocaleString("es-ES")}</span> registros de su grupo de{" "}
+                  <b>{elegida.nombre}</b> en {MESES[mes]}: <span className="dato-mono">{elegida.v} ‰</span> de los
+                  registros de {GRUPO[elegida.clase] ?? "su grupo"}s ({TEXTO_FIABILIDAD[fiabilidad(elegida.muestra)]},{" "}
+                  <span className="dato-mono">{elegida.muestra.toLocaleString("es-ES")}</span> registros de su grupo de{" "}
                   {MESES[(mes + 11) % 12]} a {MESES[(mes + 1) % 12]})
                   {elegida.ebird !== null && (
                     <>
-                      ; sale en el <span className="cifra">{elegida.ebird} %</span> de las{" "}
-                      <span className="cifra">{listas}</span> listas de eBird de {MESES[mes]}
+                      ; sale en el <span className="dato-mono">{elegida.ebird} %</span> de las{" "}
+                      <span className="dato-mono">{listas}</span> listas de eBird de {MESES[mes]}
                     </>
                   )}
                   .
@@ -170,7 +170,7 @@ export default function FichaCelda({
             return (
               <table key={clase} className="tabla-celda" data-fiabilidad={fiabilidad(muestra)}>
                 <caption>
-                  {NOMBRE_GRUPO[clase] ?? clase} <span className="cifra">{muestra.toLocaleString("es-ES")}</span>{" "}
+                  {NOMBRE_GRUPO[clase] ?? clase} <span className="dato-mono">{muestra.toLocaleString("es-ES")}</span>{" "}
                   registros · {TEXTO_FIABILIDAD[fiabilidad(muestra)]}
                 </caption>
                 <thead>
@@ -194,8 +194,8 @@ export default function FichaCelda({
                           {f.nombre}
                         </button>
                       </th>
-                      <td className="num cifra">{f.v}</td>
-                      {conEbird && <td className="num cifra">{f.ebird === null ? "" : `${f.ebird} %`}</td>}
+                      <td className="num dato-mono">{f.v}</td>
+                      {conEbird && <td className="num dato-mono">{f.ebird === null ? "" : `${f.ebird} %`}</td>}
                     </tr>
                   ))}
                 </tbody>
@@ -222,7 +222,7 @@ export default function FichaCelda({
                 {recientes.slice(0, 8).map((o) => (
                   <li key={`${o.c}-${o.f}`}>
                     {nombreDe(o.c)}{" "}
-                    <span className="cifra">
+                    <span className="dato-mono">
                       {o.f.slice(8, 10)}-{o.f.slice(5, 7)}
                     </span>
                   </li>

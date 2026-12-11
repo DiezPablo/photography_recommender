@@ -100,7 +100,7 @@ Cuatro barras de altura creciente; rellenas las del nivel con `--nivel-<n>`, vac
 texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
 
 ## Componentes
-- **Cifra** (`ui/Cifra.tsx`): número en `--nivel-<n>` + `Escala`. Variantes `fila`, `tarjeta`, `veredicto`.
+- **Cifra** (`ui/Cifra.tsx`, 030b; `.cifra-num` es el número y `.dato-mono` el dato suelto en monoespaciada de la carta): número en `--nivel-<n>` + `Escala`. Variantes `fila`, `tarjeta`, `veredicto`.
   «Lo habitual» lleva «%» y «días buenos». `aria-label` «Nota 7,8 de 10, buena».
 - **ListaPorQue**: lista de 027d (✗, ~, ✓; nombre; valor en mono a la derecha; recuento visible). La usan la
   tarjeta de luz, la nota fija de noche y el cielo de la Vía Láctea.

@@ -87,24 +87,6 @@ h3.rotulo {
   font-weight: 650;
 }
 
-/* Cifras: notas en Archivo estrecha, teñidas por la escala */
-.cifra {
-  font-family: var(--f-cuerpo);
-  font-variation-settings: "wdth" 72;
-  font-weight: 700;
-  font-size: 1.6rem;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--color-nota) var(--mezcla-nota), var(--texto));
-}
-.cifra.grande {
-  font-size: 3rem;
-}
-.cifra.enorme {
-  font-size: clamp(4.5rem, 12vw, 6.5rem);
-  letter-spacing: -0.04em;
-}
 .n-top {
   --color-nota: var(--n-top);
 }

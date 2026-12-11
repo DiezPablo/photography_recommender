@@ -9,7 +9,7 @@ export default function Destacado({ f, foto, credito }: { f: FilaRanking; foto: 
   return (
     <article className="destacado" aria-label="Mejor plan">
       <div className="destacado-fila">
-        <Cifra nota={f.nota} className="enorme" />
+        <Cifra nota={f.nota} variante="veredicto" />
         <div className="destacado-txt">
           <p className="rotulo">
             {NOMBRE_CORTO[f.momento]} · {f.hora}

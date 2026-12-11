@@ -28,7 +28,7 @@ function Spot({ f, que, km }: { f: FilaRanking; que: string; km?: number }) {
   const acceso = accesoDe("luz", f.id);
   return (
     <li className="item-plan">
-      {f.cifra ? <span className={`cifra cifra-habitual ${f.clase}`}>{f.cifra}</span> : <Cifra nota={f.nota} />}
+      {f.cifra ? <Cifra habitual={Math.round(f.nota * 10)} /> : <Cifra nota={f.nota} />}
       <span>
         <b className="que-plan">{que}</b> <Link href={`/luz/spot/${f.id}`}>{f.nombre}</Link>
         <small>

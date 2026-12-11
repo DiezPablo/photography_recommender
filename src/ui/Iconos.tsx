@@ -228,3 +228,46 @@ export const IconoMal = (p: P) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </Svg>
 );
+
+/* Spec 030b: estado «sin noche útil» (–), avisos, secciones y tema */
+export const IconoNada = (p: P) => (
+  <Svg size={16} {...p}>
+    <path d="M6 12h12" />
+  </Svg>
+);
+/** Triángulo de atención. */
+export const IconoAviso = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 4 2.5 20h19z" />
+    <path d="M12 10v4.5M12 17.2v.3" />
+  </Svg>
+);
+/** Hoja dentro de un escudo (especie o lugar protegido). */
+export const IconoProtegido = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z" />
+    <path d="M8.5 15.5c0-4 3-6 7-6 0 4-2 7-7 6zM8.5 15.5l3.5-3.5" />
+  </Svg>
+);
+/** Tres puntos: «Más». */
+export const IconoMas = (p: P) => (
+  <Svg {...p}>
+    <circle cx="5.5" cy="12" r="1.3" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+    <circle cx="18.5" cy="12" r="1.3" fill="currentColor" />
+  </Svg>
+);
+/** Luna con estrellas: la sección Noche. */
+export const IconoNocheSeccion = (p: P) => (
+  <Svg {...p}>
+    <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" />
+    <path d="M16 3v3M14.5 4.5h3M20 8.5v2M19 9.5h2" />
+  </Svg>
+);
+/** Medio círculo: el tema. */
+export const IconoTema = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" />
+  </Svg>
+);

@@ -25,7 +25,13 @@ export default function LuzCerca({ id, lat, lon }: { id: string; lat: number; lo
       <ul className="lista-cerca-catalogo">
         {filas.map(({ c, km, n, hora }) => (
           <li key={c.id}>
-            {n ? <Cifra nota={n.nota.nota} /> : <span className="cifra n-floja">–</span>}
+            {n ? (
+              <Cifra nota={n.nota.nota} />
+            ) : (
+              <span className="sin-cifra" aria-label="Sin previsión">
+                –
+              </span>
+            )}
             <span>
               <Link href={`/luz/spot/${c.id}`}>{c.nombre}</Link>
               <small>

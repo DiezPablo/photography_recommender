@@ -66,11 +66,7 @@ export default async function Buscar({ searchParams }: Props) {
           <ol className="lista-cerca-catalogo resultados" aria-label="Spots">
             {luz.map((f) => (
               <li key={f.id}>
-                {f.cifra ? (
-                  <span className={`cifra cifra-habitual ${f.clase}`}>{f.cifra}</span>
-                ) : (
-                  <Cifra nota={f.nota} />
-                )}
+                {f.cifra ? <Cifra habitual={Math.round(f.nota * 10)} /> : <Cifra nota={f.nota} />}
                 <span>
                   <Link href={`/luz/spot/${f.id}`}>{f.nombre}</Link>
                   <small>
