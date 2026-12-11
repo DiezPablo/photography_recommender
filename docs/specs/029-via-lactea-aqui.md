@@ -92,22 +92,22 @@ Funciona sin JavaScript. Dos PR:
 - [ ] `make check` en verde.
 
 ### 029b
-- [ ] Test (puro, astronomía real): en Madrid, la noche de luna nueva de julio de 2027 es buena y la de luna llena,
+- [x] Test (puro, astronomía real): en Madrid, la noche de luna nueva de julio de 2027 es buena y la de luna llena,
       nada; ninguna noche de diciembre tiene minutos útiles; en las noches útiles el núcleo está a ≥ 8° y el sol a
       ≤ −18° en los extremos del tramo (±2 min).
-- [ ] Test: en un año, La Palma (Fuencaliente) tiene más noches buenas que Oviedo.
-- [ ] Test (rejilla sintética): Bortle 2 → muy bien, 3 → bien, 4 → regular, 6 → mal; una celda de Bortle 8 a 20 km
+- [x] Test: en un año, La Palma (Fuencaliente) tiene más noches buenas que Oviedo.
+- [x] Test (rejilla sintética): Bortle 2 → muy bien, 3 → bien, 4 → regular, 6 → mal; una celda de Bortle 8 a 20 km
       al sur baja un nivel y la misma a 75 km no; un horizonte sintético de 25° al sur da «el relieve tapa el núcleo».
-- [ ] Test: las ventanas salen ordenadas por fecha, con la frase del ejemplo y las horas de la noche central; 68 % en
+- [x] Test: las ventanas salen ordenadas por fecha, con la frase del ejemplo y las horas de la noche central; 68 % en
       `clima.json` → «7 de cada 10».
-- [ ] Test: los 365 días de un punto se calculan en menos de 1 s.
-- [ ] E2E sin JavaScript (móvil y escritorio, con captura): el ejemplo de Fuencaliente muestra el nivel, las
+- [x] Test: los 365 días de un punto se calculan en menos de 1 s.
+- [x] E2E sin JavaScript (móvil y escritorio, con captura): el ejemplo de Fuencaliente muestra el nivel, las
       ventanas, el calendario con nubes por mes, y una celda lleva al detalle con aparición, máximo, rumbo en grados
       y la luna; el enlace a «Sobre un objeto» lleva `astro=via` y el punto.
-- [ ] E2E: la ficha de un spot y la vista Noche de `/luz` enlazan a la página con el punto; ningún otro cambio en
+- [x] E2E: la ficha de un spot y la vista Noche de `/luz` enlazan a la página con el punto; ningún otro cambio en
       el diff de la ficha ni del selector.
-- [ ] Sin llamadas a Open-Meteo en el diff (ni en servidor ni en navegador).
-- [ ] `make check` y la e2e en verde.
+- [x] Sin llamadas a Open-Meteo en el diff (ni en servidor ni en navegador).
+- [x] `make check` y la e2e en verde.
 
 ## Datos
 - **Contaminación**: atlas mundial del brillo artificial del cielo de D. Lorenz (2025, VIIRS), el mismo de
@@ -133,7 +133,10 @@ Funciona sin JavaScript. Dos PR:
    núcleo a 15° o más, sin luna? Si no contestas, se implementan así.
 
 ## Diseño
-Pendiente de `diseno` antes de 029b: titular de nivel con motivos (¿mismos ✓/~/✗ de la 0030?), calendario de 365
+Hecho sin `diseno` (029b): titular con ✓/~/✗ como la 0030, calendario por meses con casillas de 7 columnas (día,
+símbolo ✓ ~ – y `aria-label`, no solo color), mapa Leaflet bajo el formulario. Una noche es «buena» si tiene 2 h útiles
+y el núcleo llega a 15° en ellas; el umbral del núcleo es el mayor entre 8° y el relieve del spot en su azimut. Pendiente
+de `diseno` (revisión): titular de nivel con motivos (¿mismos ✓/~/✗ de la 0030?), calendario de 365
 celdas legible en móvil y sin depender del color, línea de nubes por mes, frase de ventanas, detalle de noche y mapa
 para elegir punto. Reutilizar `.dia-plan`, `.item-plan` y `.destacada` de las 025/026 donde encajen.
 

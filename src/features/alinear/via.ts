@@ -14,9 +14,9 @@ DefineStar(Body.Star1, 17.761122, -29.007806, 26_000);
 
 /** por debajo, la bruma del horizonte se come el núcleo */
 export const ALTURA_MINIMA_NUCLEO = 8;
-const SOL_NOCHE = -18;
+export const SOL_NOCHE = -18;
 /** luna «que no molesta»: bajo el horizonte o con menos de esto iluminado */
-const LUNA_MAXIMA = 0.15;
+export const LUNA_MAXIMA = 0.15;
 const PASO_RUMBO = 10;
 /** lo alto del objeto, al menos tantos grados por debajo del núcleo */
 const HUECO = 5;
