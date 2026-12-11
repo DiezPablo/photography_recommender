@@ -142,7 +142,8 @@ test("navegación por modos: el conmutador y el menú cambian con la sección", 
       .first(),
   ).toBeAttached();
   await page.locator(".mundos a", { hasText: "Luz" }).click();
-  await expect(page).toHaveURL(/\/luz$/);
+  // /luz redirige al momento que toca (spec 027a)
+  await expect(page).toHaveURL(/\/luz\/dia\/\d\/(amanecer|atardecer|astro)$/);
   await expect(page.locator(".mundos a", { hasText: "Luz" })).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".barra-inferior a, .menu a").filter({ hasText: "Calendario" }).first()).toBeAttached();
 });

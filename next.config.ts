@@ -1,10 +1,26 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { gunzipSync } from "node:zlib";
 import type { NextConfig } from "next";
+
+/** Primera fecha del informe y nº de fechas, fijadas en el build para el proxy de /luz (spec 027a). */
+function constantesInforme(): Record<string, string> {
+  try {
+    const gz = path.join(process.cwd(), "datos", "informe.json.gz");
+    if (!existsSync(gz)) return {};
+    const fechas = (JSON.parse(gunzipSync(readFileSync(gz)).toString("utf8")) as { fechas?: string[] }).fechas;
+    return fechas?.length ? { RASANTE_FECHA_INFORME: fechas[0], RASANTE_N_FECHAS: String(fechas.length) } : {};
+  } catch {
+    return {};
+  }
+}
 
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Las fotos vienen de Wikimedia Commons e iNaturalist ya en miniatura: no hace falta optimizarlas
   images: { unoptimized: true },
+  env: constantesInforme(),
   async redirects() {
     // enlaces antiguos a la carta de fauna, que vivía en la portada con sus parámetros
     const dePortada = (claves: string[], destination: string) =>

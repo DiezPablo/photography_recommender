@@ -28,9 +28,9 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
 - [x] 025 — La luna llena sobre un objeto en `/luz/alinear`: fechas, hora y dónde ponerse a cada distancia (`docs/specs/025-luna-sobre-un-objeto.md`, decisión 0026)
 - [x] 026 — El núcleo de la Vía Láctea sobre un objeto en `/luz/alinear`: hacia dónde mirar, desde dónde, qué noches sin luna y el cielo de la zona (`docs/specs/026-via-lactea-sobre-un-objeto.md`, decisión 0027)
 - [ ] 027 — `/luz` por momento, cerca de mí y ficha clara (`docs/specs/027-luz-por-momento.md`, decisiones 0029 y 0030), en cuatro PR:
-  - [x] 027c — Factores con nombre, valor y estado en el pipeline (sin interfaz; puede ir ya)
-  - [ ] 027a — Selector Amanecer | Atardecer | Noche con proxy y cookie, sin JS (tras `diseno`)
-  - [ ] 027d — Ficha: mejor momento, «Previsión de las HH:MM», «Por qué esta nota» ✓/~/✗ y «Ver en puntos» (tras `diseno` y 027c)
+  - [x] 027c — Factores con nombre, valor y estado en el pipeline (sin interfaz)
+  - [x] 027a — Selector Amanecer | Atardecer | Noche con proxy y cookie, sin JS (diseño en la spec: listo)
+  - [ ] 027d — Ficha: mejor momento, «Previsión de las HH:MM», «Por qué esta nota» ✓/~/✗ y «Ver en puntos» (diseño en la spec: listo)
   - [ ] 027b — Cerca de mí a 25/50/100 km con el mapa siguiendo al filtro; comunidad sin JS vía `/buscar`
 
 ## Después

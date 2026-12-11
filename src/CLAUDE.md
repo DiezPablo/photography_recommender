@@ -21,6 +21,9 @@
 - `ui/`: componentes comunes; `Navegacion.tsx` (modos y menús), `ui/mapa/useMapaBase.ts` para Leaflet.
 - `lib/`: `datos.ts` (`leerDatos`, lee `datos/*.gz`), `almacen.ts` (estado del navegador con
   `useSyncExternalStore`), `sol.ts`, `luna.ts`, `sitio.ts` (URL pública: `NEXT_PUBLIC_SITIO`).
+- `proxy.ts` (Next 16, solo `/luz` y `/luz/dia/:d/:m`, spec 027a): `/luz` redirige (307, `no-store`) al momento que toca
+  (`lib/momento.ts`, hora de Madrid) y `/luz/dia/<d>/<amanecer|atardecer|astro>` pone la cookie `rasante_momento`. La fecha
+  del informe es una constante del build (`next.config.ts`, `env`); sin ella, `/luz` se sirve tal cual.
 - `estilos/`: CSS por áreas; tokens en `01-tokens.css`; `12-diseno.css` y `13-carta.css` mandan sobre 01-11.
 
 Datos: `npm run build` los descarga antes (prebuild) a `datos/*.gz`, fuera de `public/`. Solo lo que pide el

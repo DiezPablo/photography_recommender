@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Cifra from "@/ui/Cifra";
+import AbrirFragmento from "@/features/spots/componentes/AbrirFragmento";
 import Desglose from "@/features/spots/componentes/Desglose";
 import PlanDelDia from "@/features/spots/componentes/PlanDelDia";
 import MapaSpot from "@/features/spots/componentes/MapaSpot";
@@ -310,15 +311,7 @@ function BloqueDia({ dia, indice, spot }: { dia: Dia; indice: number; spot: Spot
         <div className="notas-grid">
           {MOMENTOS.map((m) => {
             const n = dia.notas[m];
-            return n ? (
-              <Desglose
-                key={m}
-                momento={m}
-                n={n}
-                subtitulo={horaDe(dia, m)}
-                id={indice === 0 ? `nota-${m}` : undefined}
-              />
-            ) : null;
+            return n ? <Desglose key={m} momento={m} n={n} subtitulo={horaDe(dia, m)} id={`d${indice}-${m}`} /> : null;
           })}
         </div>
         <div className="datos-grid">
@@ -521,7 +514,7 @@ export default async function PaginaSpot({ params }: Props) {
             {MOMENTOS.map((m) =>
               hoy.notas[m] ? (
                 <li key={m}>
-                  <a href={`#nota-${m}`}>
+                  <a href={`#d0-${m}`}>
                     <span className="rotulo">{NOMBRE_CORTO[m]}</span>
                     <Cifra nota={hoy.notas[m]!.nota} className="grande" />
                     <span className={`medidor ${calificacion(hoy.notas[m]!.nota).clase}`}>
@@ -535,6 +528,14 @@ export default async function PaginaSpot({ params }: Props) {
           </ol>
         </section>
       )}
+
+      <section className="dias" aria-label="Previsión por días">
+        <h2 className="rotulo">Previsión día a día · el desglose suma exactamente la nota</h2>
+        {spot.dias.map((d, i) => (
+          <BloqueDia key={d.fecha} dia={d} indice={i} spot={spot} />
+        ))}
+      </section>
+      <AbrirFragmento />
 
       {hoy && <PlanDelDia dia={hoy} />}
 
@@ -623,12 +624,6 @@ export default async function PaginaSpot({ params }: Props) {
         </section>
       </div>
 
-      <section className="dias" aria-label="Previsión por días">
-        <h2 className="rotulo">Previsión día a día · el desglose suma exactamente la nota</h2>
-        {spot.dias.map((d, i) => (
-          <BloqueDia key={d.fecha} dia={d} indice={i} spot={spot} />
-        ))}
-      </section>
       <ClimaSpot lat={spot.lat} lon={spot.lon} mes={Number(spot.dias[0]?.fecha.slice(5, 7) ?? 1) - 1} />
       <FaunaCerca id={spot.id} lat={spot.lat} lon={spot.lon} />
       <EventosCerca lat={spot.lat} lon={spot.lon} ambito="fauna" max={3} />

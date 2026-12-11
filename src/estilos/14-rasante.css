@@ -404,12 +404,17 @@
 .ficha-portada {
   position: relative;
   display: grid;
-  min-height: 280px;
+  min-height: 200px;
   margin: 8px 0 14px;
   border-radius: var(--radio);
   overflow: hidden;
   background: var(--cielo-noche);
   color: #fff;
+}
+@media (min-width: 760px) {
+  .ficha-portada {
+    min-height: 280px;
+  }
 }
 .ficha-portada > img {
   position: absolute;
