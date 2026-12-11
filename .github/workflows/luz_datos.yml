@@ -59,7 +59,7 @@ jobs:
           FORZAR: ${{ inputs.forzar }}
         # y como mucho dos previsiones con éxito al día, vengan de donde vengan (cupo de Open-Meteo, spec 024);
         # con 8 h sin previsión, sigue fuera de ventana (decisión 0025)
-        run: python3 .github/scripts/toca.py luz_datos.yml "4-7,12-16" --maximo 2 --vencida 8
+        run: python3 .github/scripts/toca.py luz_datos.yml "5-7,12-16" --maximo 2 --vencida 8 --vencida-noche 16
 
   datos:
     needs: cuando

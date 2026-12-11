@@ -11,7 +11,7 @@ toca = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(toca)
 
 M = ZoneInfo("Europe/Madrid")
-VENTANAS = toca.ventanas("4-7,12-16")
+VENTANAS = toca.ventanas("5-7,12-16")
 
 
 def test_dentro_de_la_ventana_y_sin_ejecucion_buena():
@@ -24,11 +24,11 @@ def test_dentro_de_la_ventana_y_sin_ejecucion_buena():
 
 def test_una_por_ventana():
     assert not toca.decidir(
-        "schedule", datetime(2026, 11, 18, 6, 47, tzinfo=M), VENTANAS, datetime(2026, 11, 18, 4, 50, tzinfo=M)
+        "schedule", datetime(2026, 11, 18, 6, 47, tzinfo=M), VENTANAS, datetime(2026, 11, 18, 5, 10, tzinfo=M)
     )[0]
     # la de la mañana no quita la de la tarde
     assert toca.decidir(
-        "schedule", datetime(2026, 11, 18, 12, 47, tzinfo=M), VENTANAS, datetime(2026, 11, 18, 4, 50, tzinfo=M)
+        "schedule", datetime(2026, 11, 18, 12, 47, tzinfo=M), VENTANAS, datetime(2026, 11, 18, 5, 10, tzinfo=M)
     )[0]
 
 
@@ -73,3 +73,41 @@ def test_un_no_toca_no_es_una_ejecucion_buena():
     assert toca.hizo_trabajo([{"name": "cuando", "conclusion": "success"}, {"name": "datos", "conclusion": "success"}])
     # por push o a mano no hay más trabajos que el de verdad
     assert toca.hizo_trabajo([{"name": "recientes", "conclusion": "success"}])
+
+
+def test_vencida_de_noche_espera_a_las_16_h():
+    # 11-12-2026: a las 02:29 la regla de 8 h gastó una previsión y el amanecer se juzgó con modelos viejos
+    ultima = datetime(2026, 12, 10, 18, 0, tzinfo=M)
+    noche = datetime(2026, 12, 11, 2, 29, tzinfo=M)
+    assert toca.decidir("schedule", noche, VENTANAS, ultima, vencida=8)[0]  # sin --vencida-noche, como antes
+    assert not toca.decidir("schedule", noche, VENTANAS, ultima, vencida=8, vencida_noche=16)[0]
+    # de noche, pero con 16 h o más: sí
+    assert toca.decidir(
+        "schedule", noche, VENTANAS, datetime(2026, 12, 10, 10, 0, tzinfo=M), vencida=8, vencida_noche=16
+    )[0]
+    # 21:00-23:59 también es noche
+    assert not toca.decidir(
+        "schedule",
+        datetime(2026, 12, 10, 22, 0, tzinfo=M),
+        VENTANAS,
+        datetime(2026, 12, 10, 12, 30, tzinfo=M),
+        vencida=8,
+        vencida_noche=16,
+    )[0]
+    # a las 05:30 entra la ventana de la mañana (modelos de las 00 UTC)
+    assert toca.decidir(
+        "schedule", datetime(2026, 12, 11, 5, 30, tzinfo=M), VENTANAS, ultima, vencida=8, vencida_noche=16
+    )[0]
+    # a las 04:30 ya no hay ventana y es noche: no
+    assert not toca.decidir(
+        "schedule", datetime(2026, 12, 11, 4, 30, tzinfo=M), VENTANAS, ultima, vencida=8, vencida_noche=16
+    )[0]
+    # de día manda la de 8 h
+    assert toca.decidir(
+        "schedule",
+        datetime(2026, 12, 11, 10, 0, tzinfo=M),
+        VENTANAS,
+        datetime(2026, 12, 11, 1, 0, tzinfo=M),
+        vencida=8,
+        vencida_noche=16,
+    )[0]

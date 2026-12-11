@@ -6,6 +6,9 @@ Con --vencida H, sigue también fuera de las ventanas si la última ejecución c
 llega a saltarse casi todas las horas (en 11-2026, tres o cuatro ejecuciones al día) y una ventana entera puede
 quedarse sin ninguna (decisión 0025).
 
+Con --vencida-noche H2, entre las 21:00 y las 04:59 la regla anterior usa H2 en lugar de H: de noche no se gasta una
+previsión que luego se juzgaría con modelos viejos al amanecer (decisión 0025, ajustada el 11-12-2026).
+
 «Con éxito» es que corrió el trabajo de verdad, no solo «cuando»: una ejecución que dijo «no» acaba también en
 success y no cuenta.
 
@@ -14,7 +17,7 @@ Con --maximo N, además, no sigue si ese día (hora peninsular) ya hubo N ejecuc
 una ejecución a mano con FORZAR=true.
 
 Uso (en un paso de GitHub Actions, con GH_TOKEN):
-    python3 .github/scripts/toca.py luz_datos.yml "4-7,12-16" [--maximo 2] [--vencida 8]
+    python3 .github/scripts/toca.py luz_datos.yml "4-7,12-16" [--maximo 2] [--vencida 8] [--vencida-noche 16]
 Escribe toca=true|false en $GITHUB_OUTPUT.
 """
 
@@ -85,9 +88,11 @@ def decidir(
     maximo: int | None = None,
     forzar: bool = False,
     vencida: float | None = None,
+    vencida_noche: float | None = None,
 ) -> tuple[bool, str]:
     """`hoy`: ejecuciones con éxito ese día en hora peninsular; `maximo`: tope diario (None, sin tope);
-    `vencida`: horas desde la última buena a partir de las que se corre aunque no haya ventana (None, nunca)."""
+    `vencida`: horas desde la última buena a partir de las que se corre aunque no haya ventana (None, nunca);
+    `vencida_noche`: lo mismo entre las 21:00 y las 04:59 (None, la misma que `vencida`)."""
     if evento == "workflow_dispatch" and forzar:
         return True, "a mano y forzada: siempre"
     if maximo is not None and hoy >= maximo:
@@ -98,8 +103,11 @@ def decidir(
         if ultima is None:
             return True, "no hay ninguna ejecución buena reciente"
         horas = (ahora - ultima).total_seconds() / 3600
-        if horas >= vencida:
-            return True, f"la última buena tiene {horas:.0f} h (vencida a las {vencida:g} h)"
+        limite = vencida
+        if vencida_noche is not None and (ahora.hour >= 21 or ahora.hour < 5):
+            limite = vencida_noche
+        if horas >= limite:
+            return True, f"la última buena tiene {horas:.0f} h (vencida a las {limite:g} h)"
     inicio = inicio_ventana(ahora, vs)
     if inicio is None:
         return False, f"{ahora:%H:%M} fuera de las ventanas"
@@ -112,6 +120,7 @@ def main() -> None:
     workflow, texto = sys.argv[1], sys.argv[2]
     maximo = int(sys.argv[sys.argv.index("--maximo") + 1]) if "--maximo" in sys.argv else None
     vencida = float(sys.argv[sys.argv.index("--vencida") + 1]) if "--vencida" in sys.argv else None
+    noche = float(sys.argv[sys.argv.index("--vencida-noche") + 1]) if "--vencida-noche" in sys.argv else None
     evento = os.environ.get("GITHUB_EVENT_NAME", "")
     forzar = os.environ.get("FORZAR", "").lower() == "true"
     ahora = datetime.now(MADRID)
@@ -119,7 +128,7 @@ def main() -> None:
     previas = buenas(workflow, desde=ahora - timedelta(hours=36))
     ultima = previas[0] if previas else None
     hoy = sum(1 for t in previas if t.astimezone(MADRID).date() == ahora.date())
-    toca, motivo = decidir(evento, ahora, ventanas(texto), ultima, hoy, maximo, forzar, vencida)
+    toca, motivo = decidir(evento, ahora, ventanas(texto), ultima, hoy, maximo, forzar, vencida, noche)
     print(f"¿Toca? {'sí' if toca else 'no'}: {motivo}")
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:
         f.write(f"toca={'true' if toca else 'false'}\n")
