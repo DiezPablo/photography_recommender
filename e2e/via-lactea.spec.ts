@@ -273,6 +273,9 @@ test.describe("sin JavaScript", () => {
     await expect(page.locator(".via-nivel")).toContainText("Se ve mal");
     await expect(page.getByText("Cielo más oscuro cerca:")).toBeVisible();
     const oscuro = page.locator("p", { hasText: "Cielo más oscuro cerca:" }).getByRole("link");
+    // el cielo no decide el cuándo: la noche mostrada no sale gris en el calendario
+    await page.locator(".via-calendario > summary").click();
+    await expect(page.locator(".noche-marcada").first()).not.toHaveClass(/noche-nada/);
     await expect(oscuro).toHaveAttribute("href", /\/luz\/via-lactea\?punto=.*&spot=/);
   });
 
@@ -313,8 +316,8 @@ test("la ficha de un spot y la vista Noche enlazan a la página con el punto", a
   await expect(page.getByRole("heading", { name: "Cómo se ve aquí" })).toBeVisible();
 });
 
-test("con JavaScript aparecen el mapa y «Dónde estoy»", async ({ page }) => {
+test("con JavaScript aparecen el mapa y «Usar mi ubicación»", async ({ page }) => {
   await page.goto("/luz/via-lactea");
-  await expect(page.getByRole("button", { name: "Dónde estoy" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "⌖ Usar mi ubicación" })).toBeVisible();
   await expect(page.locator(".via-mapa .leaflet-container, .via-mapa.leaflet-container")).toBeVisible();
 });

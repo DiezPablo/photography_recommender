@@ -15,7 +15,7 @@ import PuntoSelector from "@/features/vialactea/PuntoSelector";
 import { calendario, fraseNubes } from "@/features/vialactea/resumen";
 import { bortleDe } from "@/features/vialactea/rejilla";
 import Dibujo from "@/features/vialactea/Dibujo";
-import { otrasNoches, respuestaVia } from "@/features/vialactea/respuesta";
+import { nocheEnCurso, otrasNoches, respuestaVia } from "@/features/vialactea/respuesta";
 import { Calendario, OtrasNoches, PieRespuesta, SelectorNoche, Titular } from "@/features/vialactea/Vistas";
 import Aviso from "@/ui/Aviso";
 import { fechaLocal, zonaHoraria } from "@/lib/sol";
@@ -124,13 +124,14 @@ function Resultado({
   const clima = climaDe(cargarClima(), lat, lon);
   const enlaceObjeto = `/luz/alinear?astro=via&punto=${encodeURIComponent(`${lat.toFixed(4)}, ${lon.toFixed(4)}`)}`;
   const hoy = fechaLocal(new Date(), 0, lon);
+  const enCurso = nocheEnCurso(new Date(), lon);
   // la respuesta no depende del cielo (`v`): la luna, la noche cerrada y la altura del núcleo (o del relieve) la deciden
-  const r = respuestaVia(lat, lon, noche, tz, hz, hoy);
+  const r = respuestaVia(lat, lon, noche, tz, hz, enCurso);
   const d = r.fecha ? detalle(lat, lon, r.fecha, tz, hz) : null;
   const mes = r.fecha ? Number(r.fecha.slice(5, 7)) - 1 : null;
   const nube = mes !== null ? fraseNubes(clima?.noche[mes], mes) : null;
   const otras = r.fecha ? otrasNoches(lat, lon, r.fecha, mas, hz) : [];
-  const meses = calendario(lat, lon, hoy, v.nivel, hz);
+  const meses = calendario(lat, lon, enCurso, null, hz);
   return (
     <>
       {r.aviso && (
@@ -151,6 +152,7 @@ function Resultado({
             anterior={dia(r.fecha, -1)}
             siguiente={dia(r.fecha, 1)}
             pedida={!!noche}
+            hoy={enCurso}
           />
         )}
       </section>

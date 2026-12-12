@@ -69,7 +69,12 @@ export default function Dibujo({ r, tz, frase, hz }: { r: Resumen; tz: string; f
       {[puntos[0], puntos[2], puntos[1]].map((p, i) => {
         const px = x(p.h.az);
         const py = y(p.h.alt);
-        const ancla = px < 30 ? "start" : px > ANCHO - 30 ? "end" : "middle";
+        const xm = x(r.mejor.az);
+        // cerca de lo mejor, las horas de empezar y acabar se apartan a su lado; si coinciden en hora y sitio, una sola
+        const cerca = p !== puntos[1] && Math.abs(px - xm) < 44;
+        const repetida = p !== puntos[1] && Math.abs(px - xm) < 4 && hora10(p.h.t, tz) === hora10(r.mejor.t, tz);
+        const ancla = cerca ? (px <= xm ? "end" : "start") : px < 30 ? "start" : px > ANCHO - 30 ? "end" : "middle";
+        const dx = cerca ? (px <= xm ? -8 : 8) : 0;
         return (
           <g key={i}>
             <circle
@@ -78,9 +83,11 @@ export default function Dibujo({ r, tz, frase, hz }: { r: Resumen; tz: string; f
               cy={py}
               r={p.lleno ? 6 : 5}
             />
-            <text className="via-hora" x={px} y={py - 11} textAnchor={ancla}>
-              {hora10(p.h.t, tz)}
-            </text>
+            {!repetida && (
+              <text className="via-hora" x={px + dx} y={cerca ? py + 4 : py - 11} textAnchor={ancla}>
+                {hora10(p.h.t, tz)}
+              </text>
+            )}
           </g>
         );
       })}

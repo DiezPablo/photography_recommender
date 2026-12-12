@@ -15,6 +15,7 @@ import {
 } from "@/features/vialactea/noches";
 import { hora10 } from "@/features/vialactea/resumen";
 import { MESES } from "@/lib/fechas";
+import { fechaLocal } from "@/lib/sol";
 
 const PASO_MEJOR = 5 * 60e3;
 /** noches calculadas para buscar la próxima buena (30 días y, si no hay, hasta un año) */
@@ -73,7 +74,8 @@ export function resumenDe(lat: number, lon: number, n: Noche): Resumen | null {
   const fin = hito(lat, lon, tramo.fin);
   if (fin.alt > mejor.alt) mejor = fin;
   // la luna acota la ventana si molesta esa noche y estaba sobre el horizonte justo antes o justo después
-  const medio = new Date((tramo.ini.getTime() + tramo.fin.getTime()) / 2);
+  // la fase se mide en el mismo instante que `noche()` (medio de la ventana de mediodía a mediodía)
+  const medio = new Date(inicioVentana(n.fecha, lon) + 12 * 3600e3);
   let luna: Resumen["luna"] = null;
   if (Illumination(Body.Moon, medio).phase_fraction > LUNA_MAXIMA) {
     if (posicion("luna", lat, lon, new Date(tramo.ini.getTime() - 10 * 60e3)).alt > 0)
@@ -203,3 +205,7 @@ export function otrasNoches(lat: number, lon: number, desde: string, cuantas: nu
   }
   return buenas.length ? buenas : cortas;
 }
+
+/** La noche en curso (fecha de la tarde): pasada la medianoche sigue siendo la de ayer. */
+export const nocheEnCurso = (ahora: Date, lon: number): string =>
+  fechaLocal(new Date(ahora.getTime() - 12 * 3600e3), 0, lon);

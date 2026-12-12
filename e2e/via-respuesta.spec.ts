@@ -9,6 +9,7 @@ import {
   otrasNoches,
   proximaNoche,
   respuestaVia,
+  nocheEnCurso,
   resumenDe,
   rumboPalabras,
 } from "../src/features/vialactea/respuesta";
@@ -226,4 +227,18 @@ test("leerVia: noche, mas y cambiar; y la ubicación guardada solo si no hay pun
   });
   expect(conUbicacionGuardada(leerVia({ punto: "48.85, 2.29" }), "41.5,-5.7").lat).toBeNull();
   expect(conUbicacionGuardada(leerVia({}), "no es un punto").lat).toBeNull();
+});
+
+test("pasada la medianoche sigue siendo la noche de ayer", () => {
+  // 5-03-2027 a la 1:30 en Madrid (00:30 UTC): la noche en curso es la del 4
+  expect(nocheEnCurso(new Date("2027-03-05T00:30:00Z"), -3.7)).toBe("2027-03-04");
+  expect(nocheEnCurso(new Date("2027-03-05T20:00:00Z"), -3.7)).toBe("2027-03-05");
+  expect(nocheEnCurso(new Date("2027-03-05T00:30:00Z"), -17.8)).toBe("2027-03-04");
+});
+
+test("luna del 95 % pedida en La Palma: la luna lo tapa y salta a la noche siguiente buena", () => {
+  const r = respuestaVia(PALMA.lat, PALMA.lon, "2027-07-20", PALMA.tz, null, HOY);
+  expect(r.aviso).toMatch(/^Esa noche la luna \(95 %\) lo tapa/);
+  expect(r.fecha).toBe("2027-07-25");
+  expect(r.frase).toContain("domingo 25 de julio");
 });

@@ -125,12 +125,15 @@ export function SelectorNoche({
   anterior,
   siguiente,
   pedida,
+  hoy,
 }: {
   p: Punto;
   fecha: string;
   anterior: string;
   siguiente: string;
   pedida: boolean;
+  /** la noche en curso: no se ofrece «anterior» más atrás */
+  hoy: string;
 }) {
   return (
     <div className="via-selector-noche">
@@ -146,9 +149,11 @@ export function SelectorNoche({
         </button>
       </form>
       <p className="via-navegacion">
-        <Link href={urlVia({ ...p, noche: anterior })} rel="prev">
-          ‹ Noche anterior
-        </Link>
+        {anterior >= hoy && (
+          <Link href={urlVia({ ...p, noche: anterior })} rel="prev">
+            ‹ Noche anterior
+          </Link>
+        )}
         {pedida && <Link href={urlVia(p)}>La próxima noche buena</Link>}
         <Link href={urlVia({ ...p, noche: siguiente })} rel="next">
           Noche siguiente ›
