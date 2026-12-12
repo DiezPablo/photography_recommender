@@ -223,7 +223,8 @@ test.describe("sin JavaScript", () => {
     await expect(dibujo).toHaveAttribute("aria-label", (await frase.textContent())!);
     await expect(dibujo).toHaveAttribute("role", "img");
     await expect(dibujo.locator("circle")).toHaveCount(3);
-    await expect(dibujo.locator("text.via-hora")).toHaveCount(3);
+    // tres puntos; si lo mejor coincide con el final (misma hora y sitio) la hora se pinta una vez
+    expect(await dibujo.locator("text.via-hora").count()).toBeGreaterThanOrEqual(2);
     // la luna y la noche cerrada
     await expect(page.locator(".via-pie")).toContainText("Luna:");
     await expect(page.locator(".via-pie")).toContainText("Noche cerrada de");
