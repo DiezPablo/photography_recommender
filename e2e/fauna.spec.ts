@@ -13,7 +13,7 @@ test.describe("sin JavaScript", () => {
     const cuando = page.getByRole("navigation", { name: "¿Cuándo?" });
     await expect(cuando.getByRole("link")).toHaveText(["Hoy", "Este finde", "Este mes"]);
     await expect(cuando.locator("a[aria-current=page]")).toHaveText("Hoy");
-    await expect(page.locator(".carta")).toHaveCount(0);
+    await expect(page.locator(".panel-carta")).toHaveCount(0);
     await page.goto("/fauna?cuando=finde");
     await expect(cuando.locator("a[aria-current=page]")).toHaveText("Este finde");
     await expect(page.locator(".entradilla")).toContainText("este finde");
@@ -64,6 +64,26 @@ test("con JavaScript: «Cerca de mí» lleva a la lista de la ubicación y /faun
   expect(externas).toEqual([]);
 });
 
+test("con JavaScript: /fauna tiene el mapa común con los lugares numerados como la lista (031b)", async ({ page }) => {
+  await page.goto("/fauna?cuando=mes");
+  const filas = page.locator(".fila-lugar");
+  test.skip((await filas.count()) === 0, "sin lugares de fauna en los datos");
+  await page.locator(".mapa-caja").scrollIntoViewIfNeeded();
+  const mapa = page.locator(".mapa-caja[data-listo=si]");
+  await expect(mapa).toBeVisible({ timeout: 15000 });
+  await expect(mapa.locator(".leaflet-control-zoom")).toBeVisible();
+  await expect(mapa.getByRole("button", { name: "Nubes ahora" })).toBeVisible();
+  const ids = await filas.evaluateAll((e) => e.map((x) => x.getAttribute("data-lugar")));
+  for (const [i, id] of ids.entries()) {
+    const marcador = mapa.locator(`.marcador[data-lugar="${id}"]`);
+    await expect(marcador).toHaveText(String(i + 1).padStart(2, "0"));
+    await expect(filas.nth(i).locator(".fila-lugar-n")).toHaveText(String(i + 1).padStart(2, "0"));
+  }
+  // el marcador abre el lugar
+  await mapa.locator(`.marcador[data-lugar="${ids[0]}"]`).click();
+  await expect(page.locator(".leaflet-popup-content a")).toHaveAttribute("href", /\/fauna\/lugar\//);
+});
+
 const REDIRECCIONES: [string, RegExp][] = [
   [
     "/fauna?modo=aqui&lat=40.420&lon=-3.700&radio=10&fecha=2026-11-08",
@@ -86,7 +106,8 @@ for (const [desde, hacia] of REDIRECCIONES) {
 
 test("la carta funciona en /fauna/carta con sus parámetros", async ({ page }) => {
   await page.goto("/fauna/carta?mes=abril");
-  await expect(page.locator(".carta-mapa[data-listo=si]")).toBeVisible({ timeout: 15000 });
+  await page.locator(".mapa-caja").scrollIntoViewIfNeeded();
+  await expect(page.locator(".mapa-caja[data-listo=si]")).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole("button", { name: "abril" })).toHaveAttribute("aria-pressed", "true");
 });
 

@@ -463,7 +463,7 @@ código):
       `rasante_cerca` tiene 1 decimal; ninguna petición a un tercero la lleva (e2e que intercepta peticiones).
 - [ ] `/luz/via-lactea?punto=40.4168,-3.7038` contesta con una frase que tiene día, ventana, rumbo en palabras y
       grados, altura y «lo mejor», aunque el cielo sea «mal».
-- [ ] Ningún `useMapaBase(…, "ign")` ni `IGN_MTN` en `src/`; todos los mapas importan los marcadores comunes.
+- [x] Ningún `useMapaBase(…, "ign")` ni `IGN_MTN` en `src/`; todos los mapas importan los marcadores comunes (031b).
 - [ ] `e2e/escritorio.spec.ts` en verde en 1366, 1440, 1920 y Pixel 7, sin excepciones.
 - [ ] Los e2e que existen se adaptan; ninguno se salta (`test.skip`/`fixme` nuevos: cero).
 - [ ] Contraste AA y temas (claro, oscuro, rojo) siguen en verde (`contraste.spec.ts`, `tema.spec.ts`).
@@ -530,6 +530,11 @@ Orden: **031d1 primero** (prioridad alta, independiente; su ficha está con 031d
 - E2E a adaptar: `carta.spec.ts` (sin hoja arrastrable, panel + mapa, capa de fauna apagable), `fauna.spec.ts` (mapa
   en Dónde ir), `luz.spec.ts` y `luz-ficha.spec.ts` (marcadores comunes), `hides.spec.ts`, `via-lactea.spec.ts`
   (marcador del punto), `componentes.spec.ts`.
+- **Hecho (031b)**: criterios cumplidos: la carta conserva el estado en la URL y sus enlaces viejos redirigen; el número
+  del marcador de `/fauna` coincide con la fila (e2e); lince con la misma resolución de 10 km (e2e); carta con teclado
+  («las más altas»); sin hoja arrastrable; capa de fauna apagable. Además, de la revisión de 031a: `/zona?ccaa=` vacío
+  borra la zona, `ccaa` se valida antes de tocar cookies, `rasante_cerca` con `Secure` en HTTPS, y los `<details>` de
+  «Cerca de ti» y «Más» se cierran al navegar (con `aria-current` en «Más»). Capturas en `docs/diseno/031/despues/b/`.
 - Capturas «después»: `fauna`, `fauna-carta` (con y sin especie), `fauna-lugar`, `fauna-hides`, `luz`, `luz-spot`,
   `via-punto`, en los cuatro anchos.
 

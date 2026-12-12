@@ -12,6 +12,8 @@ import { resolverZona } from "@/features/consulta/portada";
 import { activoEn, activoEnMes, cargarEventos, fechaCorta, rutaEvento } from "@/features/eventos/datos";
 import FiltroFauna from "@/features/fauna/FiltroFauna";
 import FilaLugar from "@/features/fauna/FilaLugar";
+import MapaLugares from "@/features/fauna/MapaLugares";
+import MapaPlegable from "@/ui/mapa/MapaPlegable";
 import { redireccion } from "@/features/fauna/redirecciones";
 import { diasFinde } from "@/features/fauna/finde";
 import { listaCerca, listaLugares } from "@/features/fauna/lista";
@@ -58,67 +60,82 @@ export default async function DondeIrFauna({ searchParams }: Props) {
   const cuandoTexto = cuando === "finde" ? "este finde" : cuando === "mes" ? `en ${MESES[mes]}` : "hoy";
   const enlace = (c: Cuando) => `/fauna${c === "hoy" ? "" : `?cuando=${c}`}`;
   return (
-    <main className="dondeir-fauna" data-seccion="fauna">
-      <header className="portada-cabecera">
-        <h1>Dónde ir · Fauna</h1>
-        <nav className="cuando" aria-label="¿Cuándo?">
-          {CUANDO.map((c) => (
-            <Link key={c} href={enlace(c)} aria-current={c === cuando ? "page" : undefined}>
-              {TEXTO[c]}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <FiltroFauna comunidades={todas} cuando={cuando} cerca={!!cerca} zona={zona} />
-      <p className="entradilla">
-        Lugares {donde} con más fauna {cuandoTexto}, según lo que se registra cada {MESES[mes]} (GBIF y eBird).
-        {cuando === "finde" && (
-          <>
-            {" "}
-            <Link href="/fauna/aqui?modo=finde">Con la previsión del tiempo →</Link>
-          </>
-        )}
-      </p>
+    <main className="dondeir-fauna pagina-mapa" data-seccion="fauna">
+      <div className="columna">
+        <header className="portada-cabecera">
+          <h1>Dónde ir · Fauna</h1>
+          <nav className="cuando" aria-label="¿Cuándo?">
+            {CUANDO.map((c) => (
+              <Link key={c} href={enlace(c)} aria-current={c === cuando ? "page" : undefined}>
+                {TEXTO[c]}
+              </Link>
+            ))}
+          </nav>
+        </header>
+        <FiltroFauna comunidades={todas} cuando={cuando} cerca={!!cerca} zona={zona} />
+        <p className="entradilla">
+          Lugares {donde} con más fauna {cuandoTexto}, según lo que se registra cada {MESES[mes]} (GBIF y eBird).
+          {cuando === "finde" && (
+            <>
+              {" "}
+              <Link href="/fauna/aqui?modo=finde">Con la previsión del tiempo →</Link>
+            </>
+          )}
+        </p>
 
-      {fenomenos.length > 0 && (
-        <section aria-labelledby="fauna-marcha">
-          <h2 className="rotulo" id="fauna-marcha">
-            En marcha {cuandoTexto}
+        {fenomenos.length > 0 && (
+          <section aria-labelledby="fauna-marcha">
+            <h2 className="rotulo" id="fauna-marcha">
+              En marcha {cuandoTexto}
+            </h2>
+            <ul className="lista-fenomenos">
+              {fenomenos.slice(0, 6).map((e) => (
+                <li key={e.id}>
+                  <Link href={rutaEvento(e)}>{e.nombre}</Link>{" "}
+                  <small>
+                    hasta el {fechaCorta(e.hasta)}
+                    {e.ccaa && !zona ? ` · ${e.ccaa}` : ""}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section aria-labelledby="fauna-lugares">
+          <h2 className="rotulo" id="fauna-lugares">
+            Lugares
           </h2>
-          <ul className="lista-fenomenos">
-            {fenomenos.slice(0, 6).map((e) => (
-              <li key={e.id}>
-                <Link href={rutaEvento(e)}>{e.nombre}</Link>{" "}
-                <small>
-                  hasta el {fechaCorta(e.hasta)}
-                  {e.ccaa && !zona ? ` · ${e.ccaa}` : ""}
-                </small>
-              </li>
-            ))}
-          </ul>
+          {lugares.length ? (
+            <ol className="lista-lugares-fauna">
+              {lugares.map((f, i) => (
+                <FilaLugar key={f.l.id} fila={f} n={i + 1} mostrarZona={!zona && !cerca} />
+              ))}
+            </ol>
+          ) : (
+            <p className="nota-pie">
+              No hay lugares con datos {donde}. <Link href="/fauna">Prueba con toda España</Link>.
+            </p>
+          )}
         </section>
-      )}
 
-      <section aria-labelledby="fauna-lugares">
-        <h2 className="rotulo" id="fauna-lugares">
-          Lugares
-        </h2>
-        {lugares.length ? (
-          <ol className="lista-lugares-fauna">
-            {lugares.map((f, i) => (
-              <FilaLugar key={f.l.id} fila={f} n={i + 1} mostrarZona={!zona && !cerca} />
-            ))}
-          </ol>
-        ) : (
-          <p className="nota-pie">
-            No hay lugares con datos {donde}. <Link href="/fauna">Prueba con toda España</Link>.
-          </p>
-        )}
-      </section>
-
-      <p className="nota-pie">
-        <Link href="/fauna/carta">Por especie →</Link> · <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
-      </p>
+        <p className="nota-pie">
+          <Link href="/fauna/carta">Por especie →</Link> ·{" "}
+          <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
+        </p>
+      </div>
+      <MapaPlegable>
+        <MapaLugares
+          lugares={lugares.map((f) => ({
+            id: f.l.id,
+            nombre: f.l.n,
+            tipo: f.l.t,
+            lat: f.l.lat,
+            lon: f.l.lon,
+            nivel: f.nivel,
+          }))}
+        />
+      </MapaPlegable>
     </main>
   );
 }

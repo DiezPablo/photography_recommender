@@ -349,11 +349,8 @@
 }
 
 /* «Dónde ir» en fauna (spec 030j): la lista del servidor, sus filas y el filtro */
-.dondeir-fauna {
-  max-width: 620px;
-  margin: 0 auto;
-  padding: var(--e-4) var(--e-4) var(--e-7);
-  display: grid;
+.dondeir-fauna,
+.dondeir-fauna > .columna {
   gap: var(--e-4);
 }
 .dondeir-fauna h2.rotulo {
