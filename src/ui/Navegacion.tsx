@@ -1,127 +1,79 @@
 "use client";
-// Navegación por modos: «Luz» (paisaje y cielo) y «Fauna» (España). Un conmutador en la cabecera cambia de modo; el
-// menú de escritorio y la barra inferior del móvil enseñan solo las secciones del modo en el que estás. En la
-// portada (/) y en las páginas comunes (/fuentes) no hay modo elegido: solo el conmutador.
+// Navegación (spec 030c, G1): solo usa `usePathname`, que Next resuelve al prerenderizar, así que el conmutador, el
+// menú y la barra inferior salen en el HTML estático (sin JS). Con `useSearchParams` dentro de un Suspense, Next los
+// aplazaba al navegador. Por eso las secciones se distinguen por la ruta, nunca por la consulta.
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import {
-  IconoAmanecer,
-  IconoCalendario,
-  IconoCarta,
-  IconoHuella,
-  IconoInfo,
-  IconoLibro,
-  IconoLunaLlena,
-  IconoMarcador,
-  IconoPrismaticos,
-  IconoUbicacion,
-} from "@/ui/Iconos";
+import { usePathname } from "next/navigation";
+import { IconoAmanecer, IconoCalendario, IconoCarta, IconoMarcador, IconoMas, IconoNocheSeccion } from "@/ui/Iconos";
 
-type Activa = (ruta: string, q: URLSearchParams) => boolean;
 interface Seccion {
   href: string;
   texto: string;
-  corto?: string;
   Icono: (p: { size?: number }) => React.ReactElement;
-  activa: Activa;
-  movil?: boolean;
+  activa: (ruta: string) => boolean;
 }
-
+interface Extra {
+  href: string;
+  texto: string;
+}
 type Modo = "inicio" | "luz" | "fauna";
 const modoDe = (r: string): Modo => (r.startsWith("/luz") ? "luz" : r.startsWith("/fauna") ? "fauna" : "inicio");
-const modo = (q: URLSearchParams) => q.get("modo") ?? (q.has("lat") || q.has("zona") ? "aqui" : "inicio");
+const en = (r: string, ...prefijos: string[]) => prefijos.some((p) => r === p || r.startsWith(p + "/"));
+const esNoche = (r: string) =>
+  en(r, "/luz/noche", "/luz/via-lactea", "/luz/alinear") || /^\/luz\/dia\/\d+\/astro$/.test(r);
+const MAS_LUZ = ["/luz/mas", "/luz/alertas", "/luz/metodo"];
+const MAS_FAUNA = ["/fauna/mas", "/fauna/hides", "/fauna/rarezas", "/fauna/normas", "/fauna/aqui"];
 
+// «Más» es la cuarta sección de cada modo: la página /<modo>/mas y, en escritorio, un <details> con la lista.
 const LUZ: Seccion[] = [
   {
     href: "/luz",
     texto: "Hoy",
     Icono: IconoAmanecer,
-    activa: (r) => r === "/luz" || r.startsWith("/luz/dia") || r.startsWith("/luz/spot"),
-    movil: true,
+    activa: (r) => !esNoche(r) && !en(r, "/luz/calendario", "/luz/evento", "/luz/habitual", ...MAS_LUZ),
   },
+  { href: "/luz/noche", texto: "Noche", Icono: IconoNocheSeccion, activa: esNoche },
   {
     href: "/luz/calendario",
     texto: "Calendario",
     Icono: IconoCalendario,
-    activa: (r) => r.startsWith("/luz/calendario") || r.startsWith("/luz/evento"),
-    movil: true,
+    activa: (r) => en(r, "/luz/calendario", "/luz/evento", "/luz/habitual"),
   },
-  {
-    href: "/luz/alertas",
-    texto: "Avisos",
-    Icono: IconoMarcador,
-    activa: (r) => r.startsWith("/luz/alertas"),
-    movil: true,
-  },
-  {
-    href: "/luz/alinear",
-    texto: "Sobre un objeto",
-    Icono: IconoLunaLlena,
-    activa: (r) => r.startsWith("/luz/alinear"),
-  },
-  { href: "/luz/metodo", texto: "Método", Icono: IconoInfo, activa: (r) => r.startsWith("/luz/metodo"), movil: true },
+  { href: "/luz/mas", texto: "Más", Icono: IconoMas, activa: (r) => en(r, ...MAS_LUZ) },
+];
+const EXTRA_LUZ: Extra[] = [
+  { href: "/luz/alertas", texto: "Avisos en tu calendario" },
+  { href: "/luz/habitual", texto: "Lo habitual de cada mes" },
+  { href: "/plan", texto: "Plan de varios días" },
+  { href: "/luz/metodo", texto: "Cómo se puntúa" },
+  { href: "/fuentes", texto: "Fuentes y licencias" },
 ];
 
 const FAUNA: Seccion[] = [
-  {
-    href: "/fauna",
-    texto: "Mapa",
-    Icono: IconoCarta,
-    // la ficha de una especie se abre desde la carta: cuenta como «Mapa»
-    activa: (r, q) => r.startsWith("/fauna/especie") || (r === "/fauna" && modo(q) === "inicio"),
-    movil: true,
-  },
-  {
-    href: "/fauna?modo=aqui",
-    texto: "Cerca de mí",
-    corto: "Cerca",
-    Icono: IconoUbicacion,
-    activa: (r, q) => r.startsWith("/fauna/lugar") || (r === "/fauna" && modo(q) === "aqui"),
-    movil: true,
-  },
-  {
-    href: "/fauna?modo=finde",
-    texto: "Este finde",
-    corto: "Finde",
-    Icono: IconoCalendario,
-    activa: (r, q) => r === "/fauna" && modo(q) === "finde",
-    movil: true,
-  },
-  {
-    href: "/fauna/hides",
-    texto: "Hides",
-    Icono: IconoHuella,
-    activa: (r) => r.startsWith("/fauna/hides"),
-    movil: true,
-  },
-  {
-    href: "/fauna/rarezas",
-    texto: "Rarezas",
-    Icono: IconoPrismaticos,
-    activa: (r) => r.startsWith("/fauna/rarezas"),
-    movil: true,
-  },
-  // sin sitio en la barra del móvil (ya son cinco): allí se llega desde las fichas y desde los fenómenos
+  { href: "/fauna", texto: "Dónde ir", Icono: IconoMarcador, activa: (r) => r === "/fauna" || en(r, "/fauna/lugar") },
+  { href: "/fauna/carta", texto: "Mapa", Icono: IconoCarta, activa: (r) => en(r, "/fauna/carta", "/fauna/especie") },
   {
     href: "/fauna/calendario",
     texto: "Calendario",
     Icono: IconoCalendario,
-    activa: (r) => r.startsWith("/fauna/calendario") || r.startsWith("/fauna/evento"),
+    activa: (r) => en(r, "/fauna/calendario", "/fauna/evento"),
   },
-  { href: "/fauna/normas", texto: "Normas", Icono: IconoLibro, activa: (r) => r.startsWith("/fauna/normas") },
+  { href: "/fauna/mas", texto: "Más", Icono: IconoMas, activa: (r) => en(r, ...MAS_FAUNA) },
+];
+const EXTRA_FAUNA: Extra[] = [
+  { href: "/fauna/hides", texto: "Hides" },
+  { href: "/fauna/rarezas", texto: "Rarezas de la semana" },
+  { href: "/fauna/normas", texto: "Normas" },
+  { href: "/fauna/aqui", texto: "Qué veo aquí un día" },
+  { href: "/fuentes", texto: "Fuentes y licencias" },
 ];
 
 const SECCIONES: Record<Modo, Seccion[]> = { inicio: [], luz: LUZ, fauna: FAUNA };
-
-function useNav() {
-  const ruta = usePathname();
-  const q = useSearchParams();
-  return { ruta, q: new URLSearchParams(q?.toString() ?? ""), modo: modoDe(ruta) };
-}
+const EXTRAS: Record<Modo, Extra[]> = { inicio: [], luz: EXTRA_LUZ, fauna: EXTRA_FAUNA };
 
 /** Conmutador de modos, junto a la marca (también en el móvil). */
 export function Mundos() {
-  const { modo } = useNav();
+  const modo = modoDe(usePathname());
   return (
     <nav className="mundos" aria-label="Modo">
       <Link href="/luz" aria-current={modo === "luz" ? "page" : undefined}>
@@ -134,29 +86,44 @@ export function Mundos() {
   );
 }
 
+/** Menú de escritorio: tres secciones como enlaces y «Más» como <details> (funciona sin JS). */
 export function MenuPrincipal() {
-  const { ruta, q, modo } = useNav();
+  const ruta = usePathname();
+  const modo = modoDe(ruta);
+  const secciones = SECCIONES[modo];
+  if (!secciones.length) return null;
+  const mas = secciones[secciones.length - 1];
   return (
     <nav className="menu" aria-label="Principal">
-      {SECCIONES[modo].map((s) => (
-        <Link key={s.href} href={s.href} aria-current={s.activa(ruta, q) ? "page" : undefined}>
+      {secciones.slice(0, -1).map((s) => (
+        <Link key={s.href} href={s.href} aria-current={s.activa(ruta) ? "page" : undefined}>
           {s.texto}
         </Link>
       ))}
+      <details className="menu-mas" data-activa={mas.activa(ruta) || undefined}>
+        <summary>Más</summary>
+        <div className="menu-mas-lista">
+          {EXTRAS[modo].map((e) => (
+            <Link key={e.href} href={e.href}>
+              {e.texto}
+            </Link>
+          ))}
+        </div>
+      </details>
     </nav>
   );
 }
 
 export function BarraInferior() {
-  const { ruta, q, modo } = useNav();
-  const items = SECCIONES[modo].filter((s) => s.movil);
+  const ruta = usePathname();
+  const items = SECCIONES[modoDe(ruta)];
   if (!items.length) return null;
   return (
     <nav className="barra-inferior" aria-label="Secciones">
       {items.map((s) => (
-        <Link key={s.href} href={s.href} aria-current={s.activa(ruta, q) ? "page" : undefined}>
+        <Link key={s.href} href={s.href} aria-current={s.activa(ruta) ? "page" : undefined}>
           <s.Icono size={22} />
-          {s.corto ?? s.texto}
+          {s.texto}
         </Link>
       ))}
     </nav>

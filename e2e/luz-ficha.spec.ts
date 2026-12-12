@@ -186,7 +186,7 @@ test("sin JavaScript, «Ver en puntos» despliega el desglose que suma la nota",
   await t.locator("summary", { hasText: "Ver en puntos" }).click();
   await expect(t.locator("ul.desglose")).toBeVisible();
   const total = Number((await t.locator("ul.desglose .total .pts").innerText()).replace(",", "."));
-  const nota = Number((await t.locator(".cifra").first().innerText()).replace(",", "."));
+  const nota = Number((await t.locator(".cifra-num").first().innerText()).replace(",", "."));
   expect(total).toBeCloseTo(nota, 1);
   await ctx.close();
 });
@@ -227,4 +227,57 @@ test("capturas de la ficha y de /luz", async ({ page }, info) => {
   await page.locator(".ranking .fila").first().click();
   await page.locator("#d0-atardecer").scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-ficha.png` });
+});
+
+test("veredicto de la ficha: cifra, momento y mejor momento a la vista en 390×844; sin foto de fondo", async ({
+  browser,
+  baseURL,
+}, info) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto("/luz/dia/0/atardecer");
+  await page.locator(".ranking .fila").first().click();
+  const v = page.locator(".veredicto-caja");
+  await expect(v.locator(".cifra")).toBeInViewport();
+  await expect(v.locator("[data-v=titulo]")).toBeInViewport();
+  if ((await v.locator(".veredicto-hora .hora").count()) > 0)
+    await expect(v.locator(".veredicto-hora")).toBeInViewport();
+  // ninguna imagen de fondo bajo texto
+  const fondos = await page
+    .locator("main *")
+    .evaluateAll((els) => els.filter((e) => getComputedStyle(e).backgroundImage.includes("url(")).length);
+  expect(fondos).toBe(0);
+  // orden de los bloques
+  const ids = await page.locator("main h2[id]").evaluateAll((l) => l.map((e) => e.id));
+  const orden = ["f-otros", "f-acceso", "f-noche", "f-prevision", "f-mapa", "f-fotos"].filter((i) => ids.includes(i));
+  expect(ids.filter((i) => orden.includes(i))).toEqual(orden);
+  await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-ficha-veredicto-390.png` });
+  await ctx.close();
+});
+
+test("con JavaScript, entrar por #d1-atardecer pone el veredicto en «Atardecer de mañana»", async ({ page }) => {
+  await page.goto("/luz/dia/0/atardecer");
+  const href = await page.locator(".ranking .fila").first().getAttribute("href");
+  await page.goto(`${href!.split("#")[0]}#d1-atardecer`);
+  const tarjeta = page.locator("#d1-atardecer");
+  test.skip((await tarjeta.count()) === 0, "el spot no trae atardecer de mañana");
+  await expect(tarjeta).toBeVisible();
+  await expect(page.locator("[data-v=titulo]")).toHaveText("Atardecer de mañana");
+  // un fragmento que no es una tarjeta devuelve el veredicto a lo mejor de hoy
+  await page.evaluate(() => {
+    window.location.hash = "otro-sitio";
+  });
+  await expect(page.locator("[data-v=kicker]")).toHaveText("Lo mejor de hoy");
+  await expect(page.locator("[data-v=titulo]")).not.toHaveText("Atardecer de mañana");
+});
+
+test("la miniatura del veredicto es decorativa y lleva su crédito de Commons visible", async ({ page }) => {
+  await page.goto("/luz/dia/0/atardecer");
+  const href = await page.locator(".ranking .fila").first().getAttribute("href");
+  await page.goto(href!.split("#")[0]);
+  const foto = page.locator(".veredicto-foto");
+  test.skip((await foto.count()) === 0, "el primer spot del ranking no trae foto de Commons");
+  await expect(foto.locator("img")).toHaveAttribute("alt", "");
+  await expect(foto.locator("figcaption")).toContainText("©");
+  await expect(foto.locator("figcaption")).toBeVisible();
 });

@@ -11,10 +11,10 @@
   --carta-tinta-2: var(--texto-2);
   --carta-tinta-3: var(--texto-3);
   --carta-linea: var(--borde);
-  --carta-magenta: var(--c-fauna);
-  --carta-agua: #3e7fb3;
+  --carta-magenta: var(--fauna);
+  --carta-agua: var(--c-agua);
   --carta-sol: var(--sol);
-  --carta-sol-texto: #7a4410;
+  --carta-sol-texto: var(--sol-texto);
   --carta-filtro: saturate(0.55) contrast(0.96) brightness(1.03);
   --carta-ancho-panel: 400px;
   --carta-arriba: 64px;
@@ -28,14 +28,18 @@
   font-family: var(--f-cuerpo);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="claro"]) .carta {
-    --carta-sol-texto: #f6c58e;
+  :root:not([data-tema]):not(:has(.tema input:not([value="auto"]):checked)) .carta {
     --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
   }
 }
-:root[data-tema="oscuro"] .carta {
-  --carta-sol-texto: #f6c58e;
+:root[data-tema="oscuro"] .carta,
+:root:has(.tema input[value="oscuro"]:checked) .carta {
   --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
+}
+:root[data-tema="rojo"] .carta,
+:root:has(.tema input[value="rojo"]:checked) .carta {
+  --carta-agua: var(--texto-2);
+  --carta-filtro: var(--mapa-filtro);
 }
 
 .carta-mapa {
@@ -137,7 +141,7 @@
   margin: 0 0 8px;
   font: 600 16px/1.25 var(--f-cuerpo);
 }
-.carta .cifra {
+.carta .dato-mono {
   /* la .cifra general (02-base.css) es la nota grande de la portada: aquí, solo monoespaciada y del tamaño del texto */
   font: 400 0.93em/inherit var(--f-mono);
   font-variation-settings: normal;
@@ -316,7 +320,7 @@
 }
 .lista-mejores .muestra,
 .lista-mejores .cod,
-.lista-sube .cifra {
+.lista-sube .dato-mono {
   color: var(--carta-tinta-3);
   font-size: 13px;
 }
@@ -429,7 +433,7 @@
   font-weight: 600;
   padding: 6px 0 2px;
 }
-.tabla-celda caption .cifra {
+.tabla-celda caption .dato-mono {
   font-weight: 400;
 }
 .tabla-celda[data-fiabilidad="poca"] tbody,
@@ -465,7 +469,7 @@
   padding: 3px 0;
   break-inside: avoid;
 }
-.lista-recientes .cifra {
+.lista-recientes .dato-mono {
   color: var(--carta-tinta-3);
   font-size: 12px;
 }
@@ -531,16 +535,16 @@
   bottom: 0;
 }
 .cielo-noche {
-  background: #1b2433;
+  background: var(--cielo-noche);
 }
 .cielo-azul {
-  background: #3f5f93;
+  background: var(--cielo-azul);
 }
 .cielo-dorada {
-  background: #e7a446;
+  background: var(--cielo-dorada);
 }
 .cielo-dia {
-  background: #cfe0ee;
+  background: var(--cielo-dia);
 }
 .franja-cielo .marca-sol {
   width: 2px;
@@ -612,7 +616,7 @@
     border-top: 1px solid var(--carta-linea);
     border-radius: 4px 4px 0 0;
     background: var(--carta-papel);
-    box-shadow: 0 -6px 20px rgb(0 0 0 / 0.14);
+    box-shadow: var(--sombra-alta);
     padding: 4px 16px 24px;
     gap: 16px;
     transition: max-height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);

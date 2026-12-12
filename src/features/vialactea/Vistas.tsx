@@ -4,7 +4,7 @@ import { rumboTexto } from "@/features/alinear/calculo";
 import type { OscuroCerca } from "@/features/vialactea/oscuro";
 import type { Nivel, Valoracion } from "@/features/vialactea/cielo";
 import { urlVia } from "@/features/vialactea/consulta";
-import type { ColorNoche, DetalleNoche, Hito } from "@/features/vialactea/noches";
+import type { DetalleNoche, Hito } from "@/features/vialactea/noches";
 import {
   type MesCalendario,
   bloquesSinNoches,
@@ -12,7 +12,13 @@ import {
   fraseVentana,
   type Ventana,
 } from "@/features/vialactea/resumen";
-import { MESES } from "@/lib/fechas";
+import { escalaCielo } from "@/features/escala";
+import type { Estado, FilaPorQue } from "@/features/spots/ficha";
+import { TEXTO_ESTADO } from "@/features/spots/ficha";
+import ListaPorQue from "@/features/spots/componentes/PorQue";
+import CalendarioNoches, { type MesNoches } from "@/ui/CalendarioNoches";
+import Escala from "@/ui/Escala";
+import { IconoAmanecer, IconoAtardecer, IconoLuna, IconoTodo } from "@/ui/Iconos";
 
 type Punto = { lat: number; lon: number; spot?: string };
 const hhmm = (t: Date, tz: string) =>
@@ -36,18 +42,38 @@ export function OscuroCercaLinea({ o }: { o: OscuroCerca }) {
   );
 }
 
+const ESTADO_SIGNO: Record<"✓" | "~" | "✗", Estado> = { "✓": "bien", "~": "regular", "✗": "mal" };
+const ORDEN: Estado[] = ["mal", "regular", "bien"];
+const RECUENTO: Record<Estado, string> = { mal: "en contra", regular: "regular", bien: "a favor" };
+const NIVEL = { "muy bien": 4, bien: 3, regular: 2, mal: 1 } as const;
+
+/** Los motivos del cielo (cielo, cúpula, relieve) como filas de «Por qué» ordenadas de peor a mejor. */
+function filasMotivos(v: Valoracion): { filas: FilaPorQue[]; resumen: string } {
+  const filas = v.motivos
+    .map((m) => ({
+      estado: ESTADO_SIGNO[m.signo],
+      textoEstado: TEXTO_ESTADO[ESTADO_SIGNO[m.signo]],
+      nombre: m.texto,
+      valor: null,
+    }))
+    .sort((a, b) => ORDEN.indexOf(a.estado) - ORDEN.indexOf(b.estado));
+  const resumen = ORDEN.map((e) => [filas.filter((f) => f.estado === e).length, RECUENTO[e]] as const)
+    .filter(([n]) => n > 0)
+    .map(([n, t]) => `${n} ${t}`)
+    .join(" · ");
+  return { filas, resumen };
+}
+
 export function Titular({ v, oscuro, nivelTexto }: { v: Valoracion; oscuro: OscuroCerca | null; nivelTexto: string }) {
+  const { filas, resumen } = filasMotivos(v);
   return (
     <section className="dia-plan" aria-labelledby="via-aqui">
       <h2 id="via-aqui">Cómo se ve aquí</h2>
-      <p className={`via-nivel via-nivel-${(v.nivel ?? "sin").replace(" ", "-")}`}>{nivelTexto}</p>
-      <ul className="via-motivos">
-        {v.motivos.map((m) => (
-          <li key={m.texto}>
-            <b aria-hidden="true">{m.signo}</b> {m.texto}
-          </li>
-        ))}
-      </ul>
+      <p className={`via-nivel via-nivel-${(v.nivel ?? "sin").replace(" ", "-")}`}>
+        {v.nivel && <Escala peldano={escalaCielo(NIVEL[v.nivel])} palabra={false} />}
+        <span>{nivelTexto}</span>
+      </p>
+      <ListaPorQue filas={filas} resumen={resumen} titulo="Por qué" />
       {oscuro && <OscuroCercaLinea o={oscuro} />}
     </section>
   );
@@ -90,70 +116,33 @@ export function Ventanas({
   );
 }
 
-const SIMBOLO: Record<ColorNoche, string> = { verde: "✓", amarillo: "~", gris: "–" };
 const TEXTO_CLASE = { buena: "noche buena", corta: "noche corta", nada: "sin noche útil" } as const;
+const ESTADO = { verde: "buena", amarillo: "corta", gris: "nada" } as const;
 
-export function Calendario({ meses, nubes, p }: { meses: MesCalendario[]; nubes: (number | null)[] | null; p: Punto }) {
-  const bloques = bloquesSinNoches(meses);
-  return (
-    <section className="dia-plan" aria-labelledby="via-calendario">
-      <h2 id="via-calendario">Los próximos doce meses</h2>
-      <p className="nota-pie via-leyenda">
-        <span className="via-celda via-verde" aria-hidden="true">
-          ✓
-        </span>{" "}
-        buena ·{" "}
-        <span className="via-celda via-amarillo" aria-hidden="true">
-          ~
-        </span>{" "}
-        corta o regular ·{" "}
-        <span className="via-celda via-gris" aria-hidden="true">
-          –
-        </span>{" "}
-        sin noche útil o cielo malo. Cada casilla es la noche que empieza esa tarde.
-      </p>
-      {bloques.map((b) => (
-        <p key={b} className="via-sin-noches">
-          {b}.
-        </p>
-      ))}
-      {meses
-        .filter((m) => !m.sinNoches)
-        .map((m) => {
-          const primero = (new Date(Date.UTC(m.anio, m.mes, 1)).getUTCDay() + 6) % 7;
-          const nube = fraseNubes(nubes?.[m.mes], m.mes);
-          return (
-            <div key={`${m.anio}-${m.mes}`} className="via-mes">
-              <h3>
-                {MESES[m.mes]} {m.anio}
-              </h3>
-              {nube && <p className="via-nubes">{nube}.</p>}
-              <div className="via-rejilla" role="list">
-                {m.dias.map((d, i) => {
-                  const dia = i + 1;
-                  return (
-                    <Link
-                      key={d.noche.fecha}
-                      role="listitem"
-                      href={urlVia({ ...p, noche: d.noche.fecha })}
-                      className={`via-celda via-${d.color}`}
-                      style={i === 0 ? { gridColumnStart: primero + 1 } : undefined}
-                      aria-label={`${dia} de ${MESES[m.mes]}: ${TEXTO_CLASE[d.noche.clase]}${d.noche.minutos ? `, ${d.noche.minutos} minutos útiles` : ""}`}
-                      title={`${TEXTO_CLASE[d.noche.clase]}${d.noche.minutos ? ` · ${d.noche.minutos} min` : ""}`}
-                    >
-                      <span className="via-dia">{dia}</span>
-                      <span className="via-simbolo" aria-hidden="true">
-                        {SIMBOLO[d.color]}
-                      </span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-    </section>
-  );
+export function Calendario({
+  meses,
+  nubes,
+  p,
+  hoy,
+}: {
+  meses: MesCalendario[];
+  nubes: (number | null)[] | null;
+  p: Punto;
+  hoy: string;
+}) {
+  const datos: MesNoches[] = meses.map((m) => ({
+    mes: m.mes,
+    anio: m.anio,
+    vacio: m.sinNoches,
+    nube: fraseNubes(nubes?.[m.mes], m.mes),
+    dias: m.dias.map((d) => ({
+      fecha: d.noche.fecha,
+      estado: ESTADO[d.color],
+      texto: `${TEXTO_CLASE[d.noche.clase]}${d.noche.minutos ? `, ${d.noche.minutos} minutos útiles` : ""}`,
+      href: urlVia({ ...p, noche: d.noche.fecha }),
+    })),
+  }));
+  return <CalendarioNoches meses={datos} hoy={hoy} avisos={bloquesSinNoches(meses)} />;
 }
 
 const grados = (h: Hito) => `${Math.round(h.alt)}° de altura, mirando al ${rumboTexto(h.az)}, ${Math.round(h.az)}°`;
@@ -185,20 +174,22 @@ export function Detalle({
         {d.aparece && d.maximo && d.deja ? (
           <>
             <li>
-              Aparece el núcleo a las {hhmm(d.aparece.t, tz)}: {grados(d.aparece)}.
+              <IconoAmanecer size={16} /> Aparece el núcleo a las {hhmm(d.aparece.t, tz)}: {grados(d.aparece)}.
             </li>
             <li>
-              Más alto a las {hhmm(d.maximo.t, tz)}: {grados(d.maximo)}.
+              <IconoTodo size={16} /> Más alto a las {hhmm(d.maximo.t, tz)}: {grados(d.maximo)}.
             </li>
             <li>
-              Deja de servir a las {hhmm(d.deja.t, tz)} ({d.deja.motivo === "amanece" ? "amanece" : "se oculta"}):{" "}
-              {grados(d.deja)}.
+              <IconoAtardecer size={16} /> Deja de servir a las {hhmm(d.deja.t, tz)} (
+              {d.deja.motivo === "amanece" ? "amanece" : "se oculta"}): {grados(d.deja)}.
             </li>
           </>
         ) : (
           <li>El núcleo no sale por encima de 10° (o del relieve) esa noche.</li>
         )}
-        <li>La luna {d.luna}.</li>
+        <li>
+          <IconoLuna size={16} /> La luna {d.luna}.
+        </li>
         <li>
           {d.noche.tramos.length
             ? `Horas útiles: ${d.noche.tramos.map((t) => `de ${hhmm(t.ini, tz)} a ${hhmm(t.fin, tz)}`).join(" y ")} (${d.noche.minutos} min).`

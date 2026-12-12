@@ -282,7 +282,7 @@ export default function FindeEspana({ hoy, fenomenos }: { hoy: string; fenomenos
                     </ul>
                     <p>
                       <Link
-                        href={`/fauna?lat=${l.lat}&lon=${l.lon}&radio=5&fecha=${dia}&lugar=${encodeURIComponent(l.n)}`}
+                        href={`/fauna/aqui?lat=${l.lat}&lon=${l.lon}&radio=5&fecha=${dia}&lugar=${encodeURIComponent(l.n)}`}
                       >
                         Especies, luz y franjas ese día →
                       </Link>{" "}

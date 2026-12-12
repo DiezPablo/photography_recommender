@@ -1,0 +1,194 @@
+/* Componentes base del sistema de diseño (spec 030b): Escala, Cifra, Aviso, TarjetaSeccion.
+   Valores y usos en docs/diseno/sistema.md. Solo tokens; nada de colores sueltos. */
+
+.n-1 {
+  --color-nota: var(--nivel-1);
+}
+.n-2 {
+  --color-nota: var(--nivel-2);
+}
+.n-3 {
+  --color-nota: var(--nivel-3);
+}
+.n-4 {
+  --color-nota: var(--nivel-4);
+}
+
+/* Escala: cuatro barras de altura creciente y la palabra */
+.escala {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: var(--e-2);
+  line-height: 1;
+}
+.escala-barras {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+.escala-barras i {
+  display: block;
+  width: 5px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-nota);
+  background: transparent;
+  forced-color-adjust: none;
+}
+.escala-barras i:nth-child(1) {
+  height: 7px;
+}
+.escala-barras i:nth-child(2) {
+  height: 10px;
+}
+.escala-barras i:nth-child(3) {
+  height: 13px;
+}
+.escala-barras i:nth-child(4) {
+  height: 16px;
+}
+.escala-barras i.on {
+  background: var(--color-nota);
+}
+.escala-palabra {
+  font-size: var(--t-pequeno, 0.875rem);
+  font-weight: 650;
+  color: var(--color-nota);
+}
+.escala-s .escala-barras i {
+  width: 3px;
+}
+.escala-s .escala-barras i:nth-child(1) {
+  height: 4px;
+}
+.escala-s .escala-barras i:nth-child(2) {
+  height: 6px;
+}
+.escala-s .escala-barras i:nth-child(3) {
+  height: 8px;
+}
+.escala-s .escala-barras i:nth-child(4) {
+  height: 10px;
+}
+@media (forced-colors: active) {
+  .escala-barras i {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .escala-barras i.on {
+    background: CanvasText;
+  }
+  .escala-palabra {
+    color: CanvasText;
+  }
+}
+
+/* Cifra: número en la tinta del peldaño + Escala debajo */
+.cifra {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e-1);
+  color: var(--color-nota);
+}
+.cifra-num {
+  font-family: var(--f-cuerpo);
+  font-variation-settings: "wdth" 72;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cifra-num small {
+  font-size: 0.5em;
+  margin-left: 0.1em;
+  letter-spacing: 0;
+}
+.cifra-tarjeta .cifra-num {
+  font-size: var(--t-cifra-grande, 2.75rem);
+}
+.cifra-veredicto .cifra-num {
+  font-size: var(--t-cifra-enorme, clamp(3.5rem, 11vw, 5rem));
+  letter-spacing: -0.04em;
+}
+.cifra-sub {
+  font-size: var(--t-pequeno, 0.875rem);
+  color: var(--texto-2);
+}
+.sin-cifra {
+  font: 700 var(--t-cifra, 1.75rem) / 0.9 var(--f-cuerpo);
+  color: var(--texto-3);
+}
+
+/* Aviso: borde izquierdo de 3 px + icono por tipo */
+.aviso-caja {
+  display: flex;
+  gap: var(--e-3);
+  align-items: flex-start;
+  margin: var(--e-3) 0;
+  padding: var(--e-2) var(--e-3);
+  border-left: 3px solid var(--aviso);
+  background: var(--superficie-2);
+  border-radius: 0 var(--radio, 4px) var(--radio, 4px) 0;
+}
+.aviso-icono {
+  flex: none;
+  color: var(--aviso);
+  display: inline-flex;
+  padding-top: 2px;
+}
+.aviso-texto {
+  min-width: 0;
+}
+.aviso-info {
+  border-left-color: var(--borde-control);
+}
+.aviso-info .aviso-icono {
+  color: var(--texto-2);
+}
+.aviso-protegido {
+  border-left-color: var(--estado-bien);
+}
+.aviso-protegido .aviso-icono {
+  color: var(--estado-bien);
+}
+
+/* TarjetaSeccion: enlace-bloque con icono, título y una línea */
+.tarjeta-seccion {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 64px;
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio, 4px);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+}
+.tarjeta-seccion-icono,
+.tarjeta-seccion-flecha {
+  flex: none;
+  display: inline-flex;
+}
+.tarjeta-seccion-icono svg {
+  width: 28px;
+  height: 28px;
+}
+.tarjeta-seccion-txt {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.tarjeta-seccion-txt b {
+  font-size: var(--t-seccion, 1.25rem);
+  font-weight: 650;
+}
+.tarjeta-seccion-txt small {
+  font-size: var(--t-pequeno, 0.875rem);
+  color: var(--texto-2);
+}
+.tarjeta-seccion:hover {
+  background: var(--superficie-2);
+}

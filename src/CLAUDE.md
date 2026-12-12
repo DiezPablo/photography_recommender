@@ -1,7 +1,7 @@
 # src/ — web (Next.js 16, App Router)
 
 - `app/`: rutas finas; la lógica va en `features/`.
-  - `/` portada «¿cuándo tienes tiempo?» (spec 004) con el formulario de la consulta común; `/buscar`: la
+  - `/` portada «¿cuándo tienes tiempo?» (spec 030e, dinámica: lee la cookie `rasante_ccaa`; `?cuando=finde`); `/buscar`: la
     consulta en la URL (`cuando`, `que`, `momento`, `ccaa` o `lat`/`lon`/`km`; spec 012, `features/consulta`). `/plan`: plan de
     varios días (spec 016, `features/plan`). `/fuentes`: fuentes y licencias de los dos modos
     (la lista está en `lib/fuentes.ts`; al añadir una fuente, añádela ahí y en `docs/datos/fuentes.md`).
@@ -10,7 +10,8 @@
     `/luz/alertas` (un `.ics` nacional; los de comunidad redirigen a él), `/luz/metodo`, `/luz/alinear` (la luna
     llena o el núcleo de la Vía Láctea sobre un objeto, specs 025 y 026, `features/alinear`, con `astronomy-engine`
     en el servidor).
-  - `/fauna/**`: carta por cuadrícula (`/fauna`; `?modo=aqui|finde`), `/fauna/lugar/[id]`,
+  - `/fauna/**`: «Dónde ir» (`/fauna`, lista del servidor, `?cuando=hoy|finde|mes`, `?ccaa=`, `?cerca=lat,lon`; spec 030j),
+    carta por cuadrícula (`/fauna/carta`), «qué veo aquí» (`/fauna/aqui`, cliente), `/fauna/lugar/[id]`,
     `/fauna/especie/[clave]`, `/fauna/evento/[id]` (un fenómeno con sus lugares, `berrea`, o la ficha de uno, `berrea-monfrague`; spec 014),
     `/fauna/calendario`,
     `/fauna/hides`, `/fauna/rarezas`, `/fauna/normas` y sus rutas JSON.
@@ -32,6 +33,10 @@ navegador va a `public/datos`. `SIN_DESCARGA=1` usa la salida local del pipeline
 Generación: casi todo en el build. Fichas de spot fuera del top 60 del día y lugares y especies de fauna van
 por ISR con sus `.gz` en la función (`outputFileTracingIncludes` en
 `next.config.ts`). Vercel: 1 GB por build y 30 días de despliegues (decisión 0002): vigila tamaño y número.
+
+`npm run build:prueba` hace una segunda build (`.next-prueba`, segundo servidor en el puerto 3101) con
+`RASANTE_PRUEBA_NOCHE=1`: `lib/prueba.ts` añade a los datos los sitios de noche de `e2e/datos-prueba/` para las
+e2e de `e2e/noche-sitios.spec.ts` (spec 028c). No cambia nada en producción.
 
 Pruebas visibles con Playwright (móvil y escritorio, capturas en `capturas/`); en el contenedor sirve en la IP
 de la máquina (ver `playwright.config.ts`).

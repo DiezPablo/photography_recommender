@@ -36,7 +36,7 @@ test("sin errores en las páginas principales", async ({ page }) => {
 });
 
 test("fauna en España: luz, tiempo y especies (o aviso sin datos)", async ({ page }) => {
-  await page.goto("/fauna?zona=gallocanta&fecha=2026-11-08");
+  await page.goto("/fauna/aqui?zona=gallocanta&fecha=2026-11-08");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cerca de mí");
   await expect(page.locator(".resumen-dia")).toContainText("Mejor momento");
   // la luz y el tiempo por horas van plegados debajo
@@ -49,7 +49,7 @@ test("fauna en España: luz, tiempo y especies (o aviso sin datos)", async ({ pa
 
 test("«Buscar especie» de España lleva a la carta con la especie y el mes (D8)", async ({ page }) => {
   await page.goto("/fauna?modo=donde&k=2474950&mes=10");
-  await expect(page).toHaveURL(/\/fauna\?especie=2474950&mes=noviembre$/);
+  await expect(page).toHaveURL(/\/fauna\/carta\?especie=2474950&mes=noviembre$/);
 });
 
 test("fauna en España: buscar un lugar y lugares cerca", async ({ page, request }) => {
@@ -59,7 +59,7 @@ test("fauna en España: buscar un lugar y lugares cerca", async ({ page, request
   // de más cerca a más lejos; la actividad de eBird (spec 021) elige el punto de cada cuadrícula, no el orden
   expect(cerca.lugares.map((l) => l.km)).toEqual(cerca.lugares.map((l) => l.km).sort((x, y) => x - y));
   for (const l of cerca.lugares) if (l.listas7 !== undefined) expect(l.listas7).toBeGreaterThan(0);
-  await page.goto("/fauna?lat=40.420&lon=-3.700&radio=10&fecha=2026-11-08");
+  await page.goto("/fauna/aqui?lat=40.420&lon=-3.700&radio=10&fecha=2026-11-08");
   if (!cerca.lugares.length) return; // sin lugares publicados aún
   await expect(page.locator(".cerca-de-aqui summary")).toContainText("lugares para ver fauna");
   const nombre = cerca.lugares[0].n;
@@ -84,7 +84,7 @@ test("fauna en España: lugar que no existe da 404", async ({ request }) => {
 });
 
 test("fauna en España: este finde cerca", async ({ page }) => {
-  await page.goto("/fauna?modo=finde&lat=37.390&lon=-5.990&lugar=Sevilla&km=50");
+  await page.goto("/fauna/aqui?modo=finde&lat=37.390&lon=-5.990&lugar=Sevilla&km=50");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este finde");
   await expect(page.locator(".lista-finde li, .nota-pie").first()).toBeVisible({ timeout: 20000 });
 });
@@ -138,7 +138,7 @@ test("navegación por modos: el conmutador y el menú cambian con la sección", 
   await expect(
     page
       .locator(".barra-inferior a, .menu a")
-      .filter({ hasText: /Finde|Este finde/ })
+      .filter({ hasText: /Dónde ir/ })
       .first(),
   ).toBeAttached();
   await page.locator(".mundos a", { hasText: "Luz" }).click();
@@ -164,9 +164,9 @@ test("safaris retirados de esta versión: sus páginas llevan a la portada y sus
     await expect(page).toHaveURL(/^https?:\/\/[^/]+\/(\?.*)?$/);
     await expect(page.locator("h1")).toHaveText("¿Cuándo tienes tiempo?");
   }
-  // la carta de fauna tuvo /fauna/mapa y /fauna/especie: no se confunden con las de safaris
-  await page.goto("/fauna/mapa");
-  await expect(page).toHaveURL(/\/fauna$/);
+  // la carta de fauna tuvo /fauna/carta y /fauna/especie: no se confunden con las de safaris
+  await page.goto("/fauna/carta");
+  await expect(page).toHaveURL(/\/fauna\/carta$/);
   for (const f of ["/migracion.ics", "/recientes.xml", "/buscar.json", "/datos/safaris_indice.json"])
     expect((await request.get(f)).status()).toBe(404);
   // ni la cabecera ni el pie enlazan ya a los safaris
@@ -234,38 +234,24 @@ test("calendario de fauna: los fenómenos de cada mes, de una sola lista (spec 0
   await expect(page.locator('main a[href*="wikipedia.org/wiki/Grus_grus"]')).toHaveCount(1);
 });
 
-test("portada: ¿cuándo tienes tiempo? Hoy, este finde y más adelante (spec 004)", async ({ page }) => {
+test("portada: ¿cuándo tienes tiempo? responde de entrada (spec 030e)", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Cuándo tienes tiempo?");
-  await expect(page.locator(".momento h2")).toHaveText(["Hoy", "Este finde", "Más adelante"]);
-  // cada momento lleva a Luz y a Fauna
-  await expect(
-    page
-      .locator("#m-hoy")
-      .locator("..")
-      .getByRole("link", { name: /fauna veo cerca/ }),
-  ).toHaveAttribute("href", "/fauna?modo=aqui");
-  await expect(
-    page
-      .locator("#m-finde")
-      .locator("..")
-      .getByRole("link", { name: /fauna para el finde/ }),
-  ).toHaveAttribute("href", "/fauna?modo=finde");
-  await expect(
-    page
-      .locator("#m-luego")
-      .locator("..")
-      .getByRole("link", { name: /Calendario de fauna/ }),
-  ).toBeVisible();
-  // con previsión publicada, arriba manda el mejor plan de hoy, que lleva a su ficha
-  const hoy = page.locator(".portada-hoy");
-  if (await hoy.count()) {
-    await hoy.click();
+  const cuando = page.getByRole("navigation", { name: "¿Cuándo?" });
+  await expect(cuando.getByRole("link")).toHaveText(["Hoy", "Este finde", "Otra fecha", "Varios días"]);
+  await expect(cuando.locator("a[aria-current=page]")).toHaveText("Hoy");
+  await expect(cuando.getByRole("link", { name: "Otra fecha" })).toHaveAttribute("href", "/buscar");
+  await expect(cuando.getByRole("link", { name: "Varios días" })).toHaveAttribute("href", "/plan");
+  await expect(page.getByRole("link", { name: "→ Dónde ir en fauna" })).toHaveAttribute("href", "/fauna");
+  // con previsión publicada, la tarjeta de luz lleva a la ficha del spot
+  const tarjeta = page.locator(".inicio-luz .tarjeta-plan");
+  if (await tarjeta.count()) {
+    await tarjeta.click();
     await expect(page).toHaveURL(/\/luz\/spot\//);
   }
 });
 
-test("web instalable y modo noche (spec 004)", async ({ page, request }) => {
+test("web instalable (spec 004)", async ({ request }) => {
   const m = (await (await request.get("/manifest.webmanifest")).json()) as {
     short_name: string;
     display: string;
@@ -275,18 +261,6 @@ test("web instalable y modo noche (spec 004)", async ({ page, request }) => {
   expect(m.display).toBe("standalone");
   for (const i of m.icons) expect((await request.get(i.src)).ok()).toBeTruthy();
   expect(m.icons.some((i) => i.purpose === "maskable")).toBeTruthy();
-  // el conmutador fija el tema, lo recuerda al recargar y se puede volver
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
-  const boton = page.getByRole("button", { name: "Pasar a modo noche" });
-  await boton.click();
-  await expect(page.locator("html")).toHaveAttribute("data-tema", "oscuro");
-  const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-tema", "oscuro");
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(fondo);
-  await page.getByRole("button", { name: "Pasar a modo día" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
 });
 
 test("los dos catálogos enlazados: luz cerca de un lugar de fauna y fauna cerca de un spot (spec 010)", async ({
@@ -301,6 +275,7 @@ test("los dos catálogos enlazados: luz cerca de un lugar de fauna y fauna cerca
   await expect(luz.locator("li").first()).toContainText(/a [\d,.]+ km/);
   // y de vuelta: el spot enlaza a la fauna de su alrededor
   await page.goto(href!);
+  await page.locator(".ficha-cerca > summary").click(); // «Cerca de aquí» va plegado (030h)
   const fauna = page.locator(".fauna-cerca");
   await expect(fauna).toBeVisible();
   await expect(fauna.locator('a[href^="/fauna/lugar/"]').first()).toBeVisible();
@@ -310,10 +285,10 @@ test("consulta común: cuándo, dónde y qué en la URL, con pestañas y sin Jav
   browser,
   baseURL,
 }) => {
-  // sin JavaScript: el formulario de la portada lleva a /buscar y la URL reproduce el resultado
+  // sin JavaScript: el formulario de /buscar vuelve a /buscar y la URL reproduce el resultado
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
-  await page.goto("/");
+  await page.goto("/buscar");
   const form = page.locator("form.consulta").first();
   await form.locator("select[name=ccaa]").selectOption("Comunidad de Madrid");
   await form.getByRole("button", { name: "Buscar" }).click();
@@ -348,8 +323,8 @@ test("plan de varios días: Asturias en octubre da por día luz, fauna y lo que 
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await page.getByRole("link", { name: "Un plan de varios días" }).click();
-  await expect(page).toHaveURL(/\/plan\?/);
+  await page.getByRole("link", { name: "Varios días" }).click();
+  await expect(page).toHaveURL(/\/plan$/);
   await page.goto("/plan?ccaa=Principado+de+Asturias&cuando=octubre&dias=3");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("3 días en octubre");
   const dias = page.locator(".dia-plan");
@@ -370,5 +345,35 @@ test("plan de varios días: Asturias en octubre da por día luz, fauna y lo que 
   await page.getByRole("button", { name: "Hacer el plan" }).click();
   await expect(page.locator(".dia-plan")).toHaveCount(2);
   expect(new URL(page.url()).searchParams.get("ccaa")).toBe("Principado de Asturias");
+  await ctx.close();
+});
+
+test("buscar: con consulta el formulario va plegado tras «Cambiar»; sin consulta, abierto (030k)", async ({
+  browser,
+  baseURL,
+}) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/buscar");
+  await expect(page.locator("details.cambiar")).toHaveAttribute("open", "");
+  await page.goto("/buscar?cuando=hoy&que=luz&ccaa=Principado+de+Asturias");
+  const d = page.locator("details.cambiar");
+  await expect(d).not.toHaveAttribute("open", "");
+  await expect(d.locator("summary")).toContainText("Luz · ");
+  await expect(d.locator("summary")).toContainText("Principado de Asturias");
+  await d.locator("summary").click();
+  await expect(d.locator("select[name=ccaa]")).toBeVisible();
+  await ctx.close();
+});
+
+test("plan: la tabla resumen lista cada día y enlaza a su bloque (030k)", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/plan?ccaa=Principado+de+Asturias&cuando=octubre&dias=3");
+  const filas = page.locator(".plan-resumen tbody tr");
+  await expect(filas).toHaveCount(3);
+  await expect(page.locator(".plan-resumen thead th")).toHaveText(["Día", "Amanecer", "Fauna", "Atardecer", "Noche"]);
+  await filas.first().locator("th a").click();
+  await expect(page).toHaveURL(/#dia-1$/);
   await ctx.close();
 });

@@ -70,12 +70,6 @@ h2.rotulo {
   box-shadow: none;
   padding: 32px 0;
 }
-.ficha-grid {
-  gap: 0 48px;
-}
-.ficha-grid > .seccion {
-  align-self: stretch;
-}
 
 /* Titular de página */
 .titular {
@@ -159,9 +153,9 @@ h2.rotulo {
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--ocre);
+  background: var(--fauna);
 }
-@media (max-width: 900px) {
+@media (max-width: 999px) {
   .cabecera .menu {
     display: none;
   }
@@ -173,7 +167,7 @@ h2.rotulo {
 /* Barra inferior del móvil */
 .barra-inferior {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--superficie);
   border-top: 1px solid var(--borde);
 }
@@ -183,25 +177,32 @@ h2.rotulo {
   color: var(--texto-3);
   padding: 6px 0 4px;
 }
+.barra-inferior a {
+  min-height: 52px;
+  justify-content: center;
+}
 .barra-inferior a[aria-current="page"],
 .barra-inferior a[aria-current="page"] svg {
   color: var(--texto);
+}
+.barra-inferior a[aria-current="page"] {
+  font-weight: 700;
 }
 .barra-inferior a[aria-current="page"]::before {
   content: "";
   position: absolute;
   top: -7px;
-  left: 30%;
-  right: 30%;
-  height: 2px;
-  background: var(--ocre);
+  left: 20%;
+  right: 20%;
+  height: 3px;
+  background: var(--texto);
 }
-@media (min-width: 901px) {
+@media (min-width: 1000px) {
   .barra-inferior {
     display: none;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 999px) {
   body {
     padding-bottom: calc(68px + env(safe-area-inset-bottom));
   }
@@ -218,39 +219,26 @@ h2.rotulo {
 .pie-in {
   max-width: var(--ancho);
   margin: 0 auto;
-  padding: 48px 20px 56px;
-  display: grid;
-  gap: 32px;
-  grid-template-columns: 1fr;
+  padding: 24px 20px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: space-between;
 }
-@media (min-width: 800px) {
-  .pie-in {
-    grid-template-columns: 1.4fr 1fr 1fr 1.4fr;
-  }
-}
-.pie .marca {
-  font-size: 1.6rem;
-  margin-bottom: 8px;
-}
-.pie nav,
-.pie-datos {
-  display: grid;
-  gap: 6px;
-  align-content: start;
-}
-.pie nav p,
-.pie-datos p {
-  font-weight: 600;
-  color: var(--texto);
-  margin-bottom: 4px;
+.pie nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
 }
 .pie nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--texto-2);
-  text-decoration: none;
 }
 .pie nav a:hover {
   color: var(--texto);
-  text-decoration: underline;
 }
 
 /* ---- Botones y enlaces de acción: el primero, principal; el resto, enlaces */
@@ -258,8 +246,7 @@ h2.rotulo {
   gap: 10px 20px;
   align-items: center;
 }
-.enlaces a,
-.enlace-boton {
+.enlaces a {
   padding: 0;
   border-radius: 0;
   background: none;
@@ -267,8 +254,7 @@ h2.rotulo {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
-.enlaces a:hover,
-.enlace-boton:hover {
+.enlaces a:hover {
   background: none;
   text-decoration-color: currentColor;
 }
@@ -289,12 +275,11 @@ h2.rotulo {
 }
 .enlaces a:first-child:hover,
 .boton:hover {
-  background: var(--acento);
-  border-color: var(--acento);
-  color: #fff;
+  background: var(--texto);
+  border-color: var(--texto);
+  color: var(--fondo);
 }
-.enlaces a:active,
-.enlace-boton:active {
+.enlaces a:active {
   transform: none;
 }
 button.quitar {
@@ -338,13 +323,13 @@ select.boton {
 
 /* ---- Tarjetas que sí son tarjetas */
 .f-muy-frecuente {
-  background: var(--acento);
+  background: var(--texto);
 }
 
 /* ---- Avisos: una línea ocre a la izquierda, sin caja gris */
 .aviso-plan {
-  background: var(--ocre-suave);
-  border-left: 3px solid var(--ocre);
+  background: color-mix(in srgb, var(--fauna) 12%, var(--fondo));
+  border-left: 3px solid var(--fauna);
   border-radius: 0 6px 6px 0;
 }
 
@@ -360,8 +345,8 @@ select.boton {
   font-weight: 500;
 }
 .origen.oficial {
-  background: var(--acento-suave);
-  color: var(--acento);
+  background: var(--superficie-2);
+  color: var(--texto);
 }
 
 /* ---- Portada: foto grande con el titular encima */
@@ -435,7 +420,7 @@ body {
   border-left: 2px solid var(--borde);
 }
 .fenomenos li.ahora {
-  border-left-color: var(--acento);
+  border-left-color: var(--texto);
 }
 .fenomenos li small {
   color: var(--texto-2);
@@ -450,7 +435,7 @@ body {
   margin-left: 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--acento);
+  color: var(--texto);
 }
 
 /* ---- Fauna en España */
@@ -473,20 +458,20 @@ body {
   font: 600 0.75rem var(--f-cuerpo);
   padding: 0.1rem 0.45rem;
   border-radius: var(--radio-s);
-  background: var(--acento-suave);
-  color: var(--acento);
+  background: var(--superficie-2);
+  color: var(--texto);
   vertical-align: middle;
 }
 .etiqueta-tiempo.climatologia {
-  background: var(--ocre-suave);
-  color: var(--ocre);
+  background: color-mix(in srgb, var(--fauna) 12%, var(--fondo));
+  color: var(--fauna);
 }
 .tabla-tiempo td,
 .tabla-tiempo th {
   font-variant-numeric: tabular-nums;
 }
 .tabla-tiempo tr.momento-dorada th {
-  color: var(--ocre);
+  color: var(--fauna);
 }
 .lista-especies-espana {
   padding-left: 1.4rem;
@@ -538,7 +523,7 @@ body {
   background: var(--superficie);
   border: 1px solid var(--borde);
   border-radius: var(--radio-s);
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 .opciones-especie button {
   width: 100%;
@@ -552,7 +537,7 @@ body {
 }
 .opciones-especie button:hover,
 .opciones-especie button:focus-visible {
-  background: var(--acento-suave);
+  background: var(--superficie-2);
 }
 .opciones-especie i,
 .opciones-especie small {
@@ -583,11 +568,11 @@ body {
   gap: 0.4rem;
 }
 .filtro-grupos button[aria-selected="true"] {
-  background: var(--acento);
+  background: var(--texto);
   color: var(--superficie);
 }
 .visto-reciente {
-  color: var(--suma);
+  color: var(--estado-bien);
 }
 
 /* España: elegir lugar y «Cerca de aquí» */
@@ -616,13 +601,13 @@ body {
   padding: 0;
   font: inherit;
   font-weight: 600;
-  color: var(--enlace);
+  color: var(--texto);
   text-decoration: underline;
   cursor: pointer;
   text-align: left;
 }
 .etiqueta-invasora {
-  color: var(--resta);
+  color: var(--estado-mal);
   font-weight: 600;
 }
 
@@ -649,7 +634,7 @@ body {
 }
 .nota-finde {
   font-weight: 700;
-  color: var(--acento);
+  color: var(--texto);
 }
 
 /* España: rarezas */
@@ -659,10 +644,10 @@ body {
   padding-left: 1.2rem;
 }
 .rareza-confirmada {
-  color: var(--suma);
+  color: var(--estado-bien);
 }
 .rareza-sin-revisar {
-  color: var(--resta);
+  color: var(--estado-mal);
 }
 .indice-provincias {
   display: flex;
@@ -679,7 +664,7 @@ body {
   gap: 12px;
 }
 .tarjeta-hide {
-  border-left: 3px solid var(--acento);
+  border-left: 3px solid var(--texto);
   padding: 4px 0 4px 10px;
 }
 .especies-hide {
@@ -697,7 +682,7 @@ body {
   padding-left: 1.2rem;
 }
 .guardado {
-  color: var(--suma);
+  color: var(--estado-bien);
 }
 .campo textarea {
   width: 100%;
@@ -834,8 +819,8 @@ blockquote {
   display: grid;
   place-items: center;
   border-radius: var(--radio);
-  background: rgb(0 0 0 / 0.55);
-  color: #fff;
+  background: var(--velo);
+  color: var(--sobre-foto);
   font: 600 0.75rem var(--f-cuerpo);
   text-decoration: none;
 }
@@ -911,22 +896,17 @@ html[data-mes="12"] [data-m="12"] {
 
 /* Veredicto del mes (T37) */
 .nota-excelente {
-  border-left-color: var(--c-fauna);
+  border-left-color: var(--fauna);
 }
 .nota-bueno {
-  border-left-color: color-mix(in srgb, var(--c-fauna) 55%, var(--superficie));
+  border-left-color: color-mix(in srgb, var(--fauna) 55%, var(--superficie));
 }
 .nota-regular {
-  border-left-color: var(--ocre);
+  border-left-color: var(--fauna);
 }
 .nota-malo,
 .nota-cerrado {
-  border-left-color: var(--resta);
-}
-.zona-recomendada {
-  padding: 10px 12px;
-  border-radius: var(--radio);
-  background: var(--acento-suave);
+  border-left-color: var(--estado-mal);
 }
 
 /* Tres entradas del hero (T33) */
@@ -966,7 +946,7 @@ html[data-mes="12"] [data-m="12"] {
   outline: none;
 }
 .selector-especie-campo:focus-within {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--texto);
   outline-offset: 1px;
 }
 .selector-especie-campo img {
@@ -997,7 +977,7 @@ html[data-mes="12"] [data-m="12"] {
   background: var(--superficie);
   border: 1px solid var(--borde);
   border-radius: var(--radio);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.16);
+  box-shadow: var(--sombra-alta);
 }
 .selector-especie-lista .rotulo {
   margin: 10px 8px 4px;
@@ -1116,7 +1096,7 @@ html[data-mes="12"] [data-m="12"] {
   color: var(--texto-2);
 }
 .frecuencia-mes .puntos {
-  color: var(--c-fauna);
+  color: var(--fauna);
   letter-spacing: 1px;
 }
 .como-calculamos summary {
@@ -1138,13 +1118,6 @@ html[data-mes="12"] [data-m="12"] {
 }
 .leyenda-frecuencia i::after {
   line-height: 16px !important;
-}
-/* momentos del año en la franja de la ficha (T24) */
-.momento-si {
-  text-align: center;
-  color: var(--ocre);
-  font-size: 0.8rem;
-  line-height: 14px;
 }
 
 /* Imágenes con width y height (T03): el navegador reserva su hueco antes de cargarlas (sin saltos), pero la altura
@@ -1183,4 +1156,66 @@ html[data-mes="12"] [data-m="12"] {
     padding: 4px 7px;
     font-size: 0.78rem;
   }
+}
+
+/* Menú «Más» de escritorio (030c): un <details> sin JS */
+.menu-mas {
+  position: relative;
+}
+.menu-mas summary {
+  list-style: none;
+  cursor: pointer;
+  font: 500 0.95rem var(--f-cuerpo);
+  color: var(--texto-2);
+  padding: 21px 0;
+}
+.menu-mas summary::-webkit-details-marker {
+  display: none;
+}
+.menu-mas[open] summary,
+.menu-mas[data-activa] summary {
+  color: var(--texto);
+}
+.menu-mas-lista {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 240px;
+  display: grid;
+  background: var(--superficie);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio, 4px);
+  padding: 4px 0;
+}
+.menu-mas-lista a {
+  padding: 10px 16px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.lista-tarjetas {
+  display: grid;
+  gap: var(--e-3, 12px);
+  margin-top: var(--e-4, 16px);
+}
+
+/* Spec 028c: cifra en contorno (nota fija, sin previsión) y nota de «Noche en este sitio» */
+.cifra-fija {
+  display: inline-block;
+  outline: 1px solid var(--borde-control);
+  outline-offset: 2px;
+  border-radius: var(--radio);
+}
+.noche-sitio-nota {
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+}
+.noche-sitio-nota p {
+  display: grid;
+  margin: 0;
+}
+.noche-sitio-nota small {
+  color: var(--texto-2);
+  font-size: var(--t-pequeno);
 }

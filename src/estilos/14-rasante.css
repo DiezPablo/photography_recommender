@@ -1,117 +1,3 @@
-/* Portada de Rasante (spec 004, prototipo): «¿cuándo tienes tiempo?». Manda la foto del mejor plan de hoy con su
-   veredicto; debajo, tres momentos con Luz y Fauna. Móvil primero: una columna; en escritorio, los tres momentos
-   en fila. */
-.portada-rasante {
-  max-width: var(--ancho);
-  margin: 0 auto;
-  padding: 20px 16px 48px;
-  display: grid;
-  gap: 22px;
-}
-.portada-cabecera h1 {
-  font-size: clamp(2rem, 7vw, 3.4rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  margin: 8px 0 6px;
-}
-.portada-cabecera .entradilla {
-  margin: 0;
-  color: var(--texto-2);
-}
-.portada-hoy {
-  position: relative;
-  display: grid;
-  min-height: 300px;
-  border-radius: var(--radio);
-  overflow: hidden;
-  background: var(--cielo-noche);
-  color: #fff;
-  text-decoration: none;
-}
-.portada-hoy img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.portada-hoy::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 30%, rgb(0 0 0 / 72%) 100%);
-}
-.portada-hoy-texto {
-  position: relative;
-  z-index: 1;
-  align-self: end;
-  display: grid;
-  gap: 4px;
-  padding: 18px 18px 30px;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
-}
-.portada-hoy .rotulo {
-  color: rgb(255 255 255 / 85%);
-}
-.portada-hoy-nombre {
-  font-size: clamp(1.6rem, 6vw, 2.6rem);
-  font-weight: 700;
-  font-variation-settings: "wdth" 80;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-.portada-hoy-veredicto {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  max-width: 46ch;
-  font-size: 0.98rem;
-}
-.portada-hoy .cifra {
-  color: var(--n-buena);
-}
-.portada-hoy-credito {
-  position: absolute;
-  z-index: 1;
-  right: 10px;
-  bottom: 6px;
-  font-size: 0.7rem;
-  color: rgb(255 255 255 / 70%);
-}
-.momentos {
-  display: grid;
-  gap: 14px;
-}
-@media (min-width: 860px) {
-  .momentos {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .portada-hoy {
-    min-height: 420px;
-  }
-}
-.momento {
-  border-top: 2px solid var(--texto);
-  padding-top: 10px;
-}
-.momento h2 {
-  font-size: 1.35rem;
-  margin: 0 0 10px;
-}
-.plan-momento {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin: 0 0 10px;
-}
-.plan-momento > span {
-  display: grid;
-  gap: 2px;
-}
-.plan-momento a {
-  font-weight: 650;
-}
-.plan-momento small,
 .momento-enlaces small {
   color: var(--texto-3);
 }
@@ -127,37 +13,28 @@
 }
 
 /* «Lo habitual» (spec 013): ranking por mes sin previsión */
-.cifra.cifra-habitual {
-  font-size: 1.25rem;
-  white-space: nowrap;
-}
 .selector-habitual {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
+  gap: var(--e-2);
+  margin: var(--e-3) 0 0;
 }
-.selector-habitual a {
-  padding: 6px 12px;
-  border: 1px solid var(--borde);
-  border-radius: 999px;
-  color: var(--texto-2);
-  text-decoration: none;
-  font-size: 0.9rem;
+.selector-habitual.momentos-hab a {
+  flex: 1 1 0;
+}
+/* los doce meses en una fila que se desplaza */
+.selector-habitual.meses {
+  overflow-x: auto;
+  padding-bottom: var(--e-1);
 }
 .selector-habitual.meses a {
-  padding: 4px 9px;
-  font-size: 0.82rem;
-}
-.selector-habitual a[aria-current="page"] {
-  background: var(--texto);
-  border-color: var(--texto);
-  color: var(--fondo);
+  flex: none;
+  padding: 0 var(--e-3);
+  font-size: 0.9rem;
 }
 .enlace-habitual {
-  margin: 10px 0 0;
-  font-size: 0.9rem;
-  color: var(--texto-3);
+  margin: var(--e-3) 0 0;
+  font-size: var(--t-pequeno, 0.875rem);
+  color: var(--texto-2);
 }
 .lista-habitual {
   list-style: none;
@@ -248,23 +125,67 @@
   font-size: 0.85em;
 }
 
-/* Conmutador de modo noche (spec 004): icono en la cabecera, objetivo táctil de 44 px */
-.modo-noche {
+/* Tema (spec 030a): <details> con cuatro radios; botón de 44 px y panel flotante */
+.tema {
+  position: relative;
+  margin-left: 4px;
+}
+.tema > summary {
   display: inline-grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: 4px;
-  border: 0;
   border-radius: var(--radio-s);
-  background: none;
   color: var(--texto-2);
   cursor: pointer;
+  list-style: none;
 }
-.modo-noche:hover,
-.modo-noche:focus-visible {
+.tema > summary::-webkit-details-marker {
+  display: none;
+}
+.tema > summary:hover,
+.tema[open] > summary {
   color: var(--texto);
   background: var(--superficie-2);
+}
+.tema fieldset {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 30;
+  min-width: 13rem;
+  margin: var(--e-1) 0 0;
+  padding: var(--e-2);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-alta);
+}
+.tema legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.tema label {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  min-height: 44px;
+  padding: 0 var(--e-2);
+  border-radius: var(--radio-s);
+  font-size: var(--t-cuerpo);
+  cursor: pointer;
+}
+.tema label:hover {
+  background: var(--superficie-2);
+}
+.tema input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--texto);
 }
 
 /* Los dos catálogos enlazados (spec 010): «Luz cerca» en la ficha de fauna y «Fauna cerca» en la de un spot */
@@ -400,109 +321,15 @@
   margin: -6px 0 0 48px;
 }
 
-/* Ficha (sistema de diseño, spec 004): cabecera con foto y veredicto, como la portada; lo secundario, plegado */
-.ficha-portada {
-  position: relative;
-  display: grid;
-  min-height: 200px;
-  margin: 8px 0 14px;
-  border-radius: var(--radio);
-  overflow: hidden;
-  background: var(--cielo-noche);
-  color: #fff;
-}
-@media (min-width: 760px) {
-  .ficha-portada {
-    min-height: 280px;
-  }
-}
-.ficha-portada > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.ficha-portada::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0%) 25%, rgb(0 0 0 / 75%) 100%);
-}
-.ficha-portada.sin-foto {
-  min-height: 0;
-}
-.ficha-portada.sin-foto::after {
-  display: none;
-}
-.ficha-portada-texto {
-  position: relative;
-  z-index: 1;
-  align-self: end;
-  display: grid;
-  gap: 6px;
-  padding: 18px 18px 30px;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
-}
-.ficha-portada .rotulo {
-  margin: 0;
-  color: rgb(255 255 255 / 85%);
-}
-.ficha-portada h1 {
-  margin: 0;
-  color: #fff;
-  font-size: clamp(2rem, 7vw, 3.4rem);
-  line-height: 1.02;
-}
-.ficha-veredicto {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 4px 0 0;
-  max-width: 52ch;
-}
-.ficha-veredicto > span {
-  display: grid;
-  gap: 2px;
-}
-.ficha-portada .ficha-veredicto small {
-  color: rgb(255 255 255 / 85%);
-}
-.ficha-portada .cifra {
-  /* sobre la foto, en blanco: el color de la escala no se lee y una nota floja no debe parecer buena */
-  color: #fff;
-}
-.ficha-portada-credito {
-  position: absolute;
-  z-index: 1;
-  right: 10px;
-  bottom: 6px;
-  font-size: 0.7rem;
-  color: rgb(255 255 255 / 75%);
-}
-.ficha-portada-credito a {
-  color: inherit;
-}
 .mas-datos {
   margin-top: 10px;
 }
 .mas-datos .ficha-datos {
   margin-top: 8px;
 }
-/* sin foto (fauna): el veredicto en claro, con la cifra en el color de la fauna */
-.ficha-veredicto.claro {
-  margin: 10px 0 12px;
-}
-.ficha-veredicto.claro small {
-  color: var(--texto-2);
-}
-.cifra.cifra-fauna {
-  color: var(--c-fauna);
-}
-
 /* La luna sobre un objeto (spec 025): las horas con la mejor luz, marcadas */
 .alinear .item-plan.destacada {
-  border-left: 3px solid var(--acento);
+  border-left: 3px solid var(--texto);
   padding-left: 9px;
 }
 .alinear .item-plan .que-plan {
@@ -510,4 +337,138 @@
   letter-spacing: 0;
   color: var(--texto);
   min-width: 3.2em;
+}
+
+/* Titular de Hoy y Lo habitual (030f): compacto, para que la fila 01 entre en la primera pantalla */
+.portada .titular {
+  gap: var(--e-1);
+  padding: 0;
+}
+.portada .titular h1 {
+  max-width: none;
+}
+
+/* «Dónde ir» en fauna (spec 030j): la lista del servidor, sus filas y el filtro */
+.dondeir-fauna {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: var(--e-4) var(--e-4) var(--e-7);
+  display: grid;
+  gap: var(--e-4);
+}
+.dondeir-fauna h2.rotulo {
+  margin: 0 0 var(--e-2);
+}
+.filtro-fauna {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--e-3);
+}
+.lista-lugares-fauna,
+.lista-fenomenos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--e-2);
+}
+.fila-lugar {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.fila-lugar-n {
+  font-family: var(--f-datos);
+  color: var(--texto-3);
+}
+.fila-lugar-enlace {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--texto);
+  text-decoration: none;
+}
+.fila-lugar-enlace b {
+  font-size: 1.05rem;
+}
+.fila-lugar-enlace small {
+  color: var(--texto-2);
+}
+
+/* «Cambiar» de /buscar (spec 030k): el resumen de la consulta y el formulario plegado */
+.cambiar {
+  margin: 12px 0 4px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.cambiar > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 44px;
+  padding: 0 var(--e-3);
+  cursor: pointer;
+  list-style: none;
+}
+.cambiar > summary::-webkit-details-marker {
+  display: none;
+}
+.cambiar-resumen {
+  font-weight: 600;
+}
+.cambiar-boton {
+  color: var(--texto);
+  text-decoration: underline;
+  font-size: var(--t-pequeno);
+}
+.cambiar > .consulta {
+  margin: 0;
+  padding: 0 var(--e-3) var(--e-3);
+}
+
+/* Tabla resumen de /plan (spec 030k) */
+.plan-resumen {
+  margin-top: var(--e-4);
+  overflow-x: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+.plan-resumen table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-pequeno);
+}
+.plan-resumen th,
+.plan-resumen td {
+  padding: var(--e-2) var(--e-3);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--borde);
+  min-width: 120px;
+}
+.plan-resumen thead th {
+  color: var(--texto-3);
+  font-weight: 600;
+}
+.plan-resumen tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.plan-resumen a {
+  color: var(--texto);
+}
+.plan-resumen .escala {
+  display: block;
+  margin-top: 2px;
+}
+.plan-vacio {
+  color: var(--texto-3);
 }

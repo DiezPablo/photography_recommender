@@ -1,5 +1,8 @@
 // Ficha de una especie en España: cuándo se ve (curva del año), dónde (mejores lugares), sus momentos especiales,
 // a qué hora está activa, cómo fotografiarla, hides y salidas, y lo visto estos días. ISR, una vez al día.
+import { esSensible } from "@/features/fauna/sensibles";
+import VeredictoFauna from "@/features/fauna/VeredictoFauna";
+import { escalaCuartil, escalaFilaDias } from "@/features/escala";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,18 +35,6 @@ export function generateStaticParams() {
 }
 
 const GRUPO: Record<string, string> = { Aves: "Ave", Mammalia: "Mamífero", Reptilia: "Reptil", Amphibia: "Anfibio" };
-// especies que se persiguen o se cogen: nada reciente con lugar (como en el pipeline)
-const SENSIBLES = new Set([
-  "Lynx pardinus",
-  "Ursus arctos",
-  "Canis lupus",
-  "Galemys pyrenaicus",
-  "Testudo graeca",
-  "Testudo hermanni",
-  "Mustela lutreola",
-  "Aquila adalberti",
-  "Tetrao urogallus",
-]);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { clave } = await params;
@@ -70,36 +61,37 @@ export default async function PaginaEspecie({ params }: Props) {
   const deteccion = e.clase === "Aves" ? deteccionEspecie(clave) : null;
   const buenos = curva.meses.flatMap((v, i) => ((v ?? 0) >= 20 ? [i + 1] : []));
   const lugares = lugaresDe(clave, null, 12);
+  // la escala: lo que se registra este mes frente a su mejor mes (mismos cortes que la fila de días)
+  const maxCurva = Math.max(0, ...curva.meses.map((v) => v ?? 0));
+  const peldano = maxCurva > 0 ? escalaCuartil(escalaFilaDias(curva.meses[mesHoy] ?? 0, maxCurva).nivel) : undefined;
   const foto = fotografiaDe(e.c);
   const act = actividadDe(e.c);
   const hides = hidesDe(e.c);
-  const sensible = e.c ? SENSIBLES.has(e.c) : false;
+  const sensible = esSensible(e.c);
   const recientes = sensible ? [] : recientesDe(e.c).slice(0, 8);
   const tramos = ["de noche", "al amanecer y al atardecer", "de día"];
   return (
-    <main className="calendario safaris espana">
-      <header className="titular">
-        <p className="rotulo">
-          <Link href="/fauna">Fauna</Link> · {GRUPO[e.clase ?? ""] ?? "Especie"}
-        </p>
-        <h1>{nombre}</h1>
-        {/* el veredicto (sistema de diseño): si este mes es buena época y, si no, cuál es la mejor */}
-        <p className="ficha-veredicto claro">
-          <span>
-            <b>
-              {!buenos.length
-                ? `Su mejor mes en España: ${MESES[curva.meses.reduce<number>((a, v, i) => ((v ?? 0) > (curva.meses[a] ?? 0) ? i : a), 0)]}`
-                : buenos.includes(mesHoy + 1)
-                  ? `${MESES[mesHoy][0].toUpperCase()}${MESES[mesHoy].slice(1)} es buena época · la mejor, ${rangoMeses(buenos)}`
-                  : `Mejor época: ${rangoMeses(buenos)}`}
-            </b>
-            <small>
-              <i>{e.c}</i> · registrada en {curva.celdas.toLocaleString("es-ES")} cuadrículas de 10 km de España
-            </small>
-          </span>
-        </p>
+    <main className="calendario espana">
+      <VeredictoFauna
+        rotulo={
+          <>
+            <Link href="/fauna">Fauna</Link> · {GRUPO[e.clase ?? ""] ?? "Especie"}
+          </>
+        }
+        nombre={nombre}
+        peldano={peldano}
+        kicker={`Ahora · ${MESES[mesHoy]}`}
+        titulo={
+          !buenos.length
+            ? `Su mejor mes en España: ${MESES[curva.meses.reduce<number>((a, v, i) => ((v ?? 0) > (curva.meses[a] ?? 0) ? i : a), 0)]}`
+            : buenos.includes(mesHoy + 1)
+              ? `${MESES[mesHoy][0].toUpperCase()}${MESES[mesHoy].slice(1)} es buena época · la mejor, ${rangoMeses(buenos)}`
+              : `Mejor época: ${rangoMeses(buenos)}`
+        }
+        detalle={`${e.c ?? ""} · registrada en ${curva.celdas.toLocaleString("es-ES")} cuadrículas de 10 km de España`}
+      >
         <p>
-          <Link className="boton" href={`/fauna?especie=${clave}`}>
+          <Link className="boton" href={`/fauna/carta?especie=${clave}`}>
             Verla en el mapa
           </Link>
         </p>
@@ -113,32 +105,7 @@ export default async function PaginaEspecie({ params }: Props) {
             distancia y sin molestar.
           </p>
         )}
-      </header>
-
-      <FrecuenciaAvistamientos
-        titulo="Cuándo se ve en España, mes a mes"
-        unidad="observaciones"
-        mesHoy={mesHoy}
-        filas={[{ nombre, meses: curva.meses, muestra: curva.muestra }]}
-      />
-
-      {deteccion && (
-        <p className="nota-pie">
-          En eBird sale en el {deteccion.pct.map((p) => (p === null ? null : `${p} %`))[mesHoy] ?? "–"} de las listas de
-          España en {MESES[mesHoy]}; su mejor mes,{" "}
-          {MESES[deteccion.pct.reduce<number>((a, v, i) => ((v ?? 0) > (deteccion.pct[a] ?? 0) ? i : a), 0)]} (
-          {Math.max(...deteccion.pct.map((v) => v ?? 0))} %). En los mejores sitios el porcentaje es mucho mayor.{" "}
-          <CitaEbird />
-        </p>
-      )}
-
-      {fenomeno && (
-        <p className="enlace-fenomeno">
-          <Link href={`/fauna/evento/${fenomeno.id}`}>
-            {fenomeno.nombre}: los {fenomeno.eventos.length} lugares y sus fechas →
-          </Link>
-        </p>
-      )}
+      </VeredictoFauna>
 
       {lugares.length > 0 && (
         <section className="seccion">
@@ -163,6 +130,31 @@ export default async function PaginaEspecie({ params }: Props) {
             })}
           </ol>
         </section>
+      )}
+
+      <FrecuenciaAvistamientos
+        titulo="Cuándo se ve en España, mes a mes"
+        unidad="observaciones"
+        mesHoy={mesHoy}
+        filas={[{ nombre, meses: curva.meses, muestra: curva.muestra }]}
+      />
+
+      {deteccion && (
+        <p className="nota-pie">
+          En eBird sale en el {deteccion.pct.map((p) => (p === null ? null : `${p} %`))[mesHoy] ?? "–"} de las listas de
+          España en {MESES[mesHoy]}; su mejor mes,{" "}
+          {MESES[deteccion.pct.reduce<number>((a, v, i) => ((v ?? 0) > (deteccion.pct[a] ?? 0) ? i : a), 0)]} (
+          {Math.max(...deteccion.pct.map((v) => v ?? 0))} %). En los mejores sitios el porcentaje es mucho mayor.{" "}
+          <CitaEbird />
+        </p>
+      )}
+
+      {fenomeno && (
+        <p className="enlace-fenomeno">
+          <Link href={`/fauna/evento/${fenomeno.id}`}>
+            {fenomeno.nombre}: los {fenomeno.eventos.length} lugares y sus fechas →
+          </Link>
+        </p>
       )}
 
       {recientes.length > 0 && (

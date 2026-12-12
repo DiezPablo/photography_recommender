@@ -6,13 +6,6 @@
   font: 0.74rem/1.6 var(--f-cuerpo);
   margin-top: 24px;
 }
-.pie div {
-  max-width: var(--ancho);
-  margin: 0 auto;
-  padding: 22px 20px 32px;
-  display: grid;
-  gap: 6px;
-}
 .pie b {
   color: var(--texto);
   font: 800 0.9rem var(--f-cuerpo);
@@ -53,7 +46,7 @@
   background: var(--superficie);
   border-radius: var(--radio-m);
   overflow: hidden;
-  box-shadow: var(--sombra);
+  box-shadow: none;
 }
 .prosa td,
 .prosa th {
@@ -79,16 +72,27 @@
   }
 }
 
-/* En modo noche ningún bloque grande puede brillar: las casillas excelentes se marcan con borde */
-:root[data-tema="noche"] .alm-celda.n-top {
-  background: #2a0303;
-  color: var(--acento);
-  box-shadow: inset 0 0 0 1px var(--acento);
-}
-:root[data-tema="noche"] .alm-celda.actual {
-  box-shadow: 0 0 0 2px var(--acento);
-}
 :root[data-tema="noche"] .enlaces a:first-child {
-  background: var(--acento-suave);
-  color: var(--acento);
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+/* Tabla de fuentes en móvil: cada fila en dos líneas (uso y fuente) en vez de desbordar la pantalla (030i) */
+@media (max-width: 640px) {
+  .prosa .tabla-fuentes,
+  .prosa .tabla-fuentes tbody,
+  .prosa .tabla-fuentes tr,
+  .prosa .tabla-fuentes th,
+  .prosa .tabla-fuentes td {
+    display: block;
+    width: 100%;
+  }
+  .prosa .tabla-fuentes th {
+    white-space: normal;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .prosa .tabla-fuentes td {
+    overflow-wrap: anywhere;
+  }
 }

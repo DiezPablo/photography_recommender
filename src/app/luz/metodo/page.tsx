@@ -8,6 +8,39 @@ export default function Acerca() {
   return (
     <main className="prosa">
       <h1>Cómo se puntúa</h1>
+      <nav className="indice" aria-label="En esta página">
+        <p className="rotulo">En esta página</p>
+        <ol>
+          <li>
+            <a href="#amanecer-atardecer">Amanecer y atardecer: el camino de la luz</a>
+          </li>
+          <li>
+            <a href="#luna">Luna sobre el paisaje</a>
+          </li>
+          <li>
+            <a href="#noche">Noche estrellada y Vía Láctea</a>
+          </li>
+          <li>
+            <a href="#niebla">Niebla y mar de nubes</a>
+          </li>
+          <li>
+            <a href="#fiabilidad">Fiabilidad y confianza</a>
+          </li>
+          <li>
+            <a href="#habitual">Más allá de cinco días: lo habitual</a>
+          </li>
+          <li>
+            <a href="#objeto">La luna o la Vía Láctea sobre un objeto</a>
+          </li>
+          <li>
+            <a href="#validacion">Cómo se ha validado</a>
+          </li>
+          <li>
+            <a href="#fuentes">Fuentes</a>
+          </li>
+        </ol>
+      </nav>
+
       <p>
         Cada spot recibe cada día una nota de 0 a 10 para cinco salidas: amanecer, atardecer, noche estrellada / Vía
         Láctea, niebla o mar de nubes y salida o puesta de la luna. Los modelos se basan en cómo trabajan los servicios
@@ -16,7 +49,7 @@ export default function Acerca() {
         restado: el desglose suma exactamente la nota.
       </p>
 
-      <h2>Amanecer y atardecer: el camino de la luz</h2>
+      <h2 id="amanecer-atardecer">Amanecer y atardecer: el camino de la luz</h2>
       <p>
         Para que el cielo se encienda hacen falta nubes que reflejen la luz y que la luz les llegue. Se evalúa el
         momento de más color: 15 minutos antes de salir el sol y 15 después de ponerse.
@@ -53,14 +86,14 @@ export default function Acerca() {
         </li>
       </ul>
 
-      <h2>Luna sobre el paisaje</h2>
+      <h2 id="luna">Luna sobre el paisaje</h2>
       <p>
         La foto de la luna grande saliendo (o poniéndose) en el crepúsculo: puntúa cuando la luna está casi llena, asoma
         sobre el relieve con el sol entre 6° bajo el horizonte y 2° sobre él (el paisaje aún tiene luz y la exposición
         se equilibra) y no hay nubes bajas en su dirección.
       </p>
 
-      <h2>Noche estrellada y Vía Láctea</h2>
+      <h2 id="noche">Noche estrellada y Vía Láctea</h2>
       <ul>
         <li>
           Se puntúa cada hora de noche astronómica (nubes y luz de luna) y cuenta la{" "}
@@ -82,7 +115,7 @@ export default function Acerca() {
         </li>
       </ul>
 
-      <h2>Niebla y mar de nubes</h2>
+      <h2 id="niebla">Niebla y mar de nubes</h2>
       <ul>
         <li>
           <strong>Niebla en el spot</strong>: probabilidad calibrada con 10 años de observaciones de los aeropuertos de
@@ -98,7 +131,7 @@ export default function Acerca() {
         </li>
       </ul>
 
-      <h2>Fiabilidad y confianza</h2>
+      <h2 id="fiabilidad">Fiabilidad y confianza</h2>
       <p>
         La previsión cubre 5 días: las nubes se predicen bien a 1-2 días, regular al tercero y mal después. Además, cada
         nota se recalcula con las nubes de un segundo modelo (ECMWF): si las dos notas difieren mucho, verás “previsión
@@ -106,7 +139,7 @@ export default function Acerca() {
         previsión para toda España.
       </p>
 
-      <h2>Más allá de cinco días: lo habitual</h2>
+      <h2 id="habitual">Más allá de cinco días: lo habitual</h2>
       <p>
         Para una fecha sin previsión, <Link href="/luz/habitual">lo habitual</Link> ordena los spots por dos cosas que
         no dependen del día: cuántos amaneceres, atardeceres o noches de ese mes salieron buenos en su zona entre 2021 y
@@ -117,7 +150,7 @@ export default function Acerca() {
         ni está validado como tal.
       </p>
 
-      <h2>La luna o la Vía Láctea sobre un objeto</h2>
+      <h2 id="objeto">La luna o la Vía Láctea sobre un objeto</h2>
       <p>
         Con la luna llena, <Link href="/luz/alinear">Sobre un objeto</Link> busca en los próximos doce meses las salidas
         y puestas de la luna casi llena (85 % o más) con el sol entre 12° bajo el horizonte y 8° sobre él. Para cada una
@@ -134,7 +167,7 @@ export default function Acerca() {
         no luce. El cielo de la zona es el del spot más cercano del catálogo.
       </p>
 
-      <h2>Cómo se ha validado</h2>
+      <h2 id="validacion">Cómo se ha validado</h2>
       <ul>
         <li>
           Sol, luna y Vía Láctea: contrastados con el Observatorio Naval de EE. UU. y astropy (minutos y décimas de
@@ -152,7 +185,7 @@ export default function Acerca() {
         </li>
       </ul>
 
-      <h2>Fuentes</h2>
+      <h2 id="fuentes">Fuentes</h2>
       <TablaFuentes modo="luz" />
       <p className="nota-pie">
         Las del modo Fauna, en <Link href="/fuentes">Fuentes y licencias</Link>.

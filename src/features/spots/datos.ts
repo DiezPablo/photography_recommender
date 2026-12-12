@@ -3,6 +3,7 @@
 // Solo para el servidor: los componentes de cliente importan de "./modelo".
 import "server-only";
 import { leerDatos } from "@/lib/datos";
+import { sitiosDePrueba } from "@/lib/prueba";
 import type { Informe, SitioSinPrevision, Spot, SpotDescubierto } from "@/features/spots/modelo";
 
 export * from "@/features/spots/modelo";
@@ -21,13 +22,25 @@ export function cargar() {
   );
   const porId = new Map<string, SpotDescubierto>();
   for (const f of geo?.features ?? []) porId.set(f.properties.id, f.properties);
-  const spots: Spot[] = (informe?.spots ?? []).map((s) => ({ ...s, descubierto: porId.get(s.id) ?? null }));
+  // solo para las pruebas E2E: trata un spot del informe como sitio sin previsión (ver playwright.config.ts)
+  const forzado = process.env.RASANTE_PRUEBA_SIN_PREVISION;
+  const spots: Spot[] = (informe?.spots ?? [])
+    .filter((s) => s.id !== forzado)
+    .map((s) => ({ ...s, descubierto: porId.get(s.id) ?? null }));
   // lo que está en spots.geojson y no en el informe (los sitios añadidos, spec 028): ficha sin previsión
   const enInforme = new Set(spots.map((s) => s.id));
   const sitios = new Map<string, SitioSinPrevision>();
   for (const f of geo?.features ?? [])
     if (!enInforme.has(f.properties.id))
       sitios.set(f.properties.id, { ...f.properties, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] });
+  for (const x of sitiosDePrueba()) {
+    const f = x.feature;
+    sitios.set(f.properties.id as string, {
+      ...(f.properties as unknown as SpotDescubierto),
+      lon: f.geometry.coordinates[0],
+      lat: f.geometry.coordinates[1],
+    });
+  }
   cache = { informe, spots, sitios };
   return cache;
 }

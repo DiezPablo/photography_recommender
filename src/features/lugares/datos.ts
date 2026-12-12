@@ -2,6 +2,7 @@
 // La web usa de él la idoneidad de los spots (spec 013) y los enlaces entre los dos catálogos (`cerca`, spec 010).
 import "server-only";
 import { leerDatos } from "@/lib/datos";
+import { sitiosDePrueba } from "@/lib/prueba";
 
 /** Lo que da de sí un spot en cada momento, sin el tiempo (0-10): criterio de orden, no nota validada. */
 export interface Idoneidad {
@@ -48,6 +49,7 @@ function lugares(): Map<string, LugarComun> {
   if (indice) return indice;
   indice = new Map();
   for (const l of leerDatos<{ lugares: LugarComun[] }>("lugares.json")?.lugares ?? []) indice.set(l.id, l);
+  for (const x of sitiosDePrueba()) indice.set(x.lugar.id as string, x.lugar as unknown as LugarComun);
   return indice;
 }
 

@@ -5,11 +5,21 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { NOMBRE_CORTO } from "@/features/spots/modelo";
-import { filtrar, POR_PAGINA, RADIOS_CERCA, useFiltroCerca } from "@/features/spots/filtro";
+import FiltroZona from "@/features/consulta/FiltroZona";
+import { filtrar, ordenar, POR_PAGINA, useFiltroCerca } from "@/features/spots/filtro";
 import { useHidratado } from "@/lib/almacen";
-import { guardarUbicacion, pedirUbicacion, useUbicacion } from "@/lib/ubicacion";
+import { useUbicacion } from "@/lib/ubicacion";
 import Cifra from "@/ui/Cifra";
+import { IconoAviso } from "@/ui/Iconos";
 import type { FilaRanking } from "@/features/spots/tipos";
+import type { Foto } from "@/features/spots/modelo";
+
+/** Foto a ancho completo de la fila 01 (030f): solo se enseña mientras esa fila siga la primera de la lista. */
+export interface FotoPortada {
+  id: string;
+  url: string;
+  credito: Foto;
+}
 
 export default function Ranking({
   filas,
@@ -18,6 +28,9 @@ export default function Ranking({
   urlTodos,
   comunidades,
   mostrarMomento,
+  fecha,
+  momento,
+  portada,
 }: {
   filas: FilaRanking[];
   /** día del informe: la ficha se abre en la tarjeta de ese día y momento (`#d<d>-<m>`) */
@@ -26,22 +39,16 @@ export default function Ranking({
   urlTodos: string;
   comunidades: string[];
   mostrarMomento: boolean;
+  /** para el formulario de comunidad sin JavaScript */
+  fecha?: string;
+  momento?: string;
+  portada?: FotoPortada | null;
 }) {
   const js = useHidratado();
   const ubic = useUbicacion();
-  const { radio, cambiarRadio, ccaa, guardarCcaa } = useFiltroCerca();
+  const { radio, ccaa, orden } = useFiltroCerca();
   const [todas, setTodas] = useState<FilaRanking[] | null>(null);
   const [limite, setLimite] = useState(POR_PAGINA);
-  const [orden, setOrden] = useState<"nota" | "distancia">("nota");
-  const [estado, setEstado] = useState<string>("");
-
-  async function buscarUbicacion() {
-    setEstado("Buscando tu ubicación…");
-    const r = await pedirUbicacion();
-    if (!r.ok) return setEstado(r.error);
-    cambiarRadio(100); // lo que se espera de «cerca de mí»: lo bueno a una distancia razonable (por defecto, 100 km)
-    setEstado("");
-  }
 
   // La lista completa solo hace falta al filtrar: se pide entonces (es un JSON estático y pequeño)
   const necesitaTodas = !!ubic || !!ccaa || limite > POR_PAGINA;
@@ -53,74 +60,20 @@ export default function Ranking({
       .catch(() => {});
   }, [necesitaTodas, todas, urlTodos]);
 
-  function cambiarCcaa(c: string) {
-    guardarCcaa(c);
-    setLimite(POR_PAGINA);
-  }
-
   const { visibles, coinciden } = useMemo(() => {
     const base = todas ?? filas;
-    const filtradas = filtrar(base, ubic, radio, ccaa);
-    if (orden === "distancia" && ubic) filtradas.sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
+    const filtradas = ordenar(filtrar(base, ubic, radio, ccaa), ubic ? orden : "nota");
     return { visibles: filtradas.slice(0, limite), coinciden: filtradas.length };
   }, [filas, todas, ubic, radio, ccaa, orden, limite]);
 
   return (
     <>
-      {js && (
-        <div className="herramientas">
-          {comunidades.length > 1 && (
-            <label>
-              <span className="sr">Comunidad autónoma</span>
-              <select className="boton" value={ccaa} onChange={(e) => cambiarCcaa(e.target.value)}>
-                <option value="">Toda España</option>
-                {comunidades.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {ubic ? (
-            <>
-              <label>
-                <span className="sr">Distancia máxima</span>
-                <select className="boton" value={radio} onChange={(e) => cambiarRadio(Number(e.target.value))}>
-                  {RADIOS_CERCA.map((r) => (
-                    <option key={r} value={r}>
-                      A menos de {r} km
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span className="sr">Ordenar por</span>
-                <select
-                  className="boton"
-                  value={orden}
-                  onChange={(e) => setOrden(e.target.value as "nota" | "distancia")}
-                >
-                  <option value="nota">Por nota</option>
-                  <option value="distancia">Por cercanía</option>
-                </select>
-              </label>
-              <button type="button" className="boton" onClick={() => guardarUbicacion(null)}>
-                Olvidar ubicación
-              </button>
-            </>
-          ) : (
-            <button type="button" className="boton" onClick={buscarUbicacion}>
-              Cerca de mí
-            </button>
-          )}
-          {estado && (
-            <span role="status" className="estado-ubic">
-              {estado}
-            </span>
-          )}
-        </div>
-      )}
+      <FiltroZona
+        comunidades={comunidades}
+        fecha={fecha}
+        momento={momento}
+        onCambiaZona={() => setLimite(POR_PAGINA)}
+      />
       {js && ubic && (
         <p className="resumen-cerca" aria-live="polite">
           {!todas
@@ -135,44 +88,59 @@ export default function Ranking({
             : "Cargando…"}
         </p>
       ) : (
-        <ol className="ranking" aria-label="Ranking de spots">
-          {visibles.map((f, i) => (
-            <li key={f.id}>
-              <Link
-                href={d === undefined ? `/luz/spot/${f.id}` : `/luz/spot/${f.id}#d${d}-${f.momento}`}
-                className="fila"
-                data-spot={f.id}
-              >
-                <span className="pos">{String(i + 1).padStart(2, "0")}</span>
-                {f.cifra ? (
-                  <span className={`cifra cifra-habitual ${f.clase}`} title="Días buenos aquí en un mes como este">
-                    {f.cifra}
-                  </span>
-                ) : (
-                  <Cifra nota={f.nota} />
+        <ol className="ranking" aria-label="Spots">
+          {visibles.map((f, i) => {
+            const enlace = d === undefined ? `/luz/spot/${f.id}` : `/luz/spot/${f.id}#d${d}-${f.momento}`;
+            const hero = i === 0 && portada && portada.id === f.id ? portada : null;
+            return (
+              <li key={f.id} className={hero ? "con-portada" : undefined}>
+                {hero && (
+                  <figure className="foto-portada">
+                    <Link href={enlace} tabIndex={-1} aria-hidden="true">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={hero.url} alt="" fetchPriority="high" width={960} height={540} />
+                    </Link>
+                    <figcaption>
+                      Foto:{" "}
+                      <a href={hero.credito.enlace} target="_blank" rel="noopener">
+                        {hero.credito.autor}
+                      </a>{" "}
+                      · {hero.credito.licencia || "Wikimedia Commons"}
+                    </figcaption>
+                  </figure>
                 )}
-                <div className="fila-txt">
-                  <h3>{f.nombre}</h3>
-                  <p className="meta">
-                    {mostrarMomento && <span>{NOMBRE_CORTO[f.momento]}</span>}
-                    {f.hora && <span>{f.hora}</span>}
-                    {f.provincia && <span>{f.provincia}</span>}
-                    {f.km !== null && <span className="dist">{f.km < 10 ? f.km.toFixed(1) : Math.round(f.km)} km</span>}
-                    {f.dudosa && (
-                      <span className="dudosa" title="Los modelos meteorológicos no coinciden">
-                        dudosa
-                      </span>
+                <Link href={enlace} className="fila" data-spot={f.id}>
+                  <span className="pos">{String(i + 1).padStart(2, "0")}</span>
+                  {f.cifra ? <Cifra habitual={Math.round(f.nota * 10)} /> : <Cifra nota={f.nota} />}
+                  <div className="fila-txt">
+                    <h3>{f.nombre}</h3>
+                    <p className="meta">
+                      {mostrarMomento && <span>{NOMBRE_CORTO[f.momento]}</span>}
+                      {f.hora && <span>{f.hora}</span>}
+                      {f.km !== null && (
+                        <span className="dist">{f.km < 10 ? f.km.toFixed(1) : Math.round(f.km)} km</span>
+                      )}
+                      {f.provincia && <span className="prov">{f.provincia}</span>}
+                      {f.dudosa && (
+                        <span className="dudosa" title="Los modelos meteorológicos no coinciden">
+                          <IconoAviso size={14} /> previsión dudosa
+                        </span>
+                      )}
+                    </p>
+                    {f.motivos.length > 0 && (
+                      <p className="por-que" title={f.motivos.join(". ")}>
+                        {f.motivos[0]}
+                      </p>
                     )}
-                  </p>
-                  {f.motivos.length > 0 && <p className="por-que">{f.motivos.join(". ")}.</p>}
-                </div>
-                {f.foto && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="fila-foto" src={f.foto} alt="" loading="lazy" width={60} height={60} />
-                )}
-              </Link>
-            </li>
-          ))}
+                  </div>
+                  {f.foto && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="fila-foto" src={f.foto} alt="" loading="lazy" width={56} height={56} />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
         </ol>
       )}
       {js && coinciden > visibles.length && (

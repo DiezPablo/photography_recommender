@@ -10,7 +10,9 @@ import FormularioPlan from "@/features/plan/FormularioPlan";
 import { leerPlan } from "@/features/plan/plan";
 import type { FilaRanking } from "@/features/spots/tipos";
 import { MESES } from "@/lib/fechas";
+import { escalaHabitual, escalaNota } from "@/features/escala";
 import Cifra from "@/ui/Cifra";
+import Escala from "@/ui/Escala";
 import { accesoDe, textoAcceso } from "@/features/acceso/datos";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +30,7 @@ function Spot({ f, que, km }: { f: FilaRanking; que: string; km?: number }) {
   const acceso = accesoDe("luz", f.id);
   return (
     <li className="item-plan">
-      {f.cifra ? <span className={`cifra cifra-habitual ${f.clase}`}>{f.cifra}</span> : <Cifra nota={f.nota} />}
+      {f.cifra ? <Cifra habitual={Math.round(f.nota * 10)} /> : <Cifra nota={f.nota} />}
       <span>
         <b className="que-plan">{que}</b> <Link href={`/luz/spot/${f.id}`}>{f.nombre}</Link>
         <small>
@@ -40,6 +42,58 @@ function Spot({ f, que, km }: { f: FilaRanking; que: string; km?: number }) {
         {f.motivos[0] && <small className="por-que">{f.motivos[0]}</small>}
       </span>
     </li>
+  );
+}
+
+function CeldaSpot({ f, dia }: { f: FilaRanking | null; dia: number }) {
+  if (!f) return <td className="plan-vacio">—</td>;
+  return (
+    <td>
+      <a href={`#dia-${dia}`}>{f.nombre}</a>
+      <Escala
+        peldano={f.cifra ? escalaHabitual(Math.round(f.nota * 10)) : escalaNota(f.nota)}
+        palabra={false}
+        pequena
+      />
+    </td>
+  );
+}
+
+function Resumen({ dias }: { dias: DiaPlan[] }) {
+  return (
+    <div className="plan-resumen">
+      <table>
+        <caption className="sr">Resumen del plan: cada día, un sitio por momento</caption>
+        <thead>
+          <tr>
+            <th scope="col">Día</th>
+            <th scope="col">Amanecer</th>
+            <th scope="col">Fauna</th>
+            <th scope="col">Atardecer</th>
+            <th scope="col">Noche</th>
+          </tr>
+        </thead>
+        <tbody>
+          {dias.map((d) => (
+            <tr key={d.n}>
+              <th scope="row">
+                <a href={`#dia-${d.n}`}>{d.etiqueta}</a>
+              </th>
+              <CeldaSpot f={d.amanecer} dia={d.n} />
+              {d.fauna ? (
+                <td>
+                  <a href={`#dia-${d.n}`}>{d.fauna.n}</a>
+                </td>
+              ) : (
+                <td className="plan-vacio">—</td>
+              )}
+              <CeldaSpot f={d.atardecer} dia={d.n} />
+              <CeldaSpot f={d.noche} dia={d.n} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
@@ -114,7 +168,12 @@ export default async function PaginaPlan({ searchParams }: Props) {
       <FormularioPlan p={p} />
 
       {r.dias.length ? (
-        r.dias.map((d) => <Dia key={d.n} d={d} />)
+        <>
+          <Resumen dias={r.dias} />
+          {r.dias.map((d) => (
+            <Dia key={d.n} d={d} />
+          ))}
+        </>
       ) : (
         <p className="vacio">Ningún spot con ese plan. Prueba con más distancia o en toda España.</p>
       )}

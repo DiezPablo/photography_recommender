@@ -18,7 +18,7 @@ export default function PaginaRarezas() {
   const provincias = [...new Set(obs.map((o) => o.p ?? "Sin provincia"))].sort((a, b) => a.localeCompare(b, "es"));
   const claves = Object.fromEntries(obs.map((o) => [o.c, claveDe(o.c)]));
   return (
-    <main className="calendario safaris espana">
+    <main className="calendario espana">
       <header className="titular">
         <p className="rotulo">
           <Link href="/fauna">Fauna</Link>

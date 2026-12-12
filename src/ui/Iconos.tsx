@@ -228,3 +228,73 @@ export const IconoMal = (p: P) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </Svg>
 );
+
+/* Spec 030b: estado «sin noche útil» (–), avisos, secciones y tema */
+export const IconoNada = (p: P) => (
+  <Svg size={16} {...p}>
+    <path d="M6 12h12" />
+  </Svg>
+);
+/** Triángulo de atención. */
+export const IconoAviso = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 4 2.5 20h19z" />
+    <path d="M12 10v4.5M12 17.2v.3" />
+  </Svg>
+);
+/** Hoja dentro de un escudo (especie o lugar protegido). */
+export const IconoProtegido = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6z" />
+    <path d="M8.5 15.5c0-4 3-6 7-6 0 4-2 7-7 6zM8.5 15.5l3.5-3.5" />
+  </Svg>
+);
+/** Tres puntos: «Más». */
+export const IconoMas = (p: P) => (
+  <Svg {...p}>
+    <circle cx="5.5" cy="12" r="1.3" fill="currentColor" />
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" />
+    <circle cx="18.5" cy="12" r="1.3" fill="currentColor" />
+  </Svg>
+);
+/** Luna con estrellas: la sección Noche. */
+export const IconoNocheSeccion = (p: P) => (
+  <Svg {...p}>
+    <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" />
+    <path d="M16 3v3M14.5 4.5h3M20 8.5v2M19 9.5h2" />
+  </Svg>
+);
+/** Medio círculo: el tema. */
+export const IconoTema = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 3.5v17a8.5 8.5 0 0 0 0-17Z" fill="currentColor" />
+  </Svg>
+);
+
+// Categorías de eventos de naturaleza (calendarios): forma propia además del color.
+export const IconoFlora = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 12a3 3 0 1 0 0-.01M12 9c0-3 1-5 3-6 1 3 0 5-3 6ZM15 12c3 0 5 1 6 3-3 1-5 0-6-3ZM12 15c0 3-1 5-3 6-1-3 0-5 3-6ZM9 12c-3 0-5-1-6-3 3-1 5 0 6 3Z" />
+  </Svg>
+);
+export const IconoOtono = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 21V10M12 10c-5 0-8-3-8-7 5 0 8 2 8 7ZM12 14c4 0 7-2 8-6-5 0-8 2-8 6Z" />
+  </Svg>
+);
+export const IconoPaisaje = (p: P) => (
+  <Svg {...p}>
+    <path d="M2 20 9 7l4 7 3-4 6 10ZM16 5.5a1.5 1.5 0 1 0 0-.01" />
+  </Svg>
+);
+export const IconoAgua = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z" />
+  </Svg>
+);
+export const IconoNieve = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" />
+  </Svg>
+);

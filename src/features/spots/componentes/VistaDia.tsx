@@ -1,29 +1,45 @@
 // Portada: titular del día, tabla de los próximos días (que hace de filtro), ranking y mapa.
 import Link from "next/link";
-import { rutaHabitual } from "@/features/clima/habitual";
+import { NOMBRE_HABITUAL, rutaHabitual, type TipoHabitual } from "@/features/clima/habitual";
 import AvisoAurora from "@/features/eventos/componentes/AvisoAurora";
-import Temporada from "@/features/eventos/componentes/Temporada";
 import { avisoAurora, cargarEventos } from "@/features/eventos/datos";
 import { cargar, etiquetaDia, type Filtro, miniatura, NOMBRE_MOMENTO, notaDe } from "@/features/spots/datos";
 import { filasRanking, TOP_HTML, urlRanking } from "@/features/spots/ranking";
 import Almanaque, { type Mejor } from "@/features/spots/componentes/Almanaque";
-import Destacado from "@/features/spots/componentes/Destacado";
 import SelectorMomento from "@/features/spots/componentes/SelectorMomento";
-import FormularioComunidad from "@/features/spots/componentes/FormularioComunidad";
-import Mapa from "@/features/spots/componentes/MapaSpots";
-import SitiosNoche, { MAX_SITIOS_NOCHE } from "@/features/spots/componentes/SitiosNoche";
+import SitiosNoche from "@/features/spots/componentes/SitiosNoche";
+import { MAX_SITIOS_NOCHE } from "@/features/spots/noche";
 import { sitiosNoche } from "@/features/lugares/datos";
+import Mapa from "@/features/spots/componentes/MapaSpots";
 import Ranking from "@/features/spots/componentes/Ranking";
+import Aviso from "@/ui/Aviso";
+import MapaPlegable from "@/ui/mapa/MapaPlegable";
+import { MESES } from "@/lib/fechas";
 
 export function rutaDia(d: number, f: Filtro) {
   return `/luz/dia/${d}/${f}`;
 }
 
-const TEXTO_FIABILIDAD = {
-  alta: "previsión fiable",
-  media: "fiabilidad media: revísalo la víspera",
-  baja: "fiabilidad baja: a más de 3 días las nubes cambian",
+const MOMENTO_BUSCAR: Partial<Record<Filtro, string>> = {
+  amanecer: "amanecer",
+  atardecer: "atardecer",
+  astro: "noche",
 };
+
+/** Solo se avisa cuando la previsión no es fiable (a 4-5 días); hoy y mañana no hace falta decirlo. */
+const AVISO_FIABILIDAD = {
+  media: "Fiabilidad media: revísalo la víspera.",
+  baja: "Fiabilidad baja: a más de 3 días las nubes cambian.",
+};
+
+/** Momento de «lo habitual» que corresponde al de la pantalla (niebla, luna y todos van al atardecer). */
+const HABITUAL: Partial<Record<Filtro, TipoHabitual>> = {
+  amanecer: "amanecer",
+  atardecer: "atardecer",
+  astro: "noche",
+};
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
   const { informe, spots } = cargar();
@@ -38,7 +54,7 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
   const top = filas.slice(0, TOP_HTML);
   const fiab = spots[0].dias[d]?.fiabilidad ?? "alta";
   const et = etiquetaDia(informe.fechas[d], d);
-  const buenos = filas.filter((f) => f.nota >= 6.5).length;
+  const excelentes = filas.filter((f) => f.nota >= 8).length;
   const mejores: Mejor[] = informe.fechas.map((_, i) => {
     let b: Mejor = null;
     let excelentes = 0;
@@ -53,6 +69,8 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
   const sitiosDeNoche = filtro === "astro" ? sitiosNoche() : [];
   const primero = top[0];
   const credito = primero ? (spots.find((s) => s.id === primero.id)?.descubierto?.galeria?.[0] ?? null) : null;
+  const mesHabitual = Number(informe.fechas[d].slice(5, 7)) - 1;
+  const tipoHabitual = HABITUAL[filtro] ?? "atardecer";
   const cuando = d === 0 ? "hoy" : d === 1 ? "mañana" : `el ${et.largo}`;
 
   return (
@@ -62,37 +80,21 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
           <SelectorMomento d={d} filtro={filtro} ruta={rutaDia} />
           <Almanaque fechas={informe.fechas} mejores={mejores} d={d} filtro={filtro} ruta={rutaDia} />
         </nav>
-        {filtro === "astro" && (
-          <p className="enlace-habitual">
-            <Link href="/luz/via-lactea">La Vía Láctea aquí →</Link>
-          </p>
-        )}
         <header className="titular">
-          <p className="rotulo">
-            {et.largo} · {buenos} de {filas.length} spots con buena nota · {TEXTO_FIABILIDAD[fiab]}
-          </p>
           <h1>{filtro === "todos" ? `Lo mejor de ${cuando}` : `${NOMBRE_MOMENTO[filtro]}, ${cuando}`}</h1>
+          <p className="subtitular">
+            {cap(et.largo)} ·{" "}
+            {excelentes === 0
+              ? "ningún spot excelente"
+              : `${excelentes} ${excelentes === 1 ? "spot excelente" : "spots excelentes"}`}
+          </p>
+          {fiab !== "alta" && <Aviso tipo="atencion">{AVISO_FIABILIDAD[fiab]}</Aviso>}
         </header>
         <AvisoAurora aurora={avisoAurora(cargarEventos()?.aurora, informe.fechas[0])} />
-        {primero && <Destacado f={primero} foto={miniatura(credito?.url, 960)} credito={credito} />}
-        <p className="enlace-habitual">
-          ¿Otra fecha?{" "}
-          <Link href={rutaHabitual(Number(informe.fechas[0].slice(5, 7)) - 1, "atardecer")}>
-            Lo habitual de cada mes →
-          </Link>
-        </p>
-        <Temporada hoy={informe.fechas[0]} />
-        <section aria-label="Ranking" className="bloque-ranking">
-          <h2 className="rotulo">
-            Ranking · {NOMBRE_MOMENTO[filtro].toLowerCase()} · {cuando}
+        <section aria-labelledby="donde-ir" className="bloque-ranking">
+          <h2 id="donde-ir" className="sr">
+            Dónde ir
           </h2>
-          <noscript>
-            <FormularioComunidad
-              fecha={informe.fechas[d]}
-              filtro={filtro}
-              comunidades={[...new Set(filas.map((f) => f.ccaa).filter((c): c is string => !!c))].sort()}
-            />
-          </noscript>
           {filas.length === 0 ? (
             <p className="vacio">
               Sin previsión de {NOMBRE_MOMENTO[filtro].toLowerCase()} para el {et.largo}. Prueba otro día.
@@ -104,35 +106,49 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
               total={filas.length}
               urlTodos={urlRanking(d, filtro)}
               mostrarMomento={filtro === "todos"}
+              fecha={informe.fechas[d]}
+              momento={MOMENTO_BUSCAR[filtro] ?? "todos"}
+              portada={
+                primero && credito?.url
+                  ? { id: primero.id, url: miniatura(credito.url, 960) ?? credito.url, credito }
+                  : null
+              }
               comunidades={[...new Set(filas.map((f) => f.ccaa).filter((c): c is string => !!c))].sort()}
             />
           )}
         </section>
         {sitiosDeNoche.length > 0 && <SitiosNoche sitios={sitiosDeNoche} />}
+        <p className="enlace-habitual">
+          ¿Otro mes?{" "}
+          <Link href={rutaHabitual(mesHabitual, tipoHabitual)}>
+            Lo habitual de {MESES[mesHabitual]} · {NOMBRE_HABITUAL[tipoHabitual].toLowerCase()} →
+          </Link>
+        </p>
       </div>
-      <Mapa
-        puntos={[
-          ...top.map((f) => ({
-            id: f.id,
-            nombre: f.nombre,
-            lat: f.lat,
-            lon: f.lon,
-            nota: f.nota,
-            clase: f.clase,
-            texto: `${NOMBRE_MOMENTO[f.momento]} · ${f.hora}`,
-          })),
-          // sitios de noche sin previsión: marcador hueco, distinto del de los spots con nota del día
-          ...sitiosDeNoche.slice(0, MAX_SITIOS_NOCHE).map((f) => ({
-            id: f.id,
-            nombre: f.nombre,
-            lat: f.lat,
-            lon: f.lon,
-            clase: "hueco",
-            texto: `Sitio de noche · nota fija ${f.nota.toFixed(1)}, sin previsión`,
-          })),
-        ]}
-        urlTodos={urlRanking(d, filtro)}
-      />
+      <MapaPlegable>
+        <Mapa
+          puntos={[
+            ...top.map((f) => ({
+              id: f.id,
+              nombre: f.nombre,
+              lat: f.lat,
+              lon: f.lon,
+              nota: f.nota,
+              texto: `${NOMBRE_MOMENTO[f.momento]} · ${f.hora}`,
+            })),
+            // sitios de noche sin previsión: marcador hueco, distinto del de los spots con nota del día
+            ...sitiosDeNoche.slice(0, MAX_SITIOS_NOCHE).map((f) => ({
+              id: f.id,
+              nombre: f.nombre,
+              lat: f.lat,
+              lon: f.lon,
+              sinPrevision: true,
+              texto: `Sitio de noche · nota fija ${f.nota.toFixed(1).replace(".", ",")}, sin previsión`,
+            })),
+          ]}
+          urlTodos={urlRanking(d, filtro)}
+        />
+      </MapaPlegable>
     </main>
   );
 }

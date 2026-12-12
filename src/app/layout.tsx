@@ -2,10 +2,9 @@ import RegistrarSW from "@/ui/RegistrarSW";
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import Link from "next/link";
-import { Suspense } from "react";
 import { SITIO } from "@/lib/sitio";
 import { Logo } from "@/ui/Iconos";
-import ModoNoche, { SCRIPT_TEMA } from "@/ui/ModoNoche";
+import Tema, { SCRIPT_TEMA } from "@/ui/Tema";
 import { BarraInferior, MenuPrincipal, Mundos } from "@/ui/Navegacion";
 import "./globals.css";
 
@@ -33,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" suppressHydrationWarning className={`${ui.variable} ${mono.variable}`}>
       <head>
-        {/* el tema elegido (modo noche), antes de pintar: sin parpadeo */}
+        {/* el tema elegido (claro, oscuro o rojo), antes de pintar: sin parpadeo */}
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
       </head>
       <body>
@@ -46,76 +45,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Logo />
               <span className="marca-texto">Rasante</span>
             </Link>
-            <Suspense fallback={null}>
-              <Mundos />
-              <MenuPrincipal />
-            </Suspense>
-            <ModoNoche />
+            <Mundos />
+            <MenuPrincipal />
+            <Tema />
           </div>
         </header>
         <div id="contenido">{children}</div>
-        <Suspense fallback={null}>
-          <BarraInferior />
-        </Suspense>
+        <BarraInferior />
         <footer className="pie">
           <div className="pie-in">
-            <div className="pie-marca">
-              <p className="marca">Rasante</p>
-              <p>
-                Dónde ir a fotografiar naturaleza en España: el lugar y el momento. Gratis, con datos abiertos, sin
-                cuentas ni comisiones.
-              </p>
-            </div>
-            <nav aria-label="Luz y cielo">
-              <p>Luz y cielo</p>
-              <Link href="/luz">Los mejores spots de hoy</Link>
-              <Link href="/luz/calendario">Calendario</Link>
-              <Link href="/luz/alertas">Avisos en tu calendario</Link>
-              <Link href="/luz/metodo">Cómo se puntúa</Link>
+            <p>Rasante · dónde ir a fotografiar naturaleza en España · sin cuentas ni publicidad</p>
+            <nav aria-label="Pie">
               <Link href="/fuentes">Fuentes y licencias</Link>
+              <Link href="/luz/metodo">Cómo se puntúa</Link>
+              <Link href="/luz/alertas">Avisos</Link>
             </nav>
-            <nav aria-label="Fauna">
-              <p>Fauna</p>
-              <Link href="/fauna">Mapa de fauna</Link>
-              <Link href="/fauna?modo=aqui">Cerca de mí</Link>
-              <Link href="/fauna?modo=finde">Este finde</Link>
-              <Link href="/fauna/hides">Hides</Link>
-              <Link href="/fauna/rarezas">Rarezas</Link>
-              <Link href="/fauna/normas">Normas</Link>
-            </nav>
-            <div className="pie-datos">
-              <p>Datos abiertos</p>
-              <span>
-                <a href="https://open-meteo.com/" rel="noopener">
-                  Open-Meteo
-                </a>{" "}
-                (previsión, CC BY 4.0),{" "}
-                <a href="https://djlorenz.github.io/astronomy/lp/" rel="noopener">
-                  atlas de D. Lorenz
-                </a>{" "}
-                (contaminación lumínica),{" "}
-                <a href="https://ebird.org/" rel="noopener">
-                  eBird
-                </a>
-                ,{" "}
-                <a href="https://www.gbif.org/" rel="noopener">
-                  GBIF
-                </a>
-                ,{" "}
-                <a href="https://www.inaturalist.org/" rel="noopener">
-                  iNaturalist
-                </a>
-                ,{" "}
-                <a href="https://www.wikidata.org/" rel="noopener">
-                  Wikidata
-                </a>{" "}
-                y Wikimedia Commons (fotos con autor y licencia) y ©{" "}
-                <a href="https://www.openstreetmap.org/copyright" rel="noopener">
-                  colaboradores de OpenStreetMap
-                </a>
-                .
-              </span>
-            </div>
           </div>
         </footer>
         <RegistrarSW />

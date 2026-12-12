@@ -2,6 +2,7 @@
 // frecuencia de días buenos del mes en la zona (climatología ERA5) × la idoneidad del lugar (relieve hacia el sol
 // de ese mes, cielo oscuro). Es un criterio de orden explicado, no una nota: solo servidor.
 import "server-only";
+import { escalaHabitual } from "@/features/escala";
 import { cargarClima, climaDe, type SerieClima } from "@/features/clima/datos";
 import { luzDeLugares, type Idoneidad } from "@/features/lugares/datos";
 import { cargar, miniatura, type Momento } from "@/features/spots/datos";
@@ -35,9 +36,9 @@ export function urlHabitual(mes: number, tipo: TipoHabitual): string {
   return `/luz/datos-habitual/${MESES[mes]}/${tipo}`;
 }
 
-/** Color de la cifra: aquí no hay nota, así que la escala va por frecuencia (la mitad de los días ya es mucho). */
+/** Clase del peldaño de lo habitual (porcentaje de días buenos): los mismos umbrales que la `Escala` (60/40/20). */
 export function claseHabitual(valor: number): string {
-  return valor >= 50 ? "n-top" : valor >= 35 ? "n-buena" : valor >= 20 ? "n-regular" : "n-floja";
+  return `n-${escalaHabitual(valor).nivel}`;
 }
 
 const grados = (v: number) => `${v.toLocaleString("es-ES", { maximumFractionDigits: 0 })}°`;

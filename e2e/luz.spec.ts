@@ -17,6 +17,18 @@ function vigilar(page: Page) {
   return errores;
 }
 
+/** El mapa carga Leaflet al entrar en pantalla (030d): se lleva a la vista y se espera a que esté listo. */
+async function mapaListo(page: Page) {
+  await page.locator(".mapa-caja").first().scrollIntoViewIfNeeded();
+  await expect(page.locator(".mapa-caja[data-listo=si]").first()).toBeVisible();
+}
+
+/** Abre «En toda España ▾» (el filtro de zona), que va plegado. */
+async function abrirZona(page: Page) {
+  const zona = page.locator(".filtro-zona");
+  if ((await zona.getAttribute("open")) === null) await zona.locator("summary").click();
+}
+
 /** Espera (sin fallar) a que el mapa tenga teselas, para que las capturas lo muestren. */
 async function esperarTeselas(page: Page) {
   await page
@@ -40,11 +52,11 @@ test("portada: ranking, mapa con marcadores y filtros", async ({ page }, info) =
   expect(n).toBeGreaterThan(0);
 
   // notas ordenadas de mayor a menor
-  const notas = (await page.locator(".ranking .cifra").allInnerTexts()).map(Number);
+  const notas = (await page.locator(".ranking .cifra-num").allInnerTexts()).map(Number);
   expect([...notas].sort((a, b) => b - a)).toEqual(notas);
 
   // mapa con un marcador por spot
-  await expect(page.locator(".mapa-caja[data-listo=si]")).toBeVisible();
+  await mapaListo(page);
   await expect(page.locator(".leaflet-marker-icon").first()).toBeVisible();
   expect(await page.locator(".leaflet-marker-icon").count()).toBe(n);
   await esperarTeselas(page);
@@ -69,7 +81,6 @@ test("portada: ranking, mapa con marcadores y filtros", async ({ page }, info) =
   await satelite.click();
   await expect(page.locator(".capa-satelite")).toHaveCount(0);
 
-  // «Esta temporada» lleva al planificador
   // filtro de tipo: atardecer
   await page.locator(".selector-momento").getByRole("link", { name: "Atardecer" }).click();
   await expect(page).toHaveURL(/\/luz\/dia\/\d\/atardecer$/);
@@ -93,6 +104,7 @@ test("ficha de un spot: notas con desglose, sol, luna, Vía Láctea, fotos y có
   await expect(hoy).toHaveAttribute("open", "");
   await expect(hoy.locator(".nota-tarjeta")).toHaveCount(5);
   await expect(hoy.locator(".porque li").first()).toBeVisible(); // el desglose en puntos va plegado (027d)
+  await hoy.locator("summary", { hasText: "Más datos de este día" }).click(); // los paneles van plegados (030h)
   for (const t of [
     "Salida del sol",
     "Puesta del sol",
@@ -104,11 +116,11 @@ test("ficha de un spot: notas con desglose, sol, luna, Vía Láctea, fotos y có
     "Contaminación lumínica",
   ])
     await expect(hoy.getByText(t, { exact: true }).first()).toBeVisible();
-  await expect(page.locator(".ficha-cab .enlaces").getByRole("link", { name: "Cómo llegar" })).toHaveAttribute(
+  await expect(page.locator(".acceso-ficha .enlaces").getByRole("link", { name: "Cómo llegar" })).toHaveAttribute(
     "href",
     /google\.com\/maps\/dir/,
   );
-  await expect(page.locator(".mapa-caja[data-listo=si]")).toBeVisible();
+  await mapaListo(page);
   await expect(page.locator(".leaflet-overlay-pane path").first()).toBeVisible(); // líneas de azimut
   const fotos = page.locator(".galeria figure");
   if (await fotos.count()) await expect(fotos.first().locator("figcaption")).toContainText("©");
@@ -122,7 +134,7 @@ test("funciona sin JavaScript: ranking y filtros son enlaces", async ({ browser,
   const page = await ctx.newPage();
   await page.goto("/luz");
   await expect(page.locator(".ranking .fila").first()).toBeVisible();
-  await page.getByRole("link", { name: "Noche" }).first().click();
+  await page.locator("#contenido").getByRole("link", { name: "Noche" }).first().click();
   await expect(page).toHaveURL(/\/luz\/dia\/0\/astro$/);
   await page.locator(".ranking .fila").first().click();
   await expect(page.locator("details.dia").first()).toBeVisible();
@@ -134,6 +146,7 @@ test("cerca de mí: distancia y filtro por radio", async ({ page, context }) => 
   await context.setGeolocation({ latitude: 40.4168, longitude: -3.7038 }); // Madrid, Sol
   await page.goto("/luz");
   if (await page.evaluate(() => window.isSecureContext)) {
+    await abrirZona(page);
     await page.getByRole("button", { name: "Cerca de mí" }).click();
     // lo que ve el usuario: filtrado a 100 km y dicho en claro
     await expect(page.locator(".resumen-cerca")).toContainText("a menos de 100 km de ti");
@@ -148,6 +161,7 @@ test("cerca de mí: distancia y filtro por radio", async ({ page, context }) => 
   await expect(page.locator(".fila .dist").first()).toBeVisible();
   await expect(page.locator(".resumen-cerca")).toContainText("a menos de"); // la lista completa ya está cargada
   const total = await page.locator(".ranking .fila").count();
+  await abrirZona(page);
   await page.getByLabel("Distancia máxima").selectOption("25");
   const cerca = await page
     .locator(".ranking .fila")
@@ -163,6 +177,7 @@ test("cerca de mí (027b): 25 km, la lista y el mapa resaltan los mismos spots; 
   // la ubicación como la dejaría el botón (Madrid, Sol): no depende de que el contexto sea seguro
   await page.addInitScript(() => localStorage.setItem("ubicacion", JSON.stringify({ lat: 40.4168, lon: -3.7038 })));
   await page.goto("/luz");
+  await abrirZona(page);
   const radio = page.getByLabel("Distancia máxima");
   await expect(radio).toBeVisible();
   expect(await radio.locator("option").evaluateAll((o) => o.map((x) => (x as HTMLOptionElement).value))).toEqual([
@@ -172,7 +187,7 @@ test("cerca de mí (027b): 25 km, la lista y el mapa resaltan los mismos spots; 
   ]);
   await radio.selectOption("25");
   await expect(page.locator(".resumen-cerca")).toContainText("a menos de 25 km de ti");
-  await expect(page.locator(".mapa-caja[data-listo=si]")).toBeVisible();
+  await mapaListo(page);
   const kms = (await page.locator(".fila .dist").allInnerTexts()).map((t) => parseFloat(t));
   expect(kms.length).toBeGreaterThan(0);
   expect(Math.max(...kms)).toBeLessThanOrEqual(25);
@@ -197,6 +212,7 @@ test("cerca de mí sin JavaScript: formulario por comunidad hacia /buscar con el
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
   await page.goto("/luz/dia/0/atardecer");
+  await page.locator(".filtro-zona summary").click(); // <details> nativo: funciona sin JavaScript
   const form = page.locator("form[action='/buscar']");
   await expect(form).toBeVisible();
   const fecha = await form.locator("input[name=cuando]").getAttribute("value");
@@ -210,6 +226,37 @@ test("cerca de mí sin JavaScript: formulario por comunidad hacia /buscar con el
   expect(u.searchParams.get("cuando")).toBe(fecha);
   expect(u.searchParams.get("ccaa")).toBeTruthy();
   await expect(page.locator("h1")).toBeVisible();
+  // el proxy recuerda la comunidad en la cookie (030d)
+  const cookie = (await ctx.cookies()).find((c) => c.name === "rasante_ccaa");
+  expect(decodeURIComponent(cookie?.value ?? "")).toBe(u.searchParams.get("ccaa"));
+  await ctx.close();
+});
+
+test("mapa (030d): el número de cada marcador es el de su fila, con la escala de la lista", async ({ page }) => {
+  await page.goto("/luz");
+  await mapaListo(page);
+  const filas: [string, string][] = await page
+    .locator(".ranking .fila")
+    .evaluateAll((e) => e.map((x, i) => [x.getAttribute("data-spot") ?? "", String(i + 1)] as [string, string]));
+  expect(filas.length).toBeGreaterThan(0);
+  for (const [id, n] of filas) {
+    await expect(page.locator(`.mapa-caja .marcador[data-spot="${id}"]`)).toHaveText(n);
+  }
+});
+
+test("mapa de la ficha sin JavaScript: coordenadas y enlaces en lugar del mapa (030d)", async ({
+  browser,
+  baseURL,
+}) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto("/luz");
+  const href = await page.locator(".ranking .fila").first().getAttribute("href");
+  await page.goto(href!);
+  const sinJs = page.locator(".mapa-sin-js");
+  await expect(sinJs).toContainText(/\d+\.\d{5}, -?\d+\.\d{5}/);
+  await expect(sinJs.getByRole("link", { name: /OpenStreetMap/ })).toBeVisible();
+  await expect(page.locator(".leyenda-trazos li").first()).toBeVisible();
   await ctx.close();
 });
 
@@ -223,10 +270,10 @@ test("calendario: el cielo del mes, eventos de naturaleza y ficha de evento", as
   await page.locator(".meses").getByRole("link", { name: "oct" }).click();
   await expect(page).toHaveURL(/\/luz\/calendario\/octubre$/);
   // paisaje y fauna van separados: la berrea no está en el calendario del paisaje, que enlaza al de fauna
-  await expect(page.locator(".tarjeta-evento", { hasText: "Otoño en Ordesa" })).toBeVisible();
-  await expect(page.locator(".tarjeta-evento", { hasText: "Berrea" })).toHaveCount(0);
+  await expect(page.locator(".agenda-evento", { hasText: "Otoño en Ordesa" })).toBeVisible();
+  await expect(page.locator(".agenda-evento", { hasText: "Berrea" })).toHaveCount(0);
   await expect(page.locator(".aviso-fauna")).toContainText("Fauna en octubre");
-  await expect(page.locator(".mapa-caja[data-listo=si]")).toBeVisible();
+  await mapaListo(page);
   await expect(page.locator(".leaflet-overlay-pane path").first()).toBeVisible();
   await esperarTeselas(page);
   await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-calendario.png`, fullPage: true });
@@ -236,7 +283,7 @@ test("calendario: el cielo del mes, eventos de naturaleza y ficha de evento", as
   await expect(page.locator("h1")).toHaveText("Otoño en la Selva de Irati");
   await expect(page.locator(".temporada")).toContainText(/temporada|Ahora mismo/);
   await expect(page.locator(".barra-anual .pico")).toHaveCount(1);
-  await expect(page.locator(".mapa-caja[data-listo=si]")).toBeVisible();
+  await mapaListo(page);
   await expect(page.locator(".lista-cercanos li").first()).toBeVisible();
   await esperarTeselas(page);
   await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-evento.png`, fullPage: true });
@@ -247,7 +294,7 @@ test("calendario sin JavaScript: meses y eventos son enlaces", async ({ browser,
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
   await page.goto("/luz/calendario/abril");
-  await expect(page.locator(".tarjeta-evento", { hasText: "Cerezos en flor del Valle del Jerte" })).toBeVisible();
+  await expect(page.locator(".agenda-evento", { hasText: "Cerezos en flor del Valle del Jerte" })).toBeVisible();
   await page.getByRole("link", { name: "Cerezos en flor del Valle del Jerte" }).click();
   await expect(page).toHaveURL(/\/luz\/evento\/cerezo-jerte$/);
   await expect(page.locator(".entradilla")).toBeVisible();
@@ -292,6 +339,8 @@ test("fuentes y licencias: una página para los dos modos, enlazada desde el pie
   await page.goto("/luz/metodo");
   await expect(page.locator(".tabla-fuentes")).toContainText("Iowa Environmental Mesonet");
   await expect(page.locator(".tabla-fuentes")).toContainText("NOAA Space Weather Prediction Center");
+  // el pie es de una línea: se prueba en una página corta (en la de Método, larga, el clic en móvil cae fuera)
+  await page.goto("/luz/mas");
   await page.locator(".pie").getByRole("link", { name: "Fuentes y licencias" }).click();
   await expect(page).toHaveURL(/\/fuentes$/);
   await expect(page.locator("h1")).toHaveText("Fuentes y licencias");
@@ -325,20 +374,24 @@ test("lo habitual: ranking de un mes sin previsión, por clima y por lugar (spec
   // de más a menos días buenos, y como porcentaje, no como nota
   expect(filas.map((f) => f.nota)).toEqual(filas.map((f) => f.nota).sort((a, b) => b - a));
   const primera = page.locator("ol.ranking li").first();
-  await expect(primera.locator(".cifra-habitual")).toHaveText(filas[0].cifra);
+  await expect(primera.locator(".cifra-habitual .cifra-num")).toHaveText(filas[0].cifra.replace(" ", ""));
+  // la fila enseña un motivo en una línea; los dos (clima y lugar) van completos en su título
   await expect(primera.locator(".por-que")).toContainText(/El \d+ % de los atardeceres de octubre salen buenos/);
-  await expect(primera.locator(".por-que")).toContainText(/Lugar: [\d,]+ de 10/);
+  await expect(primera.locator(".por-que")).toHaveAttribute("title", /Lugar: [\d,]+ de 10/);
   await esperarTeselas(page);
   await page.screenshot({ path: `${CAPTURAS}/habitual-${info.project.name}.png`, fullPage: true });
   // cambiar de momento y de mes
   await page.locator(".selector-habitual").getByRole("link", { name: "Noche" }).click();
   await expect(page).toHaveURL(/\/luz\/habitual\/octubre\/noche$/);
-  await expect(page.locator("ol.ranking li").first().locator(".por-que")).toContainText("mag/arcsec²");
+  await expect(page.locator("ol.ranking li").first().locator(".por-que")).toHaveAttribute("title", /mag\/arcsec²/);
   await page.locator(".selector-habitual.meses").getByRole("link", { name: "jul" }).click();
   await expect(page).toHaveURL(/\/luz\/habitual\/julio\/noche$/);
   // se llega desde el ranking del día y desde el índice
-  await page.goto("/luz");
-  await page.getByRole("link", { name: /Lo habitual de cada mes/ }).click();
+  await page.goto("/luz/dia/0/atardecer");
+  await page
+    .locator("#contenido")
+    .getByRole("link", { name: /Lo habitual de [a-z]+ · atardecer/ })
+    .click();
   await expect(page).toHaveURL(/\/luz\/habitual\/[a-z]+\/atardecer$/);
   await page.goto("/luz/habitual");
   await expect(page.locator(".lista-habitual li")).toHaveCount(12);
@@ -379,5 +432,47 @@ test("acceso: aparcamiento más cercano y minutos andando en el plan y en la fic
     await spot.first().click();
     await expect(page.locator("dd.acceso")).toContainText(/min andando|junto al aparcamiento/);
     await expect(page.locator("dd.acceso a")).toHaveAttribute("href", /openstreetmap\.org\/directions/);
+  }
+});
+
+test("Hoy: la fila 01 es la destacada, sin repetirse, y cabe en la primera pantalla sin JavaScript (030f)", async ({
+  browser,
+  baseURL,
+}) => {
+  const ctx = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL,
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await ctx.newPage();
+  await page.goto("/luz/dia/0/atardecer");
+  await expect(page.locator(".destacado, .temporada-portada")).toHaveCount(0);
+  const primera = page.locator(".ranking .fila").first();
+  const caja = await primera.evaluate((e) => e.getBoundingClientRect().bottom);
+  expect(caja).toBeLessThan(844);
+  // ningún spot repetido en la lista
+  const ids = await page.locator(".ranking .fila").evaluateAll((e) => e.map((x) => x.getAttribute("data-spot")));
+  expect(new Set(ids).size).toBe(ids.length);
+  // un solo motivo por fila, en una línea
+  expect(
+    await page
+      .locator(".fila .por-que")
+      .first()
+      .evaluate((e) => getComputedStyle(e).whiteSpace),
+  ).toBe("nowrap");
+  await ctx.close();
+});
+
+test("Hoy: «lo habitual» lleva el momento y el mes de la pantalla (030f)", async ({ page }) => {
+  for (const [momento, tipo] of [
+    ["amanecer", "amanecer"],
+    ["astro", "noche"],
+    ["niebla", "atardecer"],
+  ]) {
+    await page.goto(`/luz/dia/0/${momento}`);
+    await expect(page.locator(".enlace-habitual a")).toHaveAttribute(
+      "href",
+      new RegExp(`/luz/habitual/[a-z]+/${tipo}$`),
+    );
   }
 });

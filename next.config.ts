@@ -16,6 +16,8 @@ function constantesInforme(): Record<string, string> {
 }
 
 const config: NextConfig = {
+  // la build de las pruebas E2E con sitios de noche de prueba va a otra carpeta (playwright.config.ts)
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   // Las fotos vienen de Wikimedia Commons e iNaturalist ya en miniatura: no hace falta optimizarlas
@@ -51,7 +53,7 @@ const config: NextConfig = {
       // secciones retiradas (decisión 0016)
       { source: "/fauna/mis-especies", destination: "/fauna", permanent: false },
       { source: "/fauna/diario", destination: "/fauna", permanent: false },
-      ...dePortada(["especie", "celda", "mes", "fecha", "c", "z", "sin"], "/fauna"),
+      ...dePortada(["especie", "celda", "mes", "fecha", "c", "z", "sin"], "/fauna/carta"),
       // un solo calendario .ics, el de toda España (spec 022): los de cada comunidad llevan a él
       {
         source: "/luz/alertas/:zona((?!espana\\.ics$).+\\.ics)",
@@ -125,7 +127,16 @@ const config: NextConfig = {
       "./datos/informe.json.gz",
       "./datos/spots.geojson.gz",
     ],
-    "/fauna": ["./datos/fauna_cuadricula.json.gz", "./datos/eventos.json.gz"],
+    "/fauna": [
+      "./datos/fauna_cuadricula.json.gz",
+      "./datos/fauna_lugares.json.gz",
+      "./datos/fauna_natura.json.gz",
+      "./datos/fauna_listas.json.gz",
+      "./datos/eventos.json.gz",
+      "./datos/informe.json.gz",
+      "./datos/spots.geojson.gz",
+    ],
+    "/fauna/carta": ["./datos/fauna_cuadricula.json.gz", "./datos/eventos.json.gz"],
     // la consulta común (spec 012): luz con previsión o lo habitual, y fauna cerca
     "/buscar": [
       "./datos/informe.json.gz",

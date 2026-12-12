@@ -253,10 +253,10 @@ export function motivos(n: NotaMomento, cuantos = 2): Factor[] {
 }
 
 export function calificacion(nota: number): { texto: string; clase: string } {
-  if (nota >= 8) return { texto: "Excelente", clase: "n-top" };
-  if (nota >= 6.5) return { texto: "Buena", clase: "n-buena" };
-  if (nota >= 4.5) return { texto: "Regular", clase: "n-regular" };
-  return { texto: "Floja", clase: "n-floja" };
+  if (nota >= 8) return { texto: "Excelente", clase: "n-4" };
+  if (nota >= 6.5) return { texto: "Buena", clase: "n-3" };
+  if (nota >= 4.5) return { texto: "Regular", clase: "n-2" };
+  return { texto: "Floja", clase: "n-1" };
 }
 
 const DIAS_SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];

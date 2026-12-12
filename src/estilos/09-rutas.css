@@ -84,8 +84,8 @@
 .campo input:focus,
 .campo select:focus {
   outline: none;
-  border-color: var(--acento);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 25%, transparent);
+  border-color: var(--texto);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--texto) 25%, transparent);
 }
 .campos {
   display: grid;
@@ -108,7 +108,7 @@
   text-align: right;
 }
 .orden select:focus-visible {
-  outline: 2px solid var(--acento);
+  outline: 2px solid var(--texto);
   border-radius: var(--radio);
 }
 .tipos {
@@ -149,12 +149,9 @@
   cursor: pointer;
 }
 .casilla input {
-  accent-color: var(--acento);
+  accent-color: var(--texto);
   width: 16px;
   height: 16px;
-}
-.enlace-boton {
-  border: 0;
 }
 .descripcion {
   font-size: 0.92rem;

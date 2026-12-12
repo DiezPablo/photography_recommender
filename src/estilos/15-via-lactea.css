@@ -9,48 +9,47 @@
   display: none;
 }
 .via-nivel {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3, 12px);
   font-size: 1.35rem;
   font-weight: 650;
   margin: 4px 0 8px;
-}
-.via-nivel-muy-bien,
-.via-nivel-bien {
-  color: var(--suma);
-}
-.via-nivel-regular {
-  color: var(--n-top);
-}
-.via-nivel-mal {
-  color: var(--resta);
 }
 .via-motivos {
   list-style: none;
   padding: 0;
   margin: 0 0 8px;
   display: grid;
-  gap: 4px;
+  gap: 8px;
 }
-.via-motivos b {
-  display: inline-block;
-  width: 1.2em;
-  font-family: var(--f-datos);
+.via-motivos li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
-.via-mes h3 {
+.via-motivos svg {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+/* Calendario de noches (spec 030g) */
+.noches-mes h3 {
   margin: 20px 0 4px;
   text-transform: capitalize;
 }
-.via-nubes,
-.via-sin-noches {
+.noches-nubes,
+.noches-sin {
   margin: 0 0 8px;
   color: var(--texto-3);
 }
-.via-rejilla {
+.noches-rejilla {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
   max-width: 440px;
 }
-.via-celda {
+.noche-celda {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -63,41 +62,103 @@
   text-decoration: none;
   line-height: 1.1;
 }
-.via-dia {
+.noche-dia {
   font-size: 0.8rem;
   color: var(--texto-2);
 }
-.via-simbolo {
-  font-family: var(--f-datos);
-  font-weight: 700;
+.noche-icono {
+  display: inline-flex;
 }
-.via-verde {
-  background: color-mix(in srgb, var(--suma) 28%, var(--fondo));
-  border-color: var(--suma);
+.noche-buena {
+  background: color-mix(in srgb, var(--estado-bien) 22%, var(--fondo));
+  border-color: var(--estado-bien);
 }
-.via-amarillo {
-  background: color-mix(in srgb, var(--n-buena) 30%, var(--fondo));
-  border-color: var(--n-buena);
+.noche-buena .noche-icono {
+  color: var(--estado-bien);
+}
+.noche-corta {
+  background: color-mix(in srgb, var(--estado-regular) 14%, var(--fondo));
+  border-color: var(--estado-regular);
   border-style: dashed;
 }
-.via-gris {
+.noche-nada {
   background: var(--superficie-2);
   color: var(--texto-3);
 }
-.via-leyenda .via-celda {
+.noche-hoy {
+  outline: 2px solid var(--texto);
+  outline-offset: 1px;
+}
+.noches-leyenda .noche-celda {
   display: inline-flex;
   flex-direction: row;
   min-height: 0;
-  min-width: 1.6em;
+  min-width: 1.8em;
   padding: 0 4px;
+  vertical-align: middle;
+}
+.noches-resto summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+a.noche-celda:hover,
+a.noche-celda:focus-visible {
+  outline: 2px solid var(--texto);
+}
+
+/* Ejemplos de un clic y selector de astro como pastillas */
+.ejemplos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.pastilla,
+.selector-astro label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pastilla);
+  color: var(--texto);
+  text-decoration: none;
+  font: 550 0.95rem var(--f-cuerpo);
+}
+.selector-astro {
+  display: flex;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+}
+.selector-astro label {
+  flex: 1 1 0;
+  justify-content: center;
+  cursor: pointer;
+}
+.selector-astro input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.selector-astro label:has(input:checked) {
+  background: var(--texto);
+  border-color: var(--texto);
+  color: var(--fondo);
+  font-weight: 700;
+}
+.selector-astro label:has(input:focus-visible) {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
 }
 .via-navegacion {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
   justify-content: space-between;
-}
-a.via-celda:hover,
-a.via-celda:focus-visible {
-  outline: 2px solid var(--texto);
 }

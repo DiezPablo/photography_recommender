@@ -105,7 +105,7 @@ export default function MapaEventos({
         radius: 5,
         weight: 1,
         color: colorCss("var(--superficie)"),
-        fillColor: colorCss("var(--n-top)"),
+        fillColor: colorCss("var(--nivel-4)"),
         fillOpacity: 1,
       })
         .bindPopup(
