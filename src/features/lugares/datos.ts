@@ -2,6 +2,7 @@
 // La web usa de él la idoneidad de los spots (spec 013) y los enlaces entre los dos catálogos (`cerca`, spec 010).
 import "server-only";
 import { leerDatos } from "@/lib/datos";
+import { sitiosDePrueba } from "@/lib/prueba";
 
 /** Lo que da de sí un spot en cada momento, sin el tiempo (0-10): criterio de orden, no nota validada. */
 export interface Idoneidad {
@@ -13,9 +14,18 @@ export interface Idoneidad {
   relieve: { amanecer: (number | null)[]; atardecer: (number | null)[]; sur: number | null };
 }
 
+/** Nota fija de un sitio de noche (spec 028c): cielo, horizonte sur y acceso; sin previsión ni meteo. */
+export interface NotaNoche {
+  nota: number;
+  factores: { nombre: string; valor: string; estado: "bien" | "regular" | "mal" }[];
+}
+
 export interface LuzLugar {
   cielo_mag: number | null;
   bortle: number | null;
+  prevision?: boolean;
+  noche?: boolean;
+  nota_noche?: NotaNoche;
   idoneidad?: Idoneidad;
 }
 
@@ -39,6 +49,7 @@ function lugares(): Map<string, LugarComun> {
   if (indice) return indice;
   indice = new Map();
   for (const l of leerDatos<{ lugares: LugarComun[] }>("lugares.json")?.lugares ?? []) indice.set(l.id, l);
+  for (const x of sitiosDePrueba()) indice.set(x.lugar.id as string, x.lugar as unknown as LugarComun);
   return indice;
 }
 
@@ -56,4 +67,35 @@ export function luzDeLugares(): Map<string, LuzLugar> {
   luz = new Map();
   for (const l of lugares().values()) if (l.catalogo === "luz" && l.luz) luz.set(l.id, l.luz);
   return luz;
+}
+
+/** La nota fija de noche de un sitio con marca de noche (spec 028c), o null. */
+export function notaNocheDe(id: string): NotaNoche | null {
+  return luzDeLugares().get(id)?.nota_noche ?? null;
+}
+
+export interface SitioNoche {
+  id: string;
+  nombre: string;
+  lat: number;
+  lon: number;
+  provincia: string;
+  nota: number;
+}
+
+/** Los sitios de noche sin previsión (fuera del informe), de mejor a peor nota fija. */
+export function sitiosNoche(): SitioNoche[] {
+  const lista: SitioNoche[] = [];
+  for (const l of lugares().values()) {
+    if (l.catalogo !== "luz" || !l.luz?.noche || l.luz.prevision !== false || !l.luz.nota_noche) continue;
+    lista.push({
+      id: l.id,
+      nombre: l.nombre,
+      lat: l.lat,
+      lon: l.lon,
+      provincia: l.provincia,
+      nota: l.luz.nota_noche.nota,
+    });
+  }
+  return lista.sort((a, b) => b.nota - a.nota || a.nombre.localeCompare(b.nombre, "es"));
 }

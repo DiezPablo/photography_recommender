@@ -39,6 +39,8 @@ jobs:
       - name: Tipos, lint y formato
         run: npm run check
       - run: npm run build
+      # segunda build, con sitios de noche de prueba (spec 028c), para las e2e de «Noche en este sitio»
+      - run: npm run build:prueba
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
       - uses: actions/upload-artifact@v7

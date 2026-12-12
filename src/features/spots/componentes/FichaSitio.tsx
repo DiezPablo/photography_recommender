@@ -1,9 +1,11 @@
 // Ficha de un sitio sin previsión (specs 028a y 030h), con el orden de la ficha de spot: veredicto (sin cifra), cómo se
 // llega, el cielo y el mapa. Sin «Otros días», sin «Previsión día a día» y sin «Lo habitual»: ni meteo ni
 // climatología, y ningún enlace a otro spot para ver las nubes.
-// Hueco de 028c: «Noche en este sitio» sustituirá a «El cielo aquí» cuando esa spec llegue a main.
+// Un sitio con marca de noche (028c) lleva «Noche en este sitio» en lugar de «El cielo aquí».
 import Link from "next/link";
 import AccesoSpot from "@/features/spots/componentes/AccesoSpot";
+import NocheEnSitio from "@/features/spots/componentes/NocheEnSitio";
+import { notaNocheDe } from "@/features/lugares/datos";
 import NocheAqui from "@/features/spots/componentes/NocheAqui";
 import Veredicto from "@/ui/Veredicto";
 import { cargarEventos, starlightDe } from "@/features/eventos/datos";
@@ -32,6 +34,7 @@ const TIPO: Record<string, string> = {
 
 export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
   const starlight = starlightDe(cargarEventos()?.starlight?.zonas ?? [], sitio);
+  const notaNoche = sitio.noche ? notaNocheDe(sitio.id) : null;
   const tipo = sitio.tipo_osm ? TIPO[sitio.tipo_osm] : null;
   return (
     <main className="ficha">
@@ -48,14 +51,30 @@ export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
       <div className="ficha-cols">
         <div className="ficha-principal">
           <AccesoSpot id={sitio.id} nombre={sitio.nombre} lat={sitio.lat} lon={sitio.lon} />
-          <NocheAqui titulo="El cielo aquí" cielo={sitio.contaminacion} starlight={starlight} />
+          {notaNoche ? (
+            <NocheEnSitio
+              id={sitio.id}
+              nombre={sitio.nombre}
+              lat={sitio.lat}
+              lon={sitio.lon}
+              nota={notaNoche}
+              sinPrevision
+              starlight={starlight}
+            />
+          ) : (
+            <NocheAqui titulo="El cielo aquí" cielo={sitio.contaminacion} starlight={starlight} />
+          )}
         </div>
         <aside className="ficha-lateral" aria-label="Mapa">
           <section className="ficha-bloque" aria-labelledby="f-mapa">
             <h2 className="rotulo" id="f-mapa">
               Mapa
             </h2>
-            <MapaSpot punto={{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lon: sitio.lon }} lineas={[]} />
+            <MapaSpot
+              punto={{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lon: sitio.lon }}
+              lineas={[]}
+              satelite={false}
+            />
           </section>
         </aside>
       </div>

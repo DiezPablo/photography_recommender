@@ -3,13 +3,7 @@
 name: Luz · validar notas
 
 on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - rasante/notas/**
-      - rasante/validacion/**
-      - .github/workflows/luz_validar.yml
+  workflow_dispatch: # solo a mano: ERA5 de Open-Meteo gasta el mismo cupo que la previsión (decisión 0035)
 
 jobs:
   validar:

@@ -8,6 +8,7 @@ const config = [
   {
     ignores: [
       ".next/**",
+      ".next-prueba/**",
       "node_modules/**",
       "public/**",
       "capturas/**",

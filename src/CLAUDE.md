@@ -34,5 +34,9 @@ Generación: casi todo en el build. Fichas de spot fuera del top 60 del día y l
 por ISR con sus `.gz` en la función (`outputFileTracingIncludes` en
 `next.config.ts`). Vercel: 1 GB por build y 30 días de despliegues (decisión 0002): vigila tamaño y número.
 
+`npm run build:prueba` hace una segunda build (`.next-prueba`, segundo servidor en el puerto 3101) con
+`RASANTE_PRUEBA_NOCHE=1`: `lib/prueba.ts` añade a los datos los sitios de noche de `e2e/datos-prueba/` para las
+e2e de `e2e/noche-sitios.spec.ts` (spec 028c). No cambia nada en producción.
+
 Pruebas visibles con Playwright (móvil y escritorio, capturas en `capturas/`); en el contenedor sirve en la IP
 de la máquina (ver `playwright.config.ts`).

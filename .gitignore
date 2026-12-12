@@ -1,5 +1,6 @@
 node_modules
 .next
+.next-prueba
 .venv
 __pycache__
 *.egg-info

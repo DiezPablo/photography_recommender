@@ -35,13 +35,14 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
 - [ ] 028 — El catálogo: sitios de cuatro mapas de fotógrafos y un generador de sitios para nocturna, sin gastar
   Open-Meteo ni meteo alguna en los nocturnos (`docs/specs/028-catalogo.md`, decisión 0032), en cinco PR por este orden:
   - [ ] 028a — Importar los mapas a `recursos/sitios_mapas.csv`, `sitios unir`, previsión sin los sitios añadidos, ficha mínima y línea en `/fuentes`
-  - [ ] 028c — Nota fija de noche (cielo + sur + acceso), «Noche en este sitio» con enlace a `/luz/via-lactea` y «Sitios para la noche» en `/luz/dia/<d>/astro`
+  - [x] 028c — Nota fija de noche (cielo + sur + acceso), «Noche en este sitio» con enlace a `/luz/via-lactea` y «Sitios para la noche» en `/luz/dia/<d>/astro`
   - [ ] 028d — Aviso de espacio protegido en los sitios nocturnos
   - [ ] 028b — Generador nocturno en Actions (OSM + Wikidata, Bortle ≤ 4, sur ≤ 10°, aparcamiento ≤ 2 km, Commons nocturno; 6 por provincia, 300 en total)
   - [ ] 028e — Sitios de paisaje de los mapas sin previsión («lo habitual», sin enlace «para las nubes») y ensayo sin publicar de su entrada en los 1 500
 - [ ] 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches, sin previsión (`docs/specs/029-via-lactea-aqui.md`, decisión 0031), en dos PR:
   - [x] 029a — Rejilla de contaminación lumínica en el pipeline, sin publicar hasta resolver la licencia (pregunta 1)
   - [x] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche (diseño: pendiente de `diseno`)
+- [x] 031 — Incidencia: previsión parada por el cupo de Open-Meteo (`docs/specs/031-incidencia-prevision-parada.md`, decisión 0035)
 - [x] 030 — Rediseño de la interfaz (`docs/specs/030-rediseno-ux-ui.md`, decisión 0033), en once PR por este orden:
   030a tokens y temas (hecha) · 030b componentes base (hecha) · 030c navegación (hecha) · 030d mapa y filtro de zona (hecha) · 030e portada (hecha) ·
   030f Luz Hoy (hecha) · 030g Noche, Vía Láctea y Sobre un objeto (hecha) · 030h ficha de spot (hecha) · 030i calendario, avisos y método (hecha) ·

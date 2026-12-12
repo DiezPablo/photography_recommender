@@ -85,8 +85,9 @@ def _numero(v) -> float | None:
     return float(v) if isinstance(v, int | float) and math.isfinite(v) else None
 
 
-def de_spot(f: dict, costa=None) -> dict:
-    """Un spot de spots.geojson (feature) como lugar del catálogo de luz."""
+def de_spot(f: dict, costa=None, acceso: dict | None = None) -> dict:
+    """Un spot de spots.geojson (feature) como lugar del catálogo de luz. `acceso` es el de acceso.json para este
+    spot (si lo hay): da el aparcamiento y entra en la nota fija de noche (spec 028c)."""
     p = f["properties"]
     lon, lat = f["geometry"]["coordinates"][:2]
     origen = p.get("origen") or "propio"
@@ -104,6 +105,26 @@ def de_spot(f: dict, costa=None) -> dict:
     lp = p.get("contaminacion") or {}
     perfil = p.get("horizonte") or {}
     tipo = TIPO_LUZ.get(p.get("tipo_osm") or "", "otro")
+    idon = idoneidad.de_lugar(lat, lon, perfil, _numero(lp.get("sqm")))
+    luz = {
+        "cielo_mag": _numero(lp.get("sqm")),
+        "bortle": lp.get("bortle") if isinstance(lp.get("bortle"), int) else None,
+        "horizonte": horizonte_por_rumbos(perfil.get("angulos")),
+        "costa": bool(costa and costa.es_costero({"lat": lat, "lon": lon, "tipo": p.get("tipo_osm")})),
+        "popularidad": None if origen == "mapas" else _numero(p.get("puntuacion")),
+        "prevision": p.get("prevision") is not False,
+        "noche": p.get("noche") is True,
+        "idoneidad": idon,
+    }
+    if luz["noche"]:
+        zona = lp.get("zona")
+        luz["nota_noche"] = idoneidad.nota_noche(
+            _numero(lp.get("sqm")),
+            idon["relieve"]["sur"],
+            zona if zona not in (None, "") else None,
+            luz["bortle"],
+            (acceso or {}).get("m"),
+        )
     return {
         "id": p["id"],
         "catalogo": "luz",
@@ -119,16 +140,7 @@ def de_spot(f: dict, costa=None) -> dict:
         "cerca": [],
         "eventos": [],
         "revisado": None,
-        "luz": {
-            "cielo_mag": _numero(lp.get("sqm")),
-            "bortle": lp.get("bortle") if isinstance(lp.get("bortle"), int) else None,
-            "horizonte": horizonte_por_rumbos(perfil.get("angulos")),
-            "costa": bool(costa and costa.es_costero({"lat": lat, "lon": lon, "tipo": p.get("tipo_osm")})),
-            "popularidad": None if origen == "mapas" else _numero(p.get("puntuacion")),
-            "prevision": p.get("prevision") is not False,
-            "noche": p.get("noche") is True,
-            "idoneidad": idoneidad.de_lugar(lat, lon, perfil, _numero(lp.get("sqm"))),
-        },
+        "luz": luz,
     }
 
 

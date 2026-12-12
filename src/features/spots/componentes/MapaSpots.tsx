@@ -71,6 +71,7 @@ export default function MapaSpots({
   enlazar = true,
   etiqueta = "Mapa de spots",
   urlTodos,
+  satelite = true,
 }: {
   /** con urlTodos, JSON con el resto de spots: se dibujan como puntos ligeros (canvas) */
   urlTodos?: string;
@@ -79,8 +80,10 @@ export default function MapaSpots({
   zoom?: number;
   enlazar?: boolean;
   etiqueta?: string;
+  /** la capa «Nubes ahora» (meteo): false en los sitios sin previsión */
+  satelite?: boolean;
 }) {
-  const { caja, mapa, leaflet, listo, tema, nuevaCapa } = useMapaBase({ scrollWheelZoom: enlazar });
+  const { caja, mapa, leaflet, listo, tema, nuevaCapa } = useMapaBase({ scrollWheelZoom: enlazar }, "osm", satelite);
   const ubic = useUbicacion();
   const capa = useRef<LayerGroup | null>(null);
   const [todos, setTodos] = useState<PuntoMapa[]>([]);
@@ -90,12 +93,20 @@ export default function MapaSpots({
   const seguir = !!urlTodos && enlazar && todos.length > 0 && (!!ubic || !!ccaa);
   const resaltados = useMemo(() => {
     if (!seguir) return puntos;
-    return ordenar(filtrar(todos, ubic, radio, ccaa), ubic ? orden : "nota")
+    const spots = ordenar(filtrar(todos, ubic, radio, ccaa), ubic ? orden : "nota")
       .slice(0, POR_PAGINA)
       .map((p) => ({
         ...p,
         texto: p.momento && p.hora ? `${NOMBRE_CORTO[p.momento]} · ${p.hora}` : undefined,
       }));
+    // los sitios de noche sin previsión (marcador hueco, spec 028c) siguen el mismo filtro de distancia
+    const huecos = filtrar(
+      puntos.filter((p) => p.sinPrevision),
+      ubic,
+      radio,
+      "",
+    );
+    return [...spots, ...huecos];
   }, [seguir, puntos, todos, ubic, radio, ccaa, orden]);
 
   useEffect(() => {
@@ -152,7 +163,7 @@ export default function MapaSpots({
       }
       // El marcador lleva el número de su fila en la lista (spec 030d); los sitios sin previsión, huecos
       const nivel = nivelDe(p);
-      const numero = enlazar && puntos.length > 1 ? String(i + 1) : "";
+      const numero = enlazar && puntos.length > 1 && !p.sinPrevision ? String(i + 1) : "";
       const lado = enlazar ? 28 : 30;
       const clase = p.sinPrevision ? "hueco" : nivel ? `n-${nivel}` : "neutro";
       const icono = L.divIcon({

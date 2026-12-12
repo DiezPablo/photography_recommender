@@ -1,0 +1,746 @@
+[
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-16.9, 28.35]
+      },
+      "properties": {
+        "id": "prueba-noche-01",
+        "nombre": "Faro de la Punta",
+        "tipo_osm": "monumento",
+        "provincia": "Santa Cruz de Tenerife",
+        "ccaa": "Santa Cruz de Tenerife",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "2a",
+          "sqm": 21.5,
+          "bortle": 2,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-01",
+      "catalogo": "luz",
+      "nombre": "Faro de la Punta",
+      "tipo": "monumento",
+      "lat": 28.35,
+      "lon": -16.9,
+      "provincia": "Santa Cruz de Tenerife",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 2,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 9.4,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 2 · ≈ Bortle 2",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 350 m",
+              "estado": "bien"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-1.1, 40.3]
+      },
+      "properties": {
+        "id": "prueba-noche-02",
+        "nombre": "Ermita del Cielo",
+        "tipo_osm": "monumento",
+        "provincia": "Teruel",
+        "ccaa": "Teruel",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "3a",
+          "sqm": 21.5,
+          "bortle": 3,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-02",
+      "catalogo": "luz",
+      "nombre": "Ermita del Cielo",
+      "tipo": "monumento",
+      "lat": 40.3,
+      "lon": -1.1,
+      "provincia": "Teruel",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 3,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 9.1,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 3 · ≈ Bortle 3",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 1200 m",
+              "estado": "regular"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-2.1, 40.1]
+      },
+      "properties": {
+        "id": "prueba-noche-03",
+        "nombre": "Dolmen de las Estrellas",
+        "tipo_osm": "monumento",
+        "provincia": "Cuenca",
+        "ccaa": "Cuenca",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "3a",
+          "sqm": 21.5,
+          "bortle": 3,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-03",
+      "catalogo": "luz",
+      "nombre": "Dolmen de las Estrellas",
+      "tipo": "monumento",
+      "lat": 40.1,
+      "lon": -2.1,
+      "provincia": "Cuenca",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 3,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 8.8,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 3 · ≈ Bortle 3",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "sin aparcamiento a menos de 2 km",
+              "estado": "mal"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-2.5, 41.7]
+      },
+      "properties": {
+        "id": "prueba-noche-04",
+        "nombre": "Castillo Oscuro",
+        "tipo_osm": "monumento",
+        "provincia": "Soria",
+        "ccaa": "Soria",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "3b",
+          "sqm": 21.5,
+          "bortle": 3,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-04",
+      "catalogo": "luz",
+      "nombre": "Castillo Oscuro",
+      "tipo": "monumento",
+      "lat": 41.7,
+      "lon": -2.5,
+      "provincia": "Soria",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 3,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 8.5,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 3 · ≈ Bortle 3",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 350 m",
+              "estado": "bien"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-0.2, 42.3]
+      },
+      "properties": {
+        "id": "prueba-noche-05",
+        "nombre": "Mirador del Cierzo",
+        "tipo_osm": "monumento",
+        "provincia": "Huesca",
+        "ccaa": "Huesca",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "3b",
+          "sqm": 21.5,
+          "bortle": 3,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-05",
+      "catalogo": "luz",
+      "nombre": "Mirador del Cierzo",
+      "tipo": "monumento",
+      "lat": 42.3,
+      "lon": -0.2,
+      "provincia": "Huesca",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 3,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 8.2,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 3 · ≈ Bortle 3",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 1200 m",
+              "estado": "regular"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-2.0, 39.0]
+      },
+      "properties": {
+        "id": "prueba-noche-06",
+        "nombre": "Molino de la Noche",
+        "tipo_osm": "monumento",
+        "provincia": "Albacete",
+        "ccaa": "Albacete",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "3b",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-06",
+      "catalogo": "luz",
+      "nombre": "Molino de la Noche",
+      "tipo": "monumento",
+      "lat": 39.0,
+      "lon": -2.0,
+      "provincia": "Albacete",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 7.9,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 3 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "sin aparcamiento a menos de 2 km",
+              "estado": "mal"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-2.3, 37.2]
+      },
+      "properties": {
+        "id": "prueba-noche-07",
+        "nombre": "Arco de Luna",
+        "tipo_osm": "monumento",
+        "provincia": "Almería",
+        "ccaa": "Almería",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "4a",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-07",
+      "catalogo": "luz",
+      "nombre": "Arco de Luna",
+      "tipo": "monumento",
+      "lat": 37.2,
+      "lon": -2.3,
+      "provincia": "Almería",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 7.6,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 4 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 350 m",
+              "estado": "bien"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.3, 37.1]
+      },
+      "properties": {
+        "id": "prueba-noche-08",
+        "nombre": "Cumbre Serena",
+        "tipo_osm": "monumento",
+        "provincia": "Granada",
+        "ccaa": "Granada",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "4a",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-08",
+      "catalogo": "luz",
+      "nombre": "Cumbre Serena",
+      "tipo": "monumento",
+      "lat": 37.1,
+      "lon": -3.3,
+      "provincia": "Granada",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 7.2,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 4 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 1200 m",
+              "estado": "regular"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-5.6, 42.6]
+      },
+      "properties": {
+        "id": "prueba-noche-09",
+        "nombre": "Ruinas del Alba",
+        "tipo_osm": "monumento",
+        "provincia": "León",
+        "ccaa": "León",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "4a",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-09",
+      "catalogo": "luz",
+      "nombre": "Ruinas del Alba",
+      "tipo": "monumento",
+      "lat": 42.6,
+      "lon": -5.6,
+      "provincia": "León",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 6.8,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 4 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "sin aparcamiento a menos de 2 km",
+              "estado": "mal"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-2.9, 40.9]
+      },
+      "properties": {
+        "id": "prueba-noche-10",
+        "nombre": "Pueblo Dormido",
+        "tipo_osm": "monumento",
+        "provincia": "Guadalajara",
+        "ccaa": "Guadalajara",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "4a",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-10",
+      "catalogo": "luz",
+      "nombre": "Pueblo Dormido",
+      "tipo": "monumento",
+      "lat": 40.9,
+      "lon": -2.9,
+      "provincia": "Guadalajara",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 6.4,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 4 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 350 m",
+              "estado": "bien"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-7.5, 43.0]
+      },
+      "properties": {
+        "id": "prueba-noche-11",
+        "nombre": "Menhir del Norte",
+        "tipo_osm": "monumento",
+        "provincia": "Lugo",
+        "ccaa": "Lugo",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "4b",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-11",
+      "catalogo": "luz",
+      "nombre": "Menhir del Norte",
+      "tipo": "monumento",
+      "lat": 43.0,
+      "lon": -7.5,
+      "provincia": "Lugo",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 5.7,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 4 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "aparcamiento a 1200 m",
+              "estado": "regular"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-6.3, 38.8]
+      },
+      "properties": {
+        "id": "prueba-noche-12",
+        "nombre": "Árbol Solitario",
+        "tipo_osm": "monumento",
+        "provincia": "Badajoz",
+        "ccaa": "Badajoz",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "4b",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-12",
+      "catalogo": "luz",
+      "nombre": "Árbol Solitario",
+      "tipo": "monumento",
+      "lat": 38.8,
+      "lon": -6.3,
+      "provincia": "Badajoz",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 5.2,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 4 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "sin aparcamiento a menos de 2 km",
+              "estado": "mal"
+            }
+          ]
+        }
+      }
+    }
+  }
+]

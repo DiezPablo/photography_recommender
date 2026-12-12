@@ -55,6 +55,48 @@ def idoneidad_noche(sqm: float | None, sur: float | None) -> float:
     return round(10 * factor_sqm(sqm) * f_sur, 1)
 
 
+# Acceso (028c): hasta este aparcamiento (m) no resta nota; hasta el radio de búsqueda (2 km) resta medio punto y,
+# sin aparcamiento a esa distancia, uno
+ACCESO_CERCA_M, ACCESO_LEJOS_M = 500, 2000
+# Estados de los factores de la nota de noche (decisión 0030)
+BORTLE_BIEN, BORTLE_REGULAR = 3, 5
+
+
+def nota_noche(
+    sqm: float | None,
+    sur: float | None,
+    zona: str | int | None,
+    bortle: int | None,
+    aparcamiento_m: float | None,
+) -> dict:
+    """Nota fija de un sitio de noche (spec 028c): `idoneidad_noche` menos el acceso, con mínimo 0, y tres factores
+    con nombre, valor y estado. Criterio de orden, no previsión ni nota validada (0004)."""
+    if aparcamiento_m is None or aparcamiento_m > ACCESO_LEJOS_M:
+        resta, estado_acc, valor_acc = 1.0, "mal", "sin aparcamiento a menos de 2 km"
+    elif aparcamiento_m <= ACCESO_CERCA_M:
+        resta, estado_acc, valor_acc = 0.0, "bien", f"aparcamiento a {round(aparcamiento_m)} m"
+    else:
+        resta, estado_acc, valor_acc = 0.5, "regular", f"aparcamiento a {round(aparcamiento_m)} m"
+    if bortle is None:
+        estado_cielo, valor_cielo = "regular", "sin dato"
+    else:
+        estado_cielo = "bien" if bortle <= BORTLE_BIEN else "regular" if bortle <= BORTLE_REGULAR else "mal"
+        valor_cielo = f"zona {zona} · ≈ Bortle {bortle}" if zona is not None else f"≈ Bortle {bortle}"
+    if sur is None:
+        estado_sur, valor_sur = "regular", "sin dato"
+    else:
+        estado_sur = "bien" if sur <= SUR_LIBRE else "regular" if sur <= SUR_TAPADO / 2 + SUR_LIBRE / 2 else "mal"
+        valor_sur = f"{sur:g}°"
+    return {
+        "nota": round(max(0.0, idoneidad_noche(sqm, sur) - resta), 1),
+        "factores": [
+            {"nombre": "Cielo", "valor": valor_cielo, "estado": estado_cielo},
+            {"nombre": "Horizonte sur", "valor": valor_sur, "estado": estado_sur},
+            {"nombre": "Acceso", "valor": valor_acc, "estado": estado_acc},
+        ],
+    }
+
+
 def de_lugar(lat: float, lon: float, perfil: dict | None, sqm: float | None) -> dict:
     """La idoneidad de un lugar: por mes (enero a diciembre) para amanecer y atardecer, una para la noche, y los
     ángulos de relieve de los que salen, para poder explicarla."""
