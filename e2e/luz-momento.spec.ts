@@ -65,6 +65,16 @@ test("sin JavaScript: /luz redirige, el selector cambia de momento y la cookie l
   await ctx.close();
 });
 
+test("una precarga del enrutador de /luz/dia/*/astro no pisa la cookie del momento; una visita sí", async ({
+  request,
+}) => {
+  const url = "/luz/dia/0/astro";
+  const precarga = await request.get(url, { headers: { "next-router-prefetch": "1", rsc: "1" } });
+  expect(precarga.headers()["set-cookie"] ?? "").not.toContain("rasante_momento");
+  const visita = await request.get(url);
+  expect(visita.headers()["set-cookie"] ?? "").toContain("rasante_momento=astro");
+});
+
 test("selector, línea secundaria y fila de días: enlaces y aria-current", async ({ page }) => {
   await page.goto("/luz/dia/2/atardecer");
   const nav = page.getByRole("navigation", { name: "Momento y día" });
