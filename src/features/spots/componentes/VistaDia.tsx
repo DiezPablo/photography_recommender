@@ -3,7 +3,15 @@ import Link from "next/link";
 import { NOMBRE_HABITUAL, rutaHabitual, type TipoHabitual } from "@/features/clima/habitual";
 import AvisoAurora from "@/features/eventos/componentes/AvisoAurora";
 import { avisoAurora, cargarEventos } from "@/features/eventos/datos";
-import { cargar, etiquetaDia, type Filtro, miniatura, NOMBRE_MOMENTO, notaDe } from "@/features/spots/datos";
+import {
+  avisoPrevisionVieja,
+  cargar,
+  etiquetaDia,
+  type Filtro,
+  miniatura,
+  NOMBRE_MOMENTO,
+  notaDe,
+} from "@/features/spots/datos";
 import { filasRanking, TOP_HTML, urlRanking } from "@/features/spots/ranking";
 import Almanaque, { type Mejor } from "@/features/spots/componentes/Almanaque";
 import SelectorMomento from "@/features/spots/componentes/SelectorMomento";
@@ -50,7 +58,7 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
   const filas = filasRanking(d, filtro);
   const top = filas.slice(0, TOP_HTML);
   const fiab = spots[0].dias[d]?.fiabilidad ?? "alta";
-  const et = etiquetaDia(informe.fechas[d], d);
+  const et = etiquetaDia(informe.fechas[d]);
   const excelentes = filas.filter((f) => f.nota >= 8).length;
   const mejores: Mejor[] = informe.fechas.map((_, i) => {
     let b: Mejor = null;
@@ -67,7 +75,8 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
   const credito = primero ? (spots.find((s) => s.id === primero.id)?.descubierto?.galeria?.[0] ?? null) : null;
   const mesHabitual = Number(informe.fechas[d].slice(5, 7)) - 1;
   const tipoHabitual = HABITUAL[filtro] ?? "atardecer";
-  const cuando = d === 0 ? "hoy" : d === 1 ? "mañana" : `el ${et.largo}`;
+  const cuando = et.corto === "Hoy" ? "hoy" : et.corto === "Mañana" ? "mañana" : `el ${et.largo}`;
+  const vieja = avisoPrevisionVieja(informe.generado);
 
   return (
     <main className="portada">
@@ -84,6 +93,7 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
               ? "ningún spot excelente"
               : `${excelentes} ${excelentes === 1 ? "spot excelente" : "spots excelentes"}`}
           </p>
+          {vieja && <Aviso tipo="atencion">{vieja}</Aviso>}
           {fiab !== "alta" && <Aviso tipo="atencion">{AVISO_FIABILIDAD[fiab]}</Aviso>}
         </header>
         <AvisoAurora aurora={avisoAurora(cargarEventos()?.aurora, informe.fechas[0])} />

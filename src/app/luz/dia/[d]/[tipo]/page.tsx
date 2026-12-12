@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import VistaDia from "@/features/spots/componentes/VistaDia";
 import { cargar, etiquetaDia, FILTROS, type Filtro, NOMBRE_MOMENTO } from "@/features/spots/datos";
 
+// «hoy / mañana» y el aviso de previsión vieja dependen de la hora: se regenera cada media hora
+export const revalidate = 1800;
+
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -15,7 +18,7 @@ type Props = { params: Promise<{ d: string; tipo: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { d, tipo } = await params;
   const fecha = cargar().informe?.fechas[Number(d)];
-  return { title: `${NOMBRE_MOMENTO[tipo as Filtro] ?? ""} · ${fecha ? etiquetaDia(fecha, Number(d)).largo : ""}` };
+  return { title: `${NOMBRE_MOMENTO[tipo as Filtro] ?? ""} · ${fecha ? etiquetaDia(fecha).largo : ""}` };
 }
 
 export default async function Pagina({ params }: Props) {

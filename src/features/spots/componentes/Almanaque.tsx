@@ -30,7 +30,7 @@ export default function Almanaque({
       <ol className="alm-fila" style={{ gridTemplateColumns: `repeat(${fechas.length}, minmax(0, 1fr))` }}>
         {fechas.map((f, i) => {
           const b = mejores[i];
-          const e = etiquetaDia(f, i);
+          const e = etiquetaDia(f);
           const actual = i === d;
           return (
             <li key={f}>
