@@ -14,7 +14,7 @@
     10° como el pipeline), `Dibujo.tsx` (SVG de tres puntos), luego el cielo aparte, otras noches buenas por `clase` (no
     por `colorDe`) y el calendario plegado. Sin `punto`, lee la cookie `rasante_cerca`; `noche=`, `mas=` y `cambiar=1`.
   - `/fauna/**`: «Dónde ir» (`/fauna`, lista del servidor, `?cuando=hoy|finde|mes`, `?ccaa=`, `?cerca=lat,lon`; spec 030j),
-    carta por cuadrícula (`/fauna/carta`), «qué veo aquí» (`/fauna/aqui`, cliente), `/fauna/lugar/[id]`,
+    carta por cuadrícula (`/fauna/carta`, panel + el mapa común con la cuadrícula como capa; «Dónde ir» también lleva su mapa de lugares numerados), «qué veo aquí» (`/fauna/aqui`, cliente), `/fauna/lugar/[id]`,
     `/fauna/especie/[clave]`, `/fauna/evento/[id]` (un fenómeno con sus lugares, `berrea`, o la ficha de uno, `berrea-monfrague`; spec 014),
     `/fauna/calendario`,
     `/fauna/hides`, `/fauna/rarezas`, `/fauna/normas` y sus rutas JSON.
@@ -22,7 +22,7 @@
     (`next.config.ts`).
 - `features/<área>/`: componentes, modelo y `datos.ts` (solo servidor, con `server-only`). Luz: `spots`,
   `eventos`, `clima`, `dron`, `alertas` (un solo `.ics`, el de toda España), `acceso` (aparcamiento, spec 023). Fauna: `fauna`, `carta`.
-- `ui/`: componentes comunes; `Navegacion.tsx` (menú, barra inferior, pestañas y migas comunes; spec 031a), `CercaDeMi.tsx` (botón y formulario de zona), `IrASitio.tsx`, `ui/mapa/useMapaBase.ts` para Leaflet.
+- `ui/`: componentes comunes; `Navegacion.tsx` (menú, barra inferior, pestañas y migas comunes; spec 031a), `CercaDeMi.tsx` (botón y formulario de zona), `IrASitio.tsx`, `ui/mapa/` (un solo mapa en toda la web, 031b y decisión 0037: `Mapa.tsx` la caja con su bloque sin JS, `useMapaBase.ts` Leaflet con OSM, `marcadores.ts` numerado, hueco, punto y elegido; lo propio de cada página es una capa encima; sin topográfico del IGN).
 - `lib/`: `datos.ts` (`leerDatos`, lee `datos/*.gz`), `almacen.ts` (estado del navegador con
   `useSyncExternalStore`), `sol.ts`, `luna.ts`, `sitio.ts` (URL pública: `NEXT_PUBLIC_SITIO`).
 - `/mas` (común), `/zona` (provincia o comunidad; sin JS el proxy pone la cookie `rasante_cerca` a 1 decimal y redirige a `volver`) y `/sitios?q=` («Ir a un sitio»), spec 031a.

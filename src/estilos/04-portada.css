@@ -1,7 +1,8 @@
 /* Portada: disposición (columna + mapa fijo), titular, acciones, fotos y almanaque. */
 
 /* En el móvil la columna se deshace para que el mapa quede entre el almanaque y el ranking */
-.portada {
+.portada,
+.pagina-mapa {
   max-width: var(--ancho);
   margin: 0 auto;
   display: grid;
@@ -11,10 +12,12 @@
 .columna {
   display: contents;
 }
-.portada > .mapa-plegable {
+.portada > .mapa-plegable,
+.pagina-mapa > .mapa-plegable {
   order: 6; /* en móvil, después de la lista (030d) */
 }
-.portada .mapa-plegable > .mapa-caja {
+.portada .mapa-plegable > .mapa-caja,
+.pagina-mapa .mapa-plegable > .mapa-caja {
   height: 58vh;
   min-height: 300px;
 }
@@ -28,7 +31,8 @@
   order: 5;
 }
 @media (min-width: 1000px) {
-  .portada {
+  .portada,
+  .pagina-mapa {
     grid-template-columns: minmax(520px, 620px) 1fr;
     gap: 24px;
     padding: 24px 24px 48px;
@@ -40,12 +44,14 @@
     align-content: start;
     min-width: 0;
   }
-  .portada > .mapa-plegable {
+  .portada > .mapa-plegable,
+  .pagina-mapa > .mapa-plegable {
     position: sticky;
     top: 84px;
     order: 2;
   }
-  .portada .mapa-plegable > .mapa-caja {
+  .portada .mapa-plegable > .mapa-caja,
+  .pagina-mapa .mapa-plegable > .mapa-caja {
     height: calc(100vh - 108px);
   }
 }

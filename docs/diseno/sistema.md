@@ -128,9 +128,16 @@ texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
   aparte). Sitios sin previsión: cifra en contorno, sin hora.
 - **FiltroZona** (`features/consulta/FiltroZona.tsx`, 030d; cookie `rasante_ccaa` desde el proxy): «En toda España ▾»; sin JS, formulario GET de comunidad; con JS, cerca de mí (25 · 50 · 100 km)
   y orden.
-- **Mapa** (030d): marcadores con el número de la fila (huecos los sin previsión), líneas con trazo propio (sol continua,
-  puesta discontinua larga, Vía Láctea punteada, vista discontinua corta) y leyenda que dibuja el trazo. Sin JS:
-  coordenadas y enlaces. Teselas solo al entrar en vista. En móvil, después de la lista y plegable.
+- **Mapa** (030d, 031b, decisión 0037): uno solo en toda la web. `ui/mapa/Mapa.tsx` (caja, «Cargando mapa…», bloque sin JS)
+  sobre `useMapaBase` (OpenStreetMap siempre, zoom arriba a la izquierda, «Nubes ahora», teselas solo al entrar en vista).
+  Marcadores comunes en `ui/mapa/marcadores.ts`: **numerado** (26 px, `--nivel-<n>`, el número de su fila), **hueco** (sin
+  previsión), **punto** (12 px, borde `--texto`: lugar con nombre, spot en una ficha de evento, tu ubicación) y **elegido**
+  (anillo de 3 px `--foco`: el punto de la Vía Láctea). Lo propio de cada página va como capa encima: líneas con trazo
+  propio (sol continua, puesta discontinua larga, Vía Láctea punteada, vista discontinua corta) con su leyenda dibujada; la
+  cuadrícula de fauna (magenta, rayado) y el sol del día en la carta. Sin JS: coordenadas y enlaces. Maqueta de lista:
+  panel o lista a la izquierda (620 px) y mapa fijo a la derecha (`.pagina-mapa`, como `.portada`); en móvil, la lista y
+  debajo el mapa plegable (`MapaPlegable`). Lo usan `/luz/dia/*`, `/luz/habitual/*`, `/buscar`, `/plan`, `/fauna`
+  (lugares numerados, `data-lugar`), `/fauna/carta` y las fichas.
 - **Veredicto** (cabecera de ficha, sin foto de fondo): migas · tipo y provincia · nombre (+ miniatura) · caja con
   cifra, momento, mejor momento, hora de la previsión · tres motivos.
 - **TiraDias**: tabla momentos × días con cifra y escala pequeñas, enlaces a `#d<d>-<m>`.

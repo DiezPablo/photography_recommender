@@ -3,6 +3,8 @@
 // y las salidas de rutas cercanas.
 import type { LayerGroup } from "leaflet";
 import { useEffect, useRef } from "react";
+import Mapa from "@/ui/mapa/Mapa";
+import { iconoPunto } from "@/ui/mapa/marcadores";
 import { colorCss, escaparHtml as esc, useMapaBase } from "@/ui/mapa/useMapaBase";
 
 export interface PuntoEvento {
@@ -47,7 +49,8 @@ export default function MapaEventos({
   /** líneas desde el centro del primer evento (p. ej. por dónde sale y se pone el sol), en grados desde el norte */
   rumbos?: { grados: number; etiqueta: string; color: string }[];
 }) {
-  const { caja, mapa, leaflet, listo, tema, nuevaCapa } = useMapaBase({ scrollWheelZoom: false });
+  const base = useMapaBase({ scrollWheelZoom: false });
+  const { caja, mapa, leaflet, listo, tema, nuevaCapa } = base;
   const capa = useRef<LayerGroup | null>(null);
 
   useEffect(() => {
@@ -101,13 +104,7 @@ export default function MapaEventos({
         limites.push(fin);
       }
     for (const s of spots) {
-      L.circleMarker([s.lat, s.lon], {
-        radius: 5,
-        weight: 1,
-        color: colorCss("var(--superficie)"),
-        fillColor: colorCss("var(--nivel-4)"),
-        fillOpacity: 1,
-      })
+      L.marker([s.lat, s.lon], { icon: iconoPunto(L, { nivel: 4 }), title: s.nombre, alt: s.nombre })
         .bindPopup(
           `<strong>${esc(s.nombre)}</strong><br><a href="/luz/spot/${encodeURIComponent(s.id)}">Ver spot →</a>`,
         )
@@ -115,8 +112,7 @@ export default function MapaEventos({
       limites.push([s.lat, s.lon]);
     }
     for (const r of rutas) {
-      const icono = L.divIcon({ className: "", html: '<div class="salida-ruta"></div>', iconSize: [10, 10] });
-      L.marker([r.lat, r.lon], { icon: icono, title: r.nombre, alt: r.nombre })
+      L.marker([r.lat, r.lon], { icon: iconoPunto(L), title: r.nombre, alt: r.nombre })
         .bindPopup(`<strong>${esc(r.nombre)}</strong><br><a href="/ruta/${encodeURIComponent(r.id)}">Ver ruta →</a>`)
         .addTo(g);
       limites.push([r.lat, r.lon]);
@@ -132,13 +128,5 @@ export default function MapaEventos({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listo, eventos, spots, rutas, tema, enlace, mundo, rumbos]);
 
-  return (
-    <div ref={caja} className="mapa-caja" role="region" aria-label={etiqueta} data-listo={listo ? "si" : "no"}>
-      {!listo && (
-        <div className="mapa-vacio esqueleto">
-          <span className="sr">Cargando mapa…</span>
-        </div>
-      )}
-    </div>
-  );
+  return <Mapa caja={caja} listo={listo} etiqueta={etiqueta} />;
 }

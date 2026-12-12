@@ -87,6 +87,66 @@
   border: 2px solid var(--texto-2);
 }
 
+/* punto: un lugar con nombre, una salida, tu ubicación (12 px, borde del color del texto) */
+.marcador.punto {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--texto);
+}
+.marcador.punto.neutro {
+  background: var(--superficie);
+}
+/* elegido: el punto con un anillo de 3 px del color de foco (el de la Vía Láctea) */
+.marcador.punto.elegido {
+  width: 14px;
+  height: 14px;
+  margin: 3px;
+  background: var(--texto);
+  box-shadow: 0 0 0 3px var(--foco);
+}
+
+/* Capas que se añaden encima del mapa común: la cuadrícula de fauna, el sol del día */
+.mapa-caja path.celda-fauna {
+  fill: var(--fauna);
+}
+.mapa-caja[data-cerca] path.celda-fauna {
+  opacity: 0.6;
+}
+.mapa-caja path.celda-rayada {
+  fill: url(#carta-rayado);
+}
+.mapa-caja path.celda-elegida {
+  stroke: var(--texto);
+  stroke-dasharray: none;
+}
+.mapa-caja path.rayo-sol {
+  stroke: var(--sol);
+  stroke-dasharray: 7 5;
+}
+.mapa-caja path.rayo-dorada {
+  stroke: var(--sol);
+  stroke-opacity: 0.7;
+  stroke-dasharray: 2 4;
+}
+.mapa-caja .rotulo-sol span {
+  position: absolute;
+  top: -9px;
+  white-space: nowrap;
+  font: 500 12px/1 var(--f-mono);
+  color: var(--sol-texto);
+  text-shadow:
+    0 0 3px var(--superficie),
+    0 0 3px var(--superficie),
+    0 0 3px var(--superficie);
+}
+.mapa-caja .rotulo-sol.este span {
+  left: 8px;
+}
+.mapa-caja .rotulo-sol.oeste span {
+  right: 8px;
+}
+
 /* Leyenda que dibuja el trazo de cada línea */
 .leyenda-trazos {
   display: flex;

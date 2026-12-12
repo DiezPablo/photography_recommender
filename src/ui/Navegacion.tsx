@@ -5,6 +5,7 @@
 // nunca por la consulta.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { IconoAmanecer, IconoInicio, IconoMas, IconoNocheSeccion, IconoPajaro } from "@/ui/Iconos";
 import Migas, { type Miga } from "@/ui/Migas";
 import { GRUPOS_MAS } from "@/ui/grupos-mas";
@@ -94,6 +95,9 @@ const PESTANAS: Partial<Record<Entrada, { etiqueta: string; items: Pestana[]; ac
 export function MenuPrincipal() {
   const ruta = usePathname();
   const actual = entradaDe(ruta);
+  const mas = useRef<HTMLDetailsElement>(null);
+  // tras navegar, «Más» se cierra (si no, sigue abierto sobre la página nueva)
+  useEffect(() => mas.current?.removeAttribute("open"), [ruta]);
   return (
     <nav className="menu" aria-label="Principal">
       {ITEMS.filter((i) => i.entrada !== "inicio" && i.entrada !== "mas").map((i) => (
@@ -101,8 +105,8 @@ export function MenuPrincipal() {
           {i.texto}
         </Link>
       ))}
-      <details className="menu-mas" data-activa={actual === "mas" || undefined}>
-        <summary>Más</summary>
+      <details ref={mas} className="menu-mas" data-activa={actual === "mas" || undefined}>
+        <summary aria-current={actual === "mas" ? "page" : undefined}>Más</summary>
         <div className="menu-mas-lista">
           {GRUPOS_MAS.flatMap((g) => g.enlaces).map((e) => (
             <Link key={e.href} href={e.href}>

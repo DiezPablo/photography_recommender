@@ -4,13 +4,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { leerPunto } from "@/features/alinear/alinear";
 import { pedirUbicacion } from "@/lib/ubicacion";
-import { colorCss, useMapaBase } from "@/ui/mapa/useMapaBase";
-import type { CircleMarker } from "leaflet";
+import type { Marker } from "leaflet";
+import Mapa from "@/ui/mapa/Mapa";
+import { iconoElegido } from "@/ui/mapa/marcadores";
+import { useMapaBase } from "@/ui/mapa/useMapaBase";
 
 export default function PuntoSelector({ punto, spot }: { punto: string; spot?: string }) {
   const form = useRef<HTMLFormElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
-  const marca = useRef<CircleMarker | null>(null);
+  const marca = useRef<Marker | null>(null);
   // false en el servidor y al hidratar, true ya en el navegador: sin JavaScript no hay mapa ni «Usar mi ubicación»
   const activo = useSyncExternalStore(
     () => () => {},
@@ -18,7 +20,8 @@ export default function PuntoSelector({ punto, spot }: { punto: string; spot?: s
     () => false,
   );
   const [aviso, setAviso] = useState("");
-  const { caja, mapa, leaflet, listo } = useMapaBase({ center: [39.9, -3.7], zoom: 5 });
+  const base = useMapaBase({ center: [39.9, -3.7], zoom: 5, scrollWheelZoom: false });
+  const { caja, mapa, leaflet, listo } = base;
 
   const enviar = (lat: number, lon: number) => {
     if (!entrada.current || !form.current) return;
@@ -33,11 +36,11 @@ export default function PuntoSelector({ punto, spot }: { punto: string; spot?: s
     m.invalidateSize();
     const p = leerPunto(punto);
     if (p) {
-      marca.current = L.circleMarker([p.lat, p.lon], {
-        radius: 8,
-        color: colorCss("var(--vl)"),
-        weight: 3,
-        fillOpacity: 0.4,
+      marca.current = L.marker([p.lat, p.lon], {
+        icon: iconoElegido(L, { clave: { atributo: "punto", valor: "elegido" } }),
+        title: "Punto elegido",
+        alt: "Punto elegido",
+        keyboard: false,
       }).addTo(m);
       m.setView([p.lat, p.lon], 8);
     }
@@ -96,12 +99,13 @@ export default function PuntoSelector({ punto, spot }: { punto: string; spot?: s
           </p>
         )}
       </form>
-      <div
-        ref={caja}
+      <Mapa
+        caja={caja}
+        listo={listo}
         className="via-mapa"
-        hidden={!activo}
-        role="application"
-        aria-label="Mapa: toca un punto para elegirlo"
+        rol="application"
+        etiqueta="Mapa: toca un punto para elegirlo"
+        oculto={!activo}
       />
     </>
   );

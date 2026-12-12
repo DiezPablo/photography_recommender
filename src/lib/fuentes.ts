@@ -106,7 +106,7 @@ export const FUENTES: Fuente[] = [
     modos: ["luz", "fauna"],
   },
   {
-    uso: "Provincias y mapa topográfico",
+    uso: "Provincias",
     nombre: "Instituto Geográfico Nacional (CNIG)",
     url: "https://www.ign.es",
     licencia: "CC BY 4.0",
