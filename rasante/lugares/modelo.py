@@ -111,7 +111,7 @@ def de_spot(f: dict, costa=None, acceso: dict | None = None) -> dict:
         "bortle": lp.get("bortle") if isinstance(lp.get("bortle"), int) else None,
         "horizonte": horizonte_por_rumbos(perfil.get("angulos")),
         "costa": bool(costa and costa.es_costero({"lat": lat, "lon": lon, "tipo": p.get("tipo_osm")})),
-        "popularidad": None if origen == "mapas" else _numero(p.get("puntuacion")),
+        "popularidad": None if origen == "mapas" or p.get("prevision") is False else _numero(p.get("puntuacion")),
         "prevision": p.get("prevision") is not False,
         "noche": p.get("noche") is True,
         "idoneidad": idon,

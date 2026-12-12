@@ -110,6 +110,7 @@ class IndiceOsm:
     """Consultas de cercanía sobre los elementos leídos de OSM."""
 
     def __init__(self, elementos: list[dict], localidades: list[dict]):
+        self.todos_los_elementos = elementos
         self.todos = Indice(elementos)
         self.con_nombre = Indice([e for e in elementos if e.get("nombre")])
         self.localidades = Indice(localidades)

@@ -20,6 +20,7 @@ from rasante.terreno import horizonte
 
 # a menos de esto de un spot, el sitio no se añade: el spot gana la marca de noche
 RADIO_SPOT_KM = 1.0
+RADIO_MAPAS_KM = 0.3  # a menos de esto de un sitio de los mapas, gana el del mapa (028b)
 CELDA = 0.02  # grados, para no comparar cada sitio con 1 500 spots
 ORIGEN = "mapas"
 
@@ -79,7 +80,7 @@ def feature_de_sitio(
         "id": id_spot(s["nombre"], s["lat"], s["lon"]),
         "nombre": s["nombre"],
         "tipo_osm": s["tipo"],
-        "origen": ORIGEN,
+        "origen": s.get("origen") or ORIGEN,
         "provincia": info["provincia"],
         "ccaa": ccaa_de(info["provincia"], info.get("ccaa")),
         "wikidata": None,
@@ -114,13 +115,19 @@ def unir(
     sitios: list[dict],
     provincias: Provincias,
     incluir_paisaje: bool = False,
+    generados: list[dict] | None = None,
     perfil: Callable[[float, float], dict | None] = _perfil,
     cielo: Callable[[float, float], dict | None] = _cielo,
 ) -> tuple[dict, dict[str, int]]:
     """spots.geojson con los sitios unidos, y un resumen {marcados, añadidos, descartados}.
 
-    En 028a solo se añaden los sitios con marca de noche (`incluir_paisaje=False`).
+    En 028a solo se añaden los sitios con marca de noche (`incluir_paisaje=False`). Los `generados` (028b,
+    `sitios_noche.json`) se suman a los de los mapas sin repetir: a menos de 300 m de uno de los mapas, gana este.
     """
+    propios = [s for s in sitios if s["noche"] or incluir_paisaje]
+    for g in generados or []:
+        if not any(km((g["lat"], g["lon"]), (s["lat"], s["lon"])) <= RADIO_MAPAS_KM for s in propios):
+            sitios = [*sitios, {**g, "noche": True}]
     previos = {f["properties"]["id"]: f for f in spots["features"] if not con_prevision(f)}
     base = [f for f in spots["features"] if con_prevision(f)]
     for f in base:

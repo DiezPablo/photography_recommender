@@ -78,7 +78,9 @@ jobs:
       # selección, su sitio vuelve a entrar. La previsión los ignora (prevision: false).
       - name: Unir los sitios añadidos
         if: steps.completo.outputs.si == 'true'
-        run: python -m rasante sitios unir --spots salida/spots.geojson
+        run: |
+          .github/scripts/bajar_dato.sh sitios_noche.json salida/sitios_noche.json
+          python -m rasante sitios unir --spots salida/spots.geojson --noche salida/sitios_noche.json
 
       - name: Previsión con los spots nuevos
         if: steps.completo.outputs.si == 'true'
