@@ -98,4 +98,21 @@ function zona(req: NextRequest) {
   return r;
 }
 
-export const config = { matcher: ["/luz", "/luz/dia/:d/:m", "/buscar", "/fauna", "/zona"] };
+// Las precargas del enrutador no llegan al proxy con sus cabeceras (Next las quita), así que se excluyen aquí, con
+// `missing`: una precarga de /luz/dia/0/astro (la portada la hace) no es una elección y pisaba la cookie del momento
+// con «astro», con lo que /luz acababa en Noche (incidencia 12-12-2026). /luz sí pasa por el proxy en las precargas.
+export const config = {
+  matcher: [
+    "/luz",
+    {
+      source: "/luz/dia/:d/:m",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+    "/buscar",
+    "/fauna",
+    "/zona",
+  ],
+};
