@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { NotaNoche } from "@/features/lugares/datos";
 import type { ZonaStarlight } from "@/features/eventos/modelo";
 import { type FactorLista, type FilaPorQue, TEXTO_ESTADO } from "@/features/spots/ficha";
+import { dronDe } from "@/features/dron/datos";
+import { avisoProtegido } from "@/features/dron/aviso";
 import ListaPorQue from "@/features/spots/componentes/PorQue";
 import { urlVia } from "@/features/vialactea/consulta";
 import Cifra from "@/ui/Cifra";
@@ -36,6 +38,7 @@ export default function NocheEnSitio({
     valor: f.valor,
   }));
   const lista: FactorLista[] = factores.map((f) => ({ factor: { texto: f.nombre, puntos: 0 }, estado: f.estado }));
+  const aviso = avisoProtegido(dronDe(id)?.zonas ?? []);
   const alinear = new URLSearchParams({ astro: "via", punto: `${lat.toFixed(5)}, ${lon.toFixed(5)}`, nombre });
   return (
     <section className="ficha-bloque noche-sitio" aria-labelledby="f-noche-sitio">
@@ -55,6 +58,11 @@ export default function NocheEnSitio({
       {starlight && (
         <p className="nota-dato sello-starlight">
           {starlight.tipo === "reserva" ? "Reserva" : "Destino"} Starlight · {starlight.nombre}
+        </p>
+      )}
+      {aviso && (
+        <p className="nota-dato aviso-protegido">
+          Está en {aviso.nombre} ({aviso.figura}): consulta las normas de acceso nocturno
         </p>
       )}
       <p className="enlaces">

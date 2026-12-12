@@ -1,6 +1,6 @@
 # 028 — El catálogo: sitios de los mapas de fotógrafos y un generador de sitios para nocturna
 
-Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar; 028a y 028c hechas
+Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar; 028a, 028c y 028d hechas
 Modo: Luz (amanecer, atardecer y noche)
 Situación del fotógrafo: una tarde · un finde · un viaje (noches sin luna)
 
@@ -233,9 +233,9 @@ las nubes». Para saber cuándo se ve el núcleo desde el sitio, la ficha enlaza
 - [ ] Capturas a 390×844 y en escritorio de la ficha nocturna y de la lista, en `capturas/`.
 
 028d
-- [ ] Test: un sitio dentro de un parque natural y de una ZEPA da un solo aviso, el del parque, con su nombre. Un
+- [x] Test: un sitio dentro de un parque natural y de una ZEPA da un solo aviso, el del parque, con su nombre. Un
   sitio fuera de toda zona no da ninguno.
-- [ ] e2e: la ficha de un sitio nocturno en un espacio protegido lleva el texto «consulta las normas de acceso
+- [x] e2e: la ficha de un sitio nocturno en un espacio protegido lleva el texto «consulta las normas de acceso
   nocturno».
 
 028e

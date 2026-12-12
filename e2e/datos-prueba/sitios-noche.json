@@ -121,6 +121,23 @@
           ]
         }
       }
+    },
+    "dron": {
+      "estado": "permiso",
+      "zonas": [
+        {
+          "capa": "natura",
+          "nivel": "condiciones",
+          "nombre": "ZEPA Sierra de Prueba",
+          "texto": "Red Natura 2000."
+        },
+        {
+          "capa": "protegido",
+          "nivel": "permiso",
+          "nombre": "Parque Natural de la Sierra de Prueba",
+          "texto": "Espacio natural protegido."
+        }
+      ]
     }
   },
   {
@@ -245,6 +262,17 @@
           ]
         }
       }
+    },
+    "dron": {
+      "estado": "condiciones",
+      "zonas": [
+        {
+          "capa": "natura",
+          "nivel": "condiciones",
+          "nombre": "ZEPA Sierra de Prueba",
+          "texto": "Red Natura 2000."
+        }
+      ]
     }
   },
   {
@@ -741,6 +769,91 @@
           ]
         }
       }
+    }
+  },
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-16.64, 28.27]
+      },
+      "properties": {
+        "id": "prueba-noche-13",
+        "nombre": "Árbol Solitario",
+        "tipo_osm": "monumento",
+        "provincia": "Santa Cruz de Tenerife",
+        "ccaa": "Santa Cruz de Tenerife",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": true,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "4b",
+          "sqm": 21.5,
+          "bortle": 4,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-noche-13",
+      "catalogo": "luz",
+      "nombre": "Árbol Solitario",
+      "tipo": "monumento",
+      "lat": 28.27,
+      "lon": -16.64,
+      "provincia": "Santa Cruz de Tenerife",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.5,
+        "bortle": 4,
+        "prevision": false,
+        "noche": true,
+        "nota_noche": {
+          "nota": 5.2,
+          "factores": [
+            {
+              "nombre": "Cielo",
+              "valor": "zona 4 · ≈ Bortle 4",
+              "estado": "regular"
+            },
+            {
+              "nombre": "Horizonte sur",
+              "valor": "4°",
+              "estado": "bien"
+            },
+            {
+              "nombre": "Acceso",
+              "valor": "sin aparcamiento a menos de 2 km",
+              "estado": "mal"
+            }
+          ]
+        }
+      }
+    },
+    "dron": {
+      "estado": "no",
+      "zonas": [
+        {
+          "capa": "natura",
+          "nivel": "condiciones",
+          "nombre": "ZEPA Sierra de Prueba",
+          "texto": "Red Natura 2000."
+        },
+        {
+          "capa": "protegido",
+          "nivel": "no",
+          "nombre": "Parque Nacional Cumbre de Prueba",
+          "texto": "Parque nacional."
+        },
+        {
+          "capa": "protegido",
+          "nivel": "permiso",
+          "nombre": "Parque Natural de la Sierra de Prueba",
+          "texto": "Espacio natural protegido."
+        }
+      ]
     }
   }
 ]
