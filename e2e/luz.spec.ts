@@ -135,8 +135,11 @@ test("funciona sin JavaScript: ranking y filtros son enlaces", async ({ browser,
   await page.goto("/luz");
   await expect(page.locator(".ranking .fila").first()).toBeVisible();
   await page.locator("#contenido").getByRole("link", { name: "Noche" }).first().click();
-  await expect(page).toHaveURL(/\/luz\/dia\/0\/astro$/);
-  await page.locator(".ranking .fila").first().click();
+  await expect(page).toHaveURL(/\/luz\/dia\/\d\/astro$/); // el día de /luz es el de hoy, con el informe de ayer es el 1
+  await page
+    .locator(".ranking .fila")
+    .first()
+    .click({ position: { x: 24, y: 24 } });
   await expect(page.locator("details.dia").first()).toBeVisible();
   await ctx.close();
 });

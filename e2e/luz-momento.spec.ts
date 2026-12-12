@@ -1,5 +1,6 @@
 // Spec 027a: /luz por momento (selector, proxy y cookie, fila de días, enlace a la tarjeta de la ficha).
 import { expect, test } from "@playwright/test";
+import { avisoPrevisionVieja, diasDesdeHoy, etiquetaDia } from "../src/features/spots/modelo";
 import { elegirMomento } from "../src/lib/momento";
 
 const CAPTURAS = process.env.CAPTURAS ?? "capturas";
@@ -111,7 +112,7 @@ test("el ranking enlaza a la tarjeta de la ficha y sin JavaScript queda a la vis
   await page.goto("/luz/dia/1/atardecer");
   const fila = page.locator(".ranking .fila").first();
   await expect(fila).toHaveAttribute("href", /^\/luz\/spot\/[^#]+#d1-atardecer$/);
-  await fila.click();
+  await fila.click({ position: { x: 24, y: 24 } });
   await expect(page).toHaveURL(/#d1-atardecer$/);
   const tarjeta = page.locator("#d1-atardecer");
   await expect(tarjeta).toBeVisible();
@@ -141,4 +142,33 @@ test("a 390 px el selector, la línea secundaria y la fila de días caben sin de
   expect(sw).toBeLessThanOrEqual(cw);
   await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-luz-selector-390.png` });
   await ctx.close();
+});
+
+test.describe("fecha real y previsión vieja (incidencia 12-12-2026)", () => {
+  const ahora = new Date(Date.UTC(2026, 11, 12, 12, 8)); // 13:08 en Madrid
+
+  test("etiquetaDia: hoy y mañana salen de la fecha real, no del informe", () => {
+    expect(etiquetaDia("2026-12-12", ahora).corto).toBe("Hoy");
+    expect(etiquetaDia("2026-12-13", ahora).corto).toBe("Mañana");
+    expect(etiquetaDia("2026-12-11", ahora).corto).not.toBe("Hoy");
+    // 00:30 del 12 en Madrid (23:30 UTC del 11): hoy ya es el 12
+    expect(diasDesdeHoy("2026-12-12", new Date(Date.UTC(2026, 11, 11, 23, 30)))).toBe(0);
+  });
+
+  test("avisoPrevisionVieja: solo pasadas 12 h, con la hora de Madrid", () => {
+    expect(avisoPrevisionVieja("2026-12-12T08:00:00Z", ahora)).toBeNull();
+    expect(avisoPrevisionVieja(undefined, ahora)).toBeNull();
+    expect(avisoPrevisionVieja("2026-12-11T08:11:00Z", ahora)).toBe(
+      "Previsión de ayer a las 09:11; se actualiza en cuanto se pueda.",
+    );
+    expect(avisoPrevisionVieja("2026-12-12T00:05:00Z", ahora)).toBe(
+      "Previsión de hoy a las 01:05; se actualiza en cuanto se pueda.",
+    );
+    expect(avisoPrevisionVieja("2026-12-09T08:11:00Z", ahora)).toContain("Previsión del 9 dic a las 09:11");
+  });
+
+  test("con el informe de ayer, a las 13:08 /luz lleva al día 1 del informe, que es hoy", () => {
+    expect(elegirMomento(ahora, undefined, "2026-12-11")).toEqual({ d: 1, momento: "atardecer" });
+    expect(etiquetaDia("2026-12-12", ahora).corto).toBe("Hoy");
+  });
 });

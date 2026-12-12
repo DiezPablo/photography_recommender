@@ -276,12 +276,43 @@ export const MESES_LARGOS = [
   "diciembre",
 ];
 
-export function etiquetaDia(fecha: string, indice: number): { corto: string; largo: string } {
+/** Fecha YYYY-MM-DD en Europa/Madrid. */
+export function fechaMadrid(ahora: Date = new Date()): string {
+  return ahora.toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+}
+
+/** Días de `fecha` respecto de hoy en Madrid (0 hoy, 1 mañana, -1 ayer): la fecha real, no la del informe. */
+export function diasDesdeHoy(fecha: string, ahora: Date = new Date()): number {
+  return Math.round((Date.parse(`${fecha}T12:00:00Z`) - Date.parse(`${fechaMadrid(ahora)}T12:00:00Z`)) / 864e5);
+}
+
+export function etiquetaDia(fecha: string, ahora: Date = new Date()): { corto: string; largo: string } {
   const d = new Date(`${fecha}T12:00:00Z`);
   const semana = DIAS_SEMANA[d.getUTCDay()];
   const fechaCorta = `${d.getUTCDate()} ${MESES[d.getUTCMonth()]}`;
-  const corto = indice === 0 ? "Hoy" : indice === 1 ? "Mañana" : semana.slice(0, 3);
+  const rel = diasDesdeHoy(fecha, ahora);
+  const corto = rel === 0 ? "Hoy" : rel === 1 ? "Mañana" : semana.slice(0, 3);
   return { corto, largo: `${semana} ${fechaCorta}` };
+}
+
+/** Horas desde que se generó la previsión que, pasadas, obligan a avisar. */
+export const HORAS_PREVISION_VIEJA = 12;
+
+/**
+ * Aviso si la previsión tiene más de ~12 h: «Previsión de ayer a las 09:11; se actualiza en cuanto se pueda».
+ * Hora y «ayer/hoy/del <fecha>» en Europa/Madrid. null si es reciente o `generado` no es válido.
+ */
+export function avisoPrevisionVieja(generado: string | undefined, ahora: Date = new Date()): string | null {
+  if (!generado) return null;
+  const t = new Date(generado);
+  if (Number.isNaN(t.getTime())) return null;
+  if ((ahora.getTime() - t.getTime()) / 36e5 <= HORAS_PREVISION_VIEJA) return null;
+  const hora = t.toLocaleTimeString("es-ES", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" });
+  const fecha = fechaMadrid(t);
+  const rel = diasDesdeHoy(fecha, ahora);
+  const [, m, d] = fecha.split("-").map(Number);
+  const dia = rel === 0 ? "de hoy" : rel === -1 ? "de ayer" : `del ${d} ${MESES[m - 1]}`;
+  return `Previsión ${dia} a las ${hora}; se actualiza en cuanto se pueda.`;
 }
 
 export function rumbo(az: number | null | undefined): string {

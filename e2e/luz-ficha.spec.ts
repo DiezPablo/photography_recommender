@@ -179,7 +179,10 @@ test("sin JavaScript, «Ver en puntos» despliega el desglose que suma la nota",
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
   await page.goto("/luz/dia/0/atardecer");
-  await page.locator(".ranking .fila").first().click();
+  await page
+    .locator(".ranking .fila")
+    .first()
+    .click({ position: { x: 24, y: 24 } });
   const t = page.locator("#d0-atardecer");
   await page.waitForTimeout(1000); // el desplazamiento al fragmento es suave
   await expect(t.locator("ul.desglose")).toBeHidden();
@@ -198,7 +201,10 @@ test("a 390×844, entrando por #d<d>-<m> sin JavaScript, lo principal queda a la
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto("/luz/dia/0/atardecer");
-  await page.locator(".ranking .fila").first().click();
+  await page
+    .locator(".ranking .fila")
+    .first()
+    .click({ position: { x: 24, y: 24 } });
   const t = page.locator("#d0-atardecer");
   await expect(t).toBeVisible();
   const rect = (sel: string) =>
@@ -224,7 +230,10 @@ test("a 390×844, entrando por #d<d>-<m> sin JavaScript, lo principal queda a la
 test("capturas de la ficha y de /luz", async ({ page }, info) => {
   await page.goto("/luz/dia/0/atardecer");
   await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-luz.png` });
-  await page.locator(".ranking .fila").first().click();
+  await page
+    .locator(".ranking .fila")
+    .first()
+    .click({ position: { x: 24, y: 24 } });
   await page.locator("#d0-atardecer").scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${CAPTURAS}/${info.project.name}-ficha.png` });
 });
@@ -236,7 +245,10 @@ test("veredicto de la ficha: cifra, momento y mejor momento a la vista en 390×8
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.goto("/luz/dia/0/atardecer");
-  await page.locator(".ranking .fila").first().click();
+  await page
+    .locator(".ranking .fila")
+    .first()
+    .click({ position: { x: 24, y: 24 } });
   const v = page.locator(".veredicto-caja");
   await expect(v.locator(".cifra")).toBeInViewport();
   await expect(v.locator("[data-v=titulo]")).toBeInViewport();
@@ -255,20 +267,20 @@ test("veredicto de la ficha: cifra, momento y mejor momento a la vista en 390×8
   await ctx.close();
 });
 
-test("con JavaScript, entrar por #d1-atardecer pone el veredicto en «Atardecer de mañana»", async ({ page }) => {
+test("con JavaScript, entrar por #d1-atardecer pone el veredicto en el atardecer de ese día", async ({ page }) => {
   await page.goto("/luz/dia/0/atardecer");
   const href = await page.locator(".ranking .fila").first().getAttribute("href");
   await page.goto(`${href!.split("#")[0]}#d1-atardecer`);
   const tarjeta = page.locator("#d1-atardecer");
   test.skip((await tarjeta.count()) === 0, "el spot no trae atardecer de mañana");
   await expect(tarjeta).toBeVisible();
-  await expect(page.locator("[data-v=titulo]")).toHaveText("Atardecer de mañana");
+  // el día de la tarjeta (hoy, mañana…) sale de la fecha real, no de la del informe (incidencia 12-12-2026)
+  await expect(page.locator("[data-v=titulo]")).toHaveText(/^Atardecer del? \S+/);
   // un fragmento que no es una tarjeta devuelve el veredicto a lo mejor de hoy
   await page.evaluate(() => {
     window.location.hash = "otro-sitio";
   });
   await expect(page.locator("[data-v=kicker]")).toHaveText("Lo mejor de hoy");
-  await expect(page.locator("[data-v=titulo]")).not.toHaveText("Atardecer de mañana");
 });
 
 test("la miniatura del veredicto es decorativa y lleva su crédito de Commons visible", async ({ page }) => {

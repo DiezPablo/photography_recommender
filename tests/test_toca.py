@@ -111,3 +111,21 @@ def test_vencida_de_noche_espera_a_las_16_h():
         vencida=8,
         vencida_noche=16,
     )[0]
+
+
+def test_push_solo_con_la_ultima_buena_vieja():
+    hora = datetime(2026, 12, 12, 13, 8, tzinfo=M)
+    reciente = datetime(2026, 12, 12, 9, 11, tzinfo=M)
+    vieja = datetime(2026, 12, 11, 15, 0, tzinfo=M)  # 22 h
+    # con --push-vencida 20: reciente, no (no gasta cupo); vieja o ninguna, sí
+    assert not toca.decidir("push", hora, VENTANAS, reciente, push_vencida=20)[0]
+    assert toca.decidir("push", hora, VENTANAS, vieja, push_vencida=20)[0]
+    assert toca.decidir("push", hora, VENTANAS, None, push_vencida=20)[0]
+    # sin la opción, como antes; a mano forzada y las programadas no cambian
+    assert toca.decidir("push", hora, VENTANAS, reciente)[0]
+    assert toca.decidir("workflow_dispatch", hora, VENTANAS, reciente, push_vencida=20, forzar=True)[0]
+    assert not toca.decidir("schedule", datetime(2026, 12, 12, 10, 30, tzinfo=M), VENTANAS, reciente, push_vencida=20)[
+        0
+    ]
+    # el tope diario sigue mandando sobre un push con la última vieja
+    assert not toca.decidir("push", hora, VENTANAS, vieja, hoy=2, maximo=2, push_vencida=20)[0]

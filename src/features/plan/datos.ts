@@ -145,7 +145,7 @@ export function armarPlan(p: Plan): ResultadoPlan {
     dias.push({
       n: i + 1,
       fecha,
-      etiqueta: fecha ? etiquetaDia(fecha, 2).largo : `Día ${i + 1}`,
+      etiqueta: fecha ? etiquetaDia(fecha).largo : `Día ${i + 1}`,
       prevision: d >= 0,
       zona: ancla.provincia,
       atardecer,

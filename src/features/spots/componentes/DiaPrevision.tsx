@@ -202,8 +202,8 @@ function BloqueNoche({ dia, spot }: { dia: Dia; spot: Spot }) {
 }
 
 export default function DiaPrevision({ dia, indice, spot }: { dia: Dia; indice: number; spot: Spot }) {
-  const et = etiquetaDia(dia.fecha, indice);
-  const cuando = indice === 0 ? "de hoy" : indice === 1 ? "de mañana" : `del ${et.largo.split(" ")[0]}`;
+  const et = etiquetaDia(dia.fecha);
+  const cuando = et.corto === "Hoy" ? "de hoy" : et.corto === "Mañana" ? "de mañana" : `del ${et.largo.split(" ")[0]}`;
   const prevision = textoPrevision(cargar().informe?.generado, spot.dias[0]?.fecha, spot.lon);
   return (
     <details className="dia" open={indice === 0} id={`dia-${indice}`}>
