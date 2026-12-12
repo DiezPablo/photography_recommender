@@ -1,5 +1,5 @@
 // Spec 028c: «Noche en este sitio» y «Sitios para la noche (sin previsión)». Corren contra la build de pruebas
-// (`npm run build:prueba`, segundo servidor de playwright.config.ts), que añade 12 sitios de noche sin previsión de
+// (`npm run build:prueba`, segundo servidor de playwright.config.ts), que añade 13 sitios de noche sin previsión de
 // `e2e/datos-prueba/sitios-noche.json`: así las pruebas ejercitan datos reales aunque los publicados no los traigan.
 import { expect, type Page, test } from "@playwright/test";
 
@@ -102,4 +102,37 @@ test("Noche, cerca de mí a 50 km: las filas y los marcadores huecos son los mis
         .evaluateAll((e) => e.map((x) => x.getAttribute("data-spot"))),
     )
     .toEqual(["prueba-noche-02"]);
+});
+
+// Spec 028d: aviso de espacio protegido, un solo aviso por sitio con la figura más restrictiva
+// (parque nacional > espacio protegido > Natura 2000). Las zonas salen de `dron` en el fixture.
+const AVISO = "consulta las normas de acceso nocturno";
+
+test("028d: parque natural y ZEPA dan un solo aviso, el del parque", async ({ page }) => {
+  await page.goto("/luz/spot/prueba-noche-02");
+  const bloque = page.getByRole("region", { name: "Noche en este sitio" });
+  const aviso = bloque.getByText(AVISO);
+  await expect(aviso).toHaveCount(1);
+  await expect(aviso).toHaveText(`Está en Parque Natural de la Sierra de Prueba (espacio protegido): ${AVISO}`);
+  await expect(bloque).not.toContainText("ZEPA");
+});
+
+test("028d: parque nacional gana a todo y solo Natura 2000 da su aviso", async ({ page }) => {
+  await page.goto("/luz/spot/prueba-noche-13");
+  const aviso = page.getByRole("region", { name: "Noche en este sitio" }).getByText(AVISO);
+  await expect(aviso).toHaveCount(1);
+  await expect(aviso).toHaveText(`Está en Cumbre de Prueba (parque nacional): ${AVISO}`);
+  await page.goto("/luz/spot/prueba-noche-04");
+  await expect(page.getByText(AVISO)).toHaveText(`Está en ZEPA Sierra de Prueba (Red Natura 2000): ${AVISO}`);
+});
+
+test("028d: un sitio fuera de toda zona no da aviso, y el aviso sale sin JavaScript", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await ctx.newPage();
+  await page.goto(`/luz/spot/${ID}`);
+  await expect(page.getByRole("region", { name: "Noche en este sitio" })).toBeVisible();
+  await expect(page.getByText(AVISO)).toHaveCount(0);
+  await page.goto("/luz/spot/prueba-noche-02");
+  await expect(page.getByText(AVISO)).toHaveCount(1);
+  await ctx.close();
 });

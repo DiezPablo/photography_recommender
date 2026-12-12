@@ -2,6 +2,7 @@
 // protegidos de la Agencia Europea de Medio Ambiente, calculado una vez al mes.
 import "server-only";
 import { leerDatos } from "@/lib/datos";
+import { sitiosDePrueba } from "@/lib/prueba";
 
 export type NivelDron = "no" | "permiso" | "condiciones" | "libre";
 
@@ -45,6 +46,8 @@ export function cargarDron(): Dron | null {
 
 /** Estado del spot y sus zonas, de la más a la menos restrictiva; null si aún no hay datos o el spot es nuevo. */
 export function dronDe(id: string): { estado: NivelDron; zonas: ZonaDron[]; fecha: string } | null {
+  const prueba = sitiosDePrueba().find((x) => x.lugar.id === id)?.dron; // solo en la build de pruebas E2E
+  if (prueba) return { estado: prueba.estado as NivelDron, zonas: prueba.zonas as unknown as ZonaDron[], fecha: "" };
   const d = cargarDron();
   const s = d?.spots[id];
   if (!d || !s) return null;

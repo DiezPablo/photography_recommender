@@ -8,6 +8,8 @@ import path from "node:path";
 export interface SitioDePrueba {
   feature: { geometry: { coordinates: number[] }; properties: Record<string, unknown> };
   lugar: Record<string, unknown>;
+  /** zonas de `dron.json` del sitio (spec 028d) */
+  dron?: { estado: string; zonas: Record<string, unknown>[] };
 }
 
 export function sitiosDePrueba(): SitioDePrueba[] {
