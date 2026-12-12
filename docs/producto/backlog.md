@@ -49,7 +49,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   030j Fauna (hecha) · 030k consulta, plan y poda (hecha)
 - [ ] 031 — Segunda vuelta del rediseño: navegación común, «cerca de mí» a la vista, la Vía Láctea respondida, un solo mapa y escritorio sin apelotonar (`docs/specs/031-rediseno-navegacion.md`, decisiones 0036 y 0037), en cinco PR por este orden:
   **031d1 la fila del ranking (prioridad alta: cifra que no pisa el nombre, motivo llano en 2 líneas, números en la sans)** ·
-  031a navegación y cerca de mí · 031b mapa único · 031c Vía Láctea · 031d2 tipografía y escritorio
+  031a navegación y cerca de mí (hecha, PR abierto) · 031b mapa único · 031c Vía Láctea · 031d2 tipografía y escritorio
 
 ## Después
 (vacío)

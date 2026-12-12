@@ -28,7 +28,7 @@ export function redireccion(q: Q): string | null {
     const lat = Number(un(q.lat));
     const lon = Number(un(q.lon));
     if (un(q.lat) && un(q.lon) && Number.isFinite(lat) && Number.isFinite(lon))
-      return `/fauna?cuando=finde&cerca=${lat.toFixed(2)},${lon.toFixed(2)}`;
+      return `/fauna?cuando=finde&cerca=${lat.toFixed(1)},${lon.toFixed(1)}`;
     return "/fauna?cuando=finde";
   }
   if (modo === "aqui" || q.lat !== undefined || q.zona !== undefined) {

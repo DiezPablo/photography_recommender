@@ -17,7 +17,7 @@ import { diasFinde } from "@/features/fauna/finde";
 import { listaCerca, listaLugares } from "@/features/fauna/lista";
 import { MESES } from "@/lib/fechas";
 import { fechaLocal } from "@/lib/sol";
-import { COOKIE_CCAA } from "@/lib/zona";
+import { COOKIE_CCAA, COOKIE_CERCA, leerCerca } from "@/lib/zona";
 
 export const metadata: Metadata = {
   title: "Dónde ir a ver fauna en España: hoy, este finde, este mes",
@@ -34,13 +34,6 @@ type Cuando = (typeof CUANDO)[number];
 const TEXTO: Record<Cuando, string> = { hoy: "Hoy", finde: "Este finde", mes: "Este mes" };
 const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-function punto(c: string | undefined): { lat: number; lon: number } | null {
-  const [lat, lon] = (c ?? "").split(",").map(Number);
-  return Number.isFinite(lat) && Number.isFinite(lon) && lat > 26 && lat < 45 && lon > -20 && lon < 6
-    ? { lat, lon }
-    : null;
-}
-
 export default async function DondeIrFauna({ searchParams }: Props) {
   const q = await searchParams;
   const aOtra = redireccion(q);
@@ -49,8 +42,11 @@ export default async function DondeIrFauna({ searchParams }: Props) {
   const todas = comunidades();
   // ?ccaa= manda sobre la cookie (vacío = toda España); sin él, la comunidad recordada
   const pedida = un(q.ccaa);
-  const zona = resolverZona(pedida !== undefined ? pedida : (await cookies()).get(COOKIE_CCAA)?.value, todas);
-  const cerca = punto(un(q.cerca));
+  const galletas = await cookies();
+  const zonaPedida = resolverZona(pedida !== undefined ? pedida : galletas.get(COOKIE_CCAA)?.value, todas);
+  // ?cerca= (1 decimal, ~11 km) manda; sin él y sin ?ccaa=, la cookie `rasante_cerca` (spec 031a)
+  const cerca = leerCerca(un(q.cerca)) ?? (pedida === undefined ? leerCerca(galletas.get(COOKIE_CERCA)?.value) : null);
+  const zona = cerca ? null : zonaPedida;
   const hoy = fechaLocal(new Date());
   const dias = cuando === "finde" ? diasFinde(hoy) : [hoy];
   const mes = Number(dias[0].slice(5, 7)) - 1;
@@ -73,7 +69,7 @@ export default async function DondeIrFauna({ searchParams }: Props) {
           ))}
         </nav>
       </header>
-      <FiltroFauna comunidades={todas} cuando={cuando} />
+      <FiltroFauna comunidades={todas} cuando={cuando} cerca={!!cerca} zona={zona} />
       <p className="entradilla">
         Lugares {donde} con más fauna {cuandoTexto}, según lo que se registra cada {MESES[mes]} (GBIF y eBird).
         {cuando === "finde" && (
@@ -121,7 +117,7 @@ export default async function DondeIrFauna({ searchParams }: Props) {
       </section>
 
       <p className="nota-pie">
-        <Link href="/fauna/carta">Ver el mapa →</Link> · <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
+        <Link href="/fauna/carta">Por especie →</Link> · <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
       </p>
     </main>
   );

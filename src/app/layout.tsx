@@ -5,7 +5,11 @@ import Link from "next/link";
 import { SITIO } from "@/lib/sitio";
 import { Logo } from "@/ui/Iconos";
 import Tema, { SCRIPT_TEMA } from "@/ui/Tema";
-import { BarraInferior, MenuPrincipal, Mundos } from "@/ui/Navegacion";
+import { comunidades } from "@/features/consulta/resultados";
+import CercaDeMi from "@/ui/CercaDeMi";
+import IrASitio from "@/ui/IrASitio";
+import { IconoLupa } from "@/ui/Iconos";
+import { BarraInferior, MenuPrincipal, SubNavegacion } from "@/ui/Navegacion";
 import "./globals.css";
 
 // Tipografías autoalojadas en el build (sin peticiones a Google desde el navegador)
@@ -45,11 +49,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Logo />
               <span className="marca-texto">Rasante</span>
             </Link>
-            <Mundos />
             <MenuPrincipal />
-            <Tema />
+            <div className="cabecera-acciones">
+              <CercaDeMi comunidades={comunidades()} />
+              <IrASitio id="ir-sitio-cabecera" className="ir-sitio-ancho" />
+              <details className="ir-sitio-lupa">
+                <summary aria-label="Ir a un sitio" title="Ir a un sitio">
+                  <IconoLupa size={20} />
+                </summary>
+                <IrASitio id="ir-sitio-lupa" />
+              </details>
+              <Tema />
+            </div>
           </div>
         </header>
+        <SubNavegacion />
         <div id="contenido">{children}</div>
         <BarraInferior />
         <footer className="pie">

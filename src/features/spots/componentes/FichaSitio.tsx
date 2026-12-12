@@ -2,7 +2,7 @@
 // llega, el cielo y el mapa. Sin «Otros días», sin «Previsión día a día» y ningún enlace a otro spot para ver las nubes.
 // Un sitio con marca de noche (028c) lleva «Noche en este sitio» y ni meteo ni climatología; uno de paisaje (028e)
 // lleva «El cielo aquí» y «Lo habitual» por mes.
-import Link from "next/link";
+import Migas from "@/ui/Migas";
 import AccesoSpot from "@/features/spots/componentes/AccesoSpot";
 import NocheEnSitio from "@/features/spots/componentes/NocheEnSitio";
 import { notaNocheDe } from "@/features/lugares/datos";
@@ -39,11 +39,17 @@ export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
   const tipo = sitio.tipo_osm ? TIPO[sitio.tipo_osm] : null;
   return (
     <main className="ficha">
-      <nav className="migas rotulo" aria-label="Migas">
-        <Link href="/luz">← Hoy</Link>
-        {sitio.provincia && <span>{sitio.provincia}</span>}
-        {sitio.ccaa && <span>{sitio.ccaa}</span>}
-      </nav>
+      <Migas
+        items={
+          sitio.noche
+            ? [
+                { texto: "Noche", href: "/luz/via-lactea" },
+                { texto: "Esta noche", href: "/luz/noche" },
+                { texto: sitio.nombre },
+              ]
+            : [{ texto: "Luz", href: "/luz" }, { texto: "Hoy", href: "/luz" }, { texto: sitio.nombre }]
+        }
+      />
       <Veredicto
         rotulo={[tipo, sitio.provincia].filter(Boolean).join(" · ")}
         nombre={sitio.nombre}

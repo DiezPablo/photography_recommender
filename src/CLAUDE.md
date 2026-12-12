@@ -19,10 +19,11 @@
     (`next.config.ts`).
 - `features/<área>/`: componentes, modelo y `datos.ts` (solo servidor, con `server-only`). Luz: `spots`,
   `eventos`, `clima`, `dron`, `alertas` (un solo `.ics`, el de toda España), `acceso` (aparcamiento, spec 023). Fauna: `fauna`, `carta`.
-- `ui/`: componentes comunes; `Navegacion.tsx` (modos y menús), `ui/mapa/useMapaBase.ts` para Leaflet.
+- `ui/`: componentes comunes; `Navegacion.tsx` (menú, barra inferior, pestañas y migas comunes; spec 031a), `CercaDeMi.tsx` (botón y formulario de zona), `IrASitio.tsx`, `ui/mapa/useMapaBase.ts` para Leaflet.
 - `lib/`: `datos.ts` (`leerDatos`, lee `datos/*.gz`), `almacen.ts` (estado del navegador con
   `useSyncExternalStore`), `sol.ts`, `luna.ts`, `sitio.ts` (URL pública: `NEXT_PUBLIC_SITIO`).
-- `proxy.ts` (Next 16, solo `/luz` y `/luz/dia/:d/:m`, spec 027a): `/luz` redirige (307, `no-store`) al momento que toca
+- `/mas` (común), `/zona` (provincia o comunidad; sin JS el proxy pone la cookie `rasante_cerca` a 1 decimal y redirige a `volver`) y `/sitios?q=` («Ir a un sitio»), spec 031a.
+- `proxy.ts` (Next 16, `/luz`, `/luz/dia/:d/:m`, `/buscar`, `/fauna` y `/zona`, spec 027a): `/luz` redirige (307, `no-store`) al momento que toca
   (`lib/momento.ts`, hora de Madrid) y `/luz/dia/<d>/<amanecer|atardecer|astro>` pone la cookie `rasante_momento`. La fecha
   del informe es una constante del build (`next.config.ts`, `env`); sin ella, `/luz` se sirve tal cual.
 - `estilos/`: CSS por áreas; tokens en `01-tokens.css`; `12-diseno.css` y `13-carta.css` mandan sobre 01-11.

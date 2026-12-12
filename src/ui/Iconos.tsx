@@ -264,6 +264,20 @@ export const IconoNocheSeccion = (p: P) => (
     <path d="M16 3v3M14.5 4.5h3M20 8.5v2M19 9.5h2" />
   </Svg>
 );
+/** Casa: Inicio de la barra común (spec 031a). */
+export const IconoInicio = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 11.5 12 4l8 7.5V20H4z" />
+    <path d="M10 20v-5h4v5" />
+  </Svg>
+);
+/** Lupa: «Ir a un sitio». */
+export const IconoLupa = (p: P) => (
+  <Svg {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </Svg>
+);
 /** Medio círculo: el tema. */
 export const IconoTema = (p: P) => (
   <Svg {...p}>

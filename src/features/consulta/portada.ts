@@ -5,11 +5,13 @@ import type { Nivel } from "@/features/escala";
 import { filasHabituales } from "@/features/clima/habitual";
 import { activoEn, ambito, cargarEventos, type EventoNaturaleza } from "@/features/eventos/datos";
 import type { LugarCerca } from "@/features/fauna/datos";
-import { listaLugares } from "@/features/fauna/lista";
+import { listaCerca, listaLugares } from "@/features/fauna/lista";
 import { type Filtro, cargar } from "@/features/spots/datos";
 import { filasRanking } from "@/features/spots/ranking";
 import type { FilaRanking } from "@/features/spots/tipos";
+import { distanciaKm } from "@/lib/fechas";
 import { elegirMomento } from "@/lib/momento";
+import type { Punto } from "@/lib/zona";
 import { lunaDeLaNoche } from "@/lib/luna";
 
 /** La comunidad guardada en la cookie, resuelta contra las de los datos («Asturias» → «Principado de Asturias»). */
@@ -43,7 +45,21 @@ export function diaFinde(fechas: string[]): number | null {
   return i >= 0 ? i : null;
 }
 
-export function planDeLuz(cuando: "hoy" | "finde", zona: string | null, ahora = new Date()): PlanLuz {
+/** Radio de «cerca de ti» en la portada (spec 031a). */
+export const KM_CERCA = 100;
+
+/** Lo que cae en la zona pedida: a menos de `KM_CERCA` km del punto (cookie `rasante_cerca`) o de la comunidad. */
+function enLaZona(filas: FilaRanking[], zona: string | null, cerca: Punto | null): FilaRanking[] {
+  if (cerca) return filas.filter((x) => distanciaKm(cerca, x) <= KM_CERCA);
+  return zona ? filas.filter((x) => x.ccaa === zona) : filas;
+}
+
+export function planDeLuz(
+  cuando: "hoy" | "finde",
+  zona: string | null,
+  cerca: Punto | null = null,
+  ahora = new Date(),
+): PlanLuz {
   const fechas = cargar().informe?.fechas ?? [];
   const hoy = fechas[0] ?? ahora.toISOString().slice(0, 10);
   const mes = Number(hoy.slice(5, 7)) - 1;
@@ -53,12 +69,12 @@ export function planDeLuz(cuando: "hoy" | "finde", zona: string | null, ahora = 
     const f = diaFinde(fechas);
     if (f === null) {
       const h = filasHabituales(mes, "atardecer");
-      const dentro = zona ? h.filter((x) => x.ccaa === zona) : h;
+      const dentro = enLaZona(h, zona, cerca);
       return {
         fila: dentro[0] ?? h[0] ?? null,
         d: 0,
         filtro: "atardecer",
-        enZona: !zona || !!dentro[0],
+        enZona: (!zona && !cerca) || !!dentro[0],
         habitual: true,
         mes,
       };
@@ -70,8 +86,15 @@ export function planDeLuz(cuando: "hoy" | "finde", zona: string | null, ahora = 
     filtro = e.momento;
   }
   const filas = filasRanking(d, filtro);
-  const dentro = zona ? filas.filter((x) => x.ccaa === zona) : filas;
-  return { fila: dentro[0] ?? filas[0] ?? null, d, filtro, enZona: !zona || !!dentro[0], habitual: false, mes };
+  const dentro = enLaZona(filas, zona, cerca);
+  return {
+    fila: dentro[0] ?? filas[0] ?? null,
+    d,
+    filtro,
+    enZona: (!zona && !cerca) || !!dentro[0],
+    habitual: false,
+    mes,
+  };
 }
 
 export interface RespuestaFauna {
@@ -96,7 +119,20 @@ export function fenomenosEnMarcha(
   return zonales.length ? [...zonales, ...todos.filter((e) => !zonales.includes(e))] : todos;
 }
 
-export function respuestaFauna(plan: PlanLuz, zona: string | null, hoy: string): RespuestaFauna {
+export function respuestaFauna(
+  plan: PlanLuz,
+  zona: string | null,
+  hoy: string,
+  cerca: Punto | null = null,
+): RespuestaFauna {
+  if (cerca) {
+    // de los lugares a menos de KM_CERCA km, el de más especies esperadas
+    const primero = [...listaCerca(cerca.lat, cerca.lon, plan.mes, KM_CERCA, 15)].sort(
+      (a, b) => b.l.especies - a.l.especies,
+    )[0];
+    if (primero) return { lugar: { l: primero.l, nivel: primero.nivel } };
+    return {};
+  }
   if (zona) {
     // el lugar de la zona con más especies esperadas; su nivel es el cuartil entre los lugares de España del mes (030j)
     const primero = listaLugares(zona, plan.mes, 1)[0];

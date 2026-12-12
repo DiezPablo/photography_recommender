@@ -149,8 +149,7 @@ test("cerca de mí: distancia y filtro por radio", async ({ page, context }) => 
   await context.setGeolocation({ latitude: 40.4168, longitude: -3.7038 }); // Madrid, Sol
   await page.goto("/luz");
   if (await page.evaluate(() => window.isSecureContext)) {
-    await abrirZona(page);
-    await page.getByRole("button", { name: "Cerca de mí" }).click();
+    await page.locator(".cabecera .cerca-boton").click(); // «Cerca de mí» de la cabecera (spec 031a)
     // lo que ve el usuario: filtrado a 100 km y dicho en claro
     await expect(page.locator(".resumen-cerca")).toContainText("a menos de 100 km de ti");
     const kms = (await page.locator(".fila .dist").allInnerTexts()).map((t) => parseFloat(t));
@@ -171,7 +170,8 @@ test("cerca de mí: distancia y filtro por radio", async ({ page, context }) => 
     .count()
     .catch(() => 0);
   expect(cerca).toBeLessThanOrEqual(total);
-  await page.getByLabel("Ordenar por").selectOption("distancia");
+  await page.getByRole("button", { name: "Por cercanía" }).click();
+  await expect(page.getByRole("button", { name: "Por cercanía" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("cerca de mí (027b): 25 km, la lista y el mapa resaltan los mismos spots; el desplegable ofrece 25, 50 y 100", async ({
@@ -343,7 +343,7 @@ test("fuentes y licencias: una página para los dos modos, enlazada desde el pie
   await expect(page.locator(".tabla-fuentes")).toContainText("Iowa Environmental Mesonet");
   await expect(page.locator(".tabla-fuentes")).toContainText("NOAA Space Weather Prediction Center");
   // el pie es de una línea: se prueba en una página corta (en la de Método, larga, el clic en móvil cae fuera)
-  await page.goto("/luz/mas");
+  await page.goto("/mas");
   await page.locator(".pie").getByRole("link", { name: "Fuentes y licencias" }).click();
   await expect(page).toHaveURL(/\/fuentes$/);
   await expect(page.locator("h1")).toHaveText("Fuentes y licencias");

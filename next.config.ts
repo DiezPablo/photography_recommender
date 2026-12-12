@@ -50,6 +50,9 @@ const config: NextConfig = {
       // el modo Fauna vivía en /espana
       { source: "/espana", destination: "/fauna", permanent: true },
       { source: "/espana/:ruta*", destination: "/fauna/:ruta*", permanent: true },
+      // «Más» es común (spec 031a, decisión 0036)
+      { source: "/luz/mas", destination: "/mas#luz", permanent: true },
+      { source: "/fauna/mas", destination: "/mas#fauna", permanent: true },
       // secciones retiradas (decisión 0016)
       { source: "/fauna/mis-especies", destination: "/fauna", permanent: false },
       { source: "/fauna/diario", destination: "/fauna", permanent: false },

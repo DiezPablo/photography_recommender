@@ -1,6 +1,7 @@
 // Ubicación del usuario compartida entre el ranking, el buscador de rutas y los mapas (solo en el navegador).
 import { useMemo } from "react";
 import { escribirAlmacen, leerAlmacen, useAlmacen } from "@/lib/almacen";
+import { COOKIE_CCAA, COOKIE_CERCA, DURACION_COOKIE, valorCerca } from "@/lib/zona";
 
 const CLAVE = "ubicacion";
 
@@ -22,8 +23,19 @@ export function leerUbicacion(): Ubicacion | null {
   return interpretar(leerAlmacen(CLAVE));
 }
 
+/** La guarda en el navegador: `localStorage` con 3 decimales (distancias de las páginas estáticas) y la cookie
+ * `rasante_cerca` con 1 decimal (~11 km) para las páginas dinámicas (decisión 0036). Nunca sale a un tercero. */
 export function guardarUbicacion(u: Ubicacion | null) {
   escribirAlmacen(CLAVE, u ? JSON.stringify(u) : null);
+  if (u) document.cookie = `${COOKIE_CERCA}=${valorCerca(u)}; max-age=${DURACION_COOKIE}; path=/; samesite=lax`;
+  else document.cookie = `${COOKIE_CERCA}=; max-age=0; path=/; samesite=lax`;
+}
+
+/** «Olvidar»: borra la ubicación y la comunidad (localStorage y las dos cookies). */
+export function olvidarZona() {
+  guardarUbicacion(null);
+  escribirAlmacen("ccaa", null);
+  document.cookie = `${COOKIE_CCAA}=; max-age=0; path=/; samesite=lax`;
 }
 
 /** La ubicación guardada, que se actualiza en todos los componentes al pedirla u olvidarla. */

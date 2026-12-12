@@ -697,25 +697,6 @@ blockquote {
   padding: 2px 12px;
 }
 
-/* Conmutador de modos (Luz / Fauna), junto a la marca */
-.mundos {
-  display: inline-flex;
-  border: 1px solid var(--borde);
-  border-radius: var(--radio-s);
-  padding: 2px;
-  background: var(--superficie);
-}
-.mundos a {
-  padding: 4px 12px;
-  border-radius: var(--radio-s);
-  font: 600 0.85rem var(--f-cuerpo);
-  color: var(--texto-2);
-  text-decoration: none;
-}
-.mundos a[aria-current="page"] {
-  background: var(--texto);
-  color: var(--fondo);
-}
 @media (max-width: 900px) {
   .cabecera-in {
     justify-content: space-between;
@@ -1016,9 +997,6 @@ html[data-mes="12"] [data-m="12"] {
   .marca {
     font-size: 1.3rem;
   }
-  .mundos a {
-    padding: 4px 9px;
-  }
 }
 /* nombres de la tabla de probabilidad: 24 px de alto para el dedo */
 .tabla-frecuencia tbody th a {
@@ -1152,10 +1130,6 @@ html[data-mes="12"] [data-m="12"] {
   .cabecera .marca {
     font-size: 1rem;
   }
-  .mundos a {
-    padding: 4px 7px;
-    font-size: 0.78rem;
-  }
 }
 
 /* Menú «Más» de escritorio (030c): un <details> sin JS */
@@ -1218,4 +1192,363 @@ html[data-mes="12"] [data-m="12"] {
 .noche-sitio-nota small {
   color: var(--texto-2);
   font-size: var(--t-pequeno);
+}
+
+/* ---- Navegación común (spec 031a, decisión 0036) ---- */
+.cabecera-in {
+  height: 56px;
+  gap: 24px;
+}
+.menu {
+  margin-left: 8px;
+  gap: 24px;
+}
+.menu a,
+.menu-mas summary {
+  font: 500 1rem/1.25 var(--f-cuerpo);
+  white-space: nowrap;
+  padding: 18px 0;
+}
+.menu a[aria-current="page"]::after {
+  background: var(--texto);
+}
+.menu a[href^="/fauna"][aria-current="page"]::after {
+  background: var(--fauna);
+}
+.menu-mas-lista {
+  left: 0;
+  right: auto;
+}
+.cabecera-acciones {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 999px) {
+  .cabecera-in {
+    gap: 12px;
+  }
+}
+
+/* «Cerca de mí» y «Ir a un sitio» de la cabecera */
+.cerca {
+  position: relative;
+}
+.cerca-boton {
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde-control);
+  min-height: 44px;
+  white-space: nowrap;
+  list-style: none;
+  font-weight: 650;
+}
+.cerca-boton::-webkit-details-marker {
+  display: none;
+}
+.cerca-menu {
+  position: relative;
+}
+.cerca-lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 1100;
+  min-width: 230px;
+  display: grid;
+  background: var(--superficie);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-m);
+  padding: 4px 0;
+}
+.cerca-lista button,
+.cerca-lista a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  background: none;
+  border: 0;
+  color: var(--texto);
+  font: 550 0.95rem var(--f-cuerpo);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cerca-lista button:hover,
+.cerca-lista a:hover {
+  background: var(--superficie-2);
+}
+.cerca-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 1100;
+  width: min(360px, calc(100vw - 24px));
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--superficie);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-m);
+}
+.cerca-linea .cerca-panel {
+  position: static;
+  width: auto;
+  margin-top: 8px;
+}
+.cerca-linea {
+  display: inline-block;
+  vertical-align: middle;
+}
+.cerca-panel .estado-ubic {
+  margin: 0;
+}
+@media (max-width: 999px) {
+  .cerca-boton span {
+    font-size: 0.85rem;
+  }
+  .cerca-boton {
+    padding: 0 10px;
+  }
+}
+.formulario-zona {
+  display: grid;
+  gap: 12px;
+}
+.formulario-zona form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.formulario-zona label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--texto-2);
+}
+.ir-sitio input[type="search"] {
+  min-height: 44px;
+  width: 16ch;
+  padding: 0 12px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-m);
+  background: var(--superficie);
+  color: var(--texto);
+  font: 500 1rem var(--f-cuerpo);
+}
+.ir-sitio-lupa,
+.ir-sitio-ancho {
+  display: none;
+}
+.ir-sitio-lupa {
+  position: relative;
+}
+.ir-sitio-lupa summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--texto);
+}
+.ir-sitio-lupa summary::-webkit-details-marker {
+  display: none;
+}
+.ir-sitio-lupa .ir-sitio {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 1100;
+  padding: 8px;
+  background: var(--superficie);
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-m);
+}
+@media (max-width: 1279px) {
+  .ir-sitio-lupa {
+    display: block;
+  }
+  .ir-sitio-lupa .ir-sitio input[type="search"] {
+    width: min(260px, calc(100vw - 40px));
+  }
+}
+@media (min-width: 1280px) {
+  .ir-sitio-ancho {
+    display: block;
+  }
+}
+.ir-sitio-movil {
+  display: none;
+}
+@media (max-width: 999px) {
+  .ir-sitio-movil {
+    display: block;
+  }
+  .ir-sitio-movil .ir-sitio input[type="search"] {
+    width: 100%;
+  }
+}
+.lista-sitios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.lista-sitios a {
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--texto);
+  text-decoration: none;
+}
+.lista-sitios small {
+  color: var(--texto-2);
+}
+
+/* Barra inferior común: cinco accesos en todas las páginas */
+.barra-inferior {
+  grid-template-columns: repeat(5, 1fr);
+}
+.barra-inferior a {
+  font: 500 0.8125rem/1.2 var(--f-cuerpo);
+  white-space: nowrap;
+  min-height: 64px;
+}
+@media (max-width: 999px) {
+  body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Pestañas (segunda capa) y migas, bajo la cabecera */
+.subnav {
+  max-width: var(--ancho);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.subpestanas {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0;
+  scrollbar-width: none;
+}
+.subpestanas a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pastilla);
+  color: var(--texto);
+  text-decoration: none;
+  font: 550 0.95rem/1.25 var(--f-cuerpo);
+  white-space: nowrap;
+}
+.subpestanas a[aria-current="page"] {
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 700;
+}
+.migas ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.migas li + li::before {
+  content: "›";
+  margin: 0 8px;
+  color: var(--texto-3);
+}
+.migas a,
+.migas span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.migas [aria-current="page"] {
+  color: var(--texto);
+}
+.subnav .migas {
+  padding-top: 6px;
+}
+main > .migas {
+  margin-bottom: 4px;
+}
+
+/* Línea de zona: dice qué pasa con «cerca de mí» encima de cada lista */
+.linea-zona {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+.linea-zona b {
+  color: var(--texto);
+}
+.linea-zona a {
+  display: inline-block;
+  padding: 11px 2px; /* 44 px para el dedo sin abrir la línea */
+  margin: -11px 0;
+  color: var(--texto);
+}
+.linea-zona-luz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0 4px;
+}
+.linea-zona-texto {
+  margin: 0;
+}
+.pastillas {
+  display: inline-flex;
+  gap: 6px;
+}
+.pastillas button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-pastilla);
+  background: var(--superficie);
+  color: var(--texto);
+  font: 550 0.9rem var(--f-cuerpo);
+  cursor: pointer;
+}
+.pastillas button[aria-pressed="true"] {
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 700;
+}
+
+/* «Más» común */
+.mas section {
+  margin-top: 24px;
+}
+.ir-directo .tarjeta-seccion-icono svg {
+  width: 22px;
+  height: 22px;
+}
+.ir-directo .tarjeta-seccion-txt b {
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+/* los selectores con la clase .boton llevan el texto en tinta (el botón relleno es solo para enlaces y botones) */
+select.boton {
+  color: var(--texto);
 }
