@@ -33,7 +33,11 @@ Lo que hay detrás (capturas y mediciones de producción del 12-12-2026 en `docs
   OpenStreetMap en una columna con marcadores numerados. `/fauna` (Dónde ir) ni siquiera tiene mapa.
 - **Escritorio apelotonado**: 1 401 casos de interlineado < 1,25, 595 desbordes visibles, 521 solapes de textos
   hermanos, 385 cortes (`mediciones.md`). El más visible: en el ranking de Luz la palabra «Regular» de la cifra se
-  monta sobre el nombre del spot (`.cifra-fila`, 64 px de columna para 69-91 px de contenido).
+  monta sobre el nombre del spot (`.cifra-fila`, 64 px de columna para 69-91 px de contenido). Pablo lo vio en `/luz`
+  a escritorio y en oscuro (filas 01-04: Cala d'Hort 6,5 Buena, Puig des Savinar 6,1 Regular, Cala Comte 4,9 Regular,
+  Faro de Punta Martiño 4,5 Regular), con tres cosas más en la misma fila: el motivo (`.por-que`) cortado a media
+  palabra por la derecha; el motivo en jerga del modelo («Lienzo escaso de nubes altas/medias (29 % sobre ti y hacia
+  el sol)»); y la hora en monoespaciada («17:33») junto a la sans, que hace la línea irregular.
 
 Para la visión («dime cuándo tienes tiempo y qué te apetece, y te digo a dónde ir») sobra camino: cada respuesta
 principal tiene que estar a uno o dos toques, desde cualquier página.
@@ -44,7 +48,8 @@ principal tiene que estar a uno o dos toques, desde cualquier página.
   altura; el cielo del sitio, aparte.
 - Un solo mapa: la carta de fauna pasa al componente, teselas, controles y marcadores comunes; `/fauna` gana su mapa.
 - Escritorio (1366, 1440, 1920) sin solapes ni desbordes, con una prueba Playwright que lo vigila.
-- Cuatro PR: 031a navegación y cerca de mí · 031b mapa único · 031c Vía Láctea · 031d tipografía y escritorio.
+- Cinco PR: 031d1 la fila del ranking (prioridad alta, puede ir primero) · 031a navegación y cerca de mí · 031b mapa
+  único · 031c Vía Láctea · 031d2 tipografía y escritorio.
 - **Fuera de alcance**: datos y pipeline (no cambia nada en `rasante/`); notas y umbrales; el selector de momento de
   la 0029; buscador de texto libre global (sí un «Ir a un sitio» por nombre, ver 031a); geocodificación inversa
   («estás en…»): no hay servicio sin backend y no se pide a terceros la ubicación del usuario; el arco de la Vía
@@ -322,6 +327,93 @@ Encima de cada lista afectada, la línea de zona dice qué pasa, en `aria-live="
 
 ## Escritorio sin texto apelotonado (031d)
 
+### La fila del ranking (031d1, prioridad alta)
+Es lo primero que se ve en `/luz` y lo que Pablo señaló; va en su propio PR, antes que el resto de 031d y sin esperar
+a 031a-c (no depende de ellos; si 031a ya ha tocado `Ranking.tsx` por el orden por cercanía, se rebasa y se respeta).
+
+1. **Columna de la cifra con ancho para la palabra más larga.** Se elige ancho fijo, no apilar: apilar la palabra
+   bajo las barras haría la fila de tres líneas y más alta que la miniatura (56 px). La fila pasa a
+   `grid-template-columns: 2ch var(--ancho-cifra-fila) minmax(0, 1fr) 56px` con `--ancho-cifra-fila: 6rem` (96 px,
+   token nuevo en `01-tokens.css`). Cabe la palabra más larga de las cuatro escalas en la fila: «Excelente» a
+   0,8125 rem / 650 (≈ 68 px) + las cuatro barras pequeñas y su hueco (≈ 20 px) = ≈ 88 px; y «días buenos» de lo
+   habitual (≈ 70 px). La cifra queda en dos líneas (número; barras + palabra), con `.cifra-fila .escala`
+   `white-space: nowrap` y la palabra a `--t-rotulo` (0,8125 rem). Es el arreglo de la fila 2 de la tabla
+   (`.cifra-fila` desbordando 64 px). En móvil (412 px) queda para el nombre ≈ 170 px: suficiente con el nombre en
+   hasta dos líneas.
+2. **El motivo se ajusta al ancho, 2 líneas como mucho.** `.fila .por-que`: fuera `white-space: nowrap`; `display:
+   -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+   overflow-wrap: break-word`, 0,875 rem / 1,45, `max-width: 60ch`. Nada en la fila es más ancho que su contenedor:
+   `.fila-txt { min-width: 0 }` (ya está), la columna del texto `minmax(0, 1fr)` (antes `1fr`, que deja crecer la
+   columna con una palabra larga), `.fila .meta { min-width: 0 }` y `.fila h3 { overflow-wrap: break-word }`.
+3. **El motivo de la fila es una frase llana; el detalle, en la ficha.** La fila dice «Pocas nubes altas para dar
+   color», no «Lienzo escaso de nubes altas/medias (29 % sobre ti y hacia el sol)». Los porcentajes siguen en
+   «Por qué esta nota» de la ficha (`PorQue.tsx`), sin cambios. La frase sale de una tabla fija, sin IA:
+   - `src/features/spots/frase.ts` (nuevo) exporta `fraseFila(n: NotaMomento): string`: toma el mismo factor que
+     hoy (`motivos(n, 1)[0]`, el de más peso) y busca su frase en `FRASES`, una lista ordenada de reglas
+     `{ nombre, empieza?, estado, frase }` (la primera que encaja gana). `empieza` (prefijo de `texto`) solo hace
+     falta donde un mismo nombre y estado tienen causas opuestas (el lienzo: escaso o muy cubierto).
+   - Sin `estado` en el factor: `puntos ≥ 0,5` → bien, `≤ −0,5` → mal, si no regular. Sin `nombre` (informes
+     anteriores a 027c, niebla, luna): el `texto` hasta el primer « (» o «:», sin cifras; si queda vacío, ninguna
+     frase (la fila no pinta `.por-que`).
+   - Determinista: misma nota → misma frase; ninguna lleva cifras ni «%»; todas ≤ 45 caracteres.
+   - Las reglas (todas en `FRASES`; el implementador puede pulir el texto sin pasar de 45 caracteres):
+
+     | Factor (`nombre`) | bien | regular | mal |
+     |---|---|---|---|
+     | Lienzo de nubes, «Buen lienzo…» | Nubes altas para dar color | Nubes altas para dar color | — |
+     | Lienzo de nubes, «Lienzo escaso…» | — | Pocas nubes altas para dar color | Casi sin nubes que se tiñan |
+     | Lienzo de nubes, «Cielo muy cubierto…» | — | Demasiadas nubes arriba | Cielo tapado por arriba |
+     | Lienzo de nubes, «Cielo casi sin nubes…» | Cielo limpio, sin nubes que se tiñan | (la misma) | (la misma) |
+     | Camino del sol | El sol llega sin nubes delante | Algunas nubes tapan el sol al final | Nubes en el horizonte tapan el sol |
+     | Nubes bajas | Sin nubes bajas encima | Algunas nubes bajas tapan el cielo | Nubes bajas tapan el cielo |
+     | Aire | Aire limpio, colores vivos | Algo de calima o humedad | Calima: colores apagados |
+     | Lluvia | Sin lluvia prevista | Puede llover | Lluvia probable |
+     | Visibilidad | Buena visibilidad | Algo de bruma | Niebla o bruma en el sitio |
+     | Relieve | Horizonte despejado hacia el sol | Una montaña quita algo de luz | Una montaña tapa el sol |
+     | Nubes en la ventana | Noche despejada | Algunas nubes de noche | Noche nublada |
+     | Luz de la luna en esa ventana · Luna | Sin luna | Algo de luna | La luna aclara el cielo |
+     | Transparencia | Aire transparente | Algo de bruma o humedad | Aire turbio |
+     | Contaminación lumínica | Cielo oscuro | Algo de contaminación lumínica | Mucha contaminación lumínica |
+     | Cúpula de luz | Sin ciudades que alumbren | Una ciudad alumbra el horizonte | Una ciudad grande alumbra el cielo |
+     | Rachas | Poco viento | Rachas de viento | Viento fuerte |
+     | Vía Láctea | Horas de Vía Láctea sin luna | Poco rato de Vía Láctea sin luna | Casi sin Vía Láctea sin luna |
+
+     Un «—» es una combinación que el modelo de `rasante/notas/luz.py` no da; si llegara, vale la frase regular de
+     esa misma regla. Un `nombre` que no está en la tabla cae en la regla de «sin `nombre`».
+
+   - La fila (`FilaRanking` en `tipos.ts`) gana `frase: string`; `ranking.ts` la rellena con `fraseFila(n.nota)`;
+     lo habitual (`habitual.ts`) pone `motivoClima(…)`, que ya es llano. `Ranking.tsx`, `/luz/noche`, `/buscar` y
+     `/plan` pintan `f.frase` en `.por-que` y quitan el `title` con los motivos técnicos. Las rutas
+     `datos-ranking` y `datos-habitual` mandan `frase` en vez de `motivos`.
+4. **Números con la misma letra.** `.fila .pos` y `.fila .meta` dejan `--f-datos` (monoespaciada) y pasan a
+   `--f-cuerpo` con `font-variant-numeric: tabular-nums` (las horas y los km se alinean sin cambiar de familia); fuera
+   el `.fila .meta .prov` que ya no hace falta. Lo mismo en `/buscar` y `/plan` (`small` de la fila) y en
+   `.lista-cerca-catalogo` de «Luz cerca» si usan `--f-datos` para horas o km. La cifra (`.cifra-num`) ya es la sans
+   con `tabular-nums`.
+5. **Mismo resultado en todas partes.** Modo claro, oscuro y rojo; escritorio y móvil; y las listas que reutilizan la
+   fila o su cifra: `/luz` (ranking y «Cerca de mí»), `/luz/habitual/*`, `/buscar`, `/plan`, `/luz/noche`, «Luz cerca»
+   en las fichas de lugar (`LuzCerca.tsx`) y `/fauna` (`.fila-lugar`, que no tiene motivo pero sí cifra y nombre).
+
+Criterios de 031d1 (prioridad alta):
+- [ ] **E2E de solapes en la fila** en `e2e/escritorio.spec.ts` (lo crea 031d1 con este caso; 031d2 añade el
+      medidor): en 1366 × 900 y 1440 × 900, en `/luz` (y en `/luz/habitual/<mes>/atardecer`, `/buscar?q=cala`,
+      `/plan`, `/luz/noche` y `/fauna`), para cada fila visible: el rectángulo de `.cifra-fila` (y de su
+      `.escala-palabra`) no corta el de `h3` (`getBoundingClientRect`, tolerancia 1 px: `cifra.right ≤ h3.left + 1`
+      o sin intersección vertical); ningún hijo de texto de la fila (`h3`, `.meta > span`, `.por-que`,
+      `.escala-palabra`) tiene `right > fila.right + 1`; `.fila.scrollWidth ≤ .fila.clientWidth + 1`; `.por-que`
+      ocupa como mucho 2 líneas (`height ≤ 2 × line-height + 1`). Se repite en Pixel 7 y en los dos temas, con
+      `colorScheme: "light"` y `"dark"` como en `tema.spec.ts`.
+- [ ] En las mismas filas, `getComputedStyle` de `.meta > span` tiene la misma `font-family` que `h3` y
+      `font-variant-numeric` contiene `tabular-nums`.
+- [ ] Prueba pura `e2e/frase-fila.spec.ts`: el factor de lienzo con `texto` «Lienzo escaso de nubes altas/medias
+      (29 % sobre ti y hacia el sol)» y estado regular da «Pocas nubes altas para dar color»; cada regla de `FRASES`
+      tiene ≤ 45 caracteres y ningún dígito ni «%»; llamar dos veces da lo mismo; un factor sin `nombre` («Niebla
+      probable: 80 %») da «Niebla probable»; uno sin `nombre` ni texto útil, `""`.
+- [ ] Ninguna fila del ranking de `/luz` pinta un `.por-que` con cifras (e2e: `/\d|%/` no aparece en
+      `.fila .por-que`). Queda fuera `/luz/habitual/*`, cuyo motivo (`motivoClima`) ya es una frase llana con su
+      porcentaje.
+- [ ] Capturas «después» de `/luz` a 1366 y 1440 en oscuro y claro, y en Pixel 7, en `docs/diseno/031/despues/`.
+
 ### Los diez peores, con su arreglo
 Ancho de las capturas: 1366, 1440 y 1920 (los móviles se arreglan con lo mismo). Valores concretos; los tokens nuevos
 o cambiados van a `01-tokens.css` y a `sistema.md` en el PR.
@@ -329,8 +421,8 @@ o cambiados van a `01-tokens.css` y a `sistema.md` en el PR.
 | # | Problema (selector · páginas · valor medido) | Arreglo |
 |---|---|---|
 | 1 | Interlineado de menús: `nav.menu > a`, `details.menu-mas > summary`, `.menu-mas-lista > a` (27 páginas, `normal` = 1,20, en 3 «líneas») y `nav.barra-inferior > a` (11,52 px) | Menú 1 rem / 1,25, `white-space: nowrap`; lista de «Más» en bloque, 10 px 16 px de relleno, 1,35; barra inferior 0,8125 rem / 1,2, `nowrap` |
-| 2 | `.cifra-fila` desborda su columna de 64 px (69-91 px; 5 páginas): «Regular» se monta sobre el nombre | Fila `grid-template-columns: 2ch 5.5rem minmax(0, 1fr) 56px`; la cifra en dos líneas (número; escala + palabra a 0,8125 rem), `white-space: nowrap`; criterio: `scrollWidth ≤ clientWidth` |
-| 3 | `.por-que` cortado con puntos suspensivos (`nowrap` + `overflow: hidden`, 406 > 205 px en móvil; también en escritorio) | `white-space: normal; overflow: visible`; un motivo, entero, a 0,875 rem / 1,45 y `max-width: 60ch` |
+| 2 | `.cifra-fila` desborda su columna de 64 px (69-91 px; 5 páginas): «Regular» se monta sobre el nombre | Lo arregla 031d1 (abajo, «La fila del ranking»): columna fija de 6 rem |
+| 3 | `.por-que` cortado con puntos suspensivos (`nowrap` + `overflow: hidden`, 406 > 205 px en móvil; también en escritorio) | Lo arregla 031d1: frase corta, como mucho 2 líneas con «…» (`line-clamp`) |
 | 4 | Solapes de hermanos en línea: `li > a` con `li > small` (204 × 15 px), `td > a` con `td > small` (294 × 13), `p.inicio-noche > span.rotulo` con `a`, `li > strong` en método, `p.mejor-momento > span.hora` con `span.relieve`, `li.* > span` con `span.pts` | Cada pareja en `display: flex; flex-wrap: wrap; column-gap: var(--e-2); row-gap: 2px; align-items: baseline`; el `small` de las listas en su propia línea (`display: block`); los puntos (`.pts`) en una columna `auto` de una rejilla `1fr auto` |
 | 5 | `h1` con interlineado 0,98-1,05 (`header.titular > h1`, `.ficha-cab h1`: 33,6/32) en 2-3 líneas | `line-height: 1.15`, `text-wrap: balance`; `h2` 1,25; `h3` 1,3 |
 | 6 | Botones en dos líneas con `normal` (`.filtro-zona-cerca .boton`, `.consulta-acciones .boton`, `.enlaces-lugar .boton`, `li > a.boton`, `p > a.boton`, `.filtro-fauna .boton`) | `.boton { line-height: 1.25; min-height: 44px; white-space: nowrap }` y sus contenedores `display: flex; flex-wrap: wrap; gap: var(--e-2)` |
@@ -356,7 +448,8 @@ código):
   8 px.
 - Descarta `.sr` y descendientes, lo no visible (`checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })`),
   `.leaflet-container` y `<details>` cerrados.
-- Las excepciones, si alguna queda, en `e2e/util/medidor-excepciones.ts` con su motivo; al cerrar 031d, vacío.
+- Las excepciones, si alguna queda, en `e2e/util/medidor-excepciones.ts` con su motivo; al cerrar 031d2, vacío.
+- El caso de la fila del ranking (031d1) va aparte en el mismo fichero y no admite excepciones.
 - El informe de un fallo dice página, ancho, selector y valor, como la tabla de `mediciones.md`.
 
 ## Criterios de aceptación (globales; cada PR añade los suyos)
@@ -392,6 +485,8 @@ Vía Láctea en 1440 y móvil.
 Cada PR rebasa sobre `main` antes de abrir: la incidencia de la previsión (PR #71) toca `src/app/luz/page.tsx`,
 `VistaDia.tsx`, `TiraDias.tsx`, `Almanaque.tsx` y las etiquetas hoy/mañana de `/luz`; la 028 (fase 4) toca fichas de
 sitio y `/luz/dia/*/astro`. Si llegan antes, se respeta lo suyo; si no, 031 no los toca más de lo necesario.
+Orden: **031d1 primero** (prioridad alta, independiente; su ficha está con 031d2, al final), luego 031a, 031b, 031c y
+031d2.
 
 ### 031a — Navegación común y «Cerca de mí» (grande: `revisor`)
 - Alcance: navegación única (menú de escritorio, barra común de cinco, pestañas, migas); fuera `.mundos`; `/mas`
@@ -458,15 +553,31 @@ sitio y `/luz/dia/*/astro`. Si llegan antes, se respeta lo suyo; si no, 031 no l
 - Capturas «después»: `via-lactea` (sin punto), `via-punto` (Madrid), Fuencaliente, una noche de diciembre y una de
   luna llena, en los cuatro anchos.
 
-### 031d — Tipografía y escritorio (mediano: sin `revisor`, lo prueba `verificador`)
-- Alcance: los diez arreglos de la tabla, la escala tipográfica, `--medida`, `--t-rotulo` a 0,8125 rem, el medidor y
-  `escritorio.spec.ts`; `docs/diseno/sistema.md` al día (tipografía, espacio, navegación de 031a, mapa de 031b).
+### 031d1 — La fila del ranking (prioridad alta; mediano: sin `revisor`, lo prueba `verificador`)
+Puede ir antes que 031a-c: no depende de ellos.
+- Alcance: los cinco puntos de «La fila del ranking» (columna de la cifra a 6 rem, motivo en 2 líneas con
+  `line-clamp`, `fraseFila` con su tabla, números en la sans con `tabular-nums`, comprobado en todas las listas).
+- Ficheros: `src/features/spots/frase.ts` (nuevo), `src/features/spots/{ranking,tipos}.ts`,
+  `src/features/clima/habitual.ts`, `src/features/spots/componentes/Ranking.tsx`, `src/app/luz/noche/page.tsx`,
+  `src/app/buscar/page.tsx`, `src/app/plan/page.tsx`, `src/app/luz/datos-ranking/[d]/[tipo]/route.ts`,
+  `src/app/luz/datos-habitual/[mes]/[tipo]/route.ts`, `src/estilos/{01-tokens,05-ranking,14-rasante,16-componentes}.css`
+  (y el CSS de `LuzCerca` si usa `--f-datos`), `e2e/escritorio.spec.ts` (nuevo, solo el caso de la fila),
+  `e2e/frase-fila.spec.ts` (nuevo).
+- Criterios: los de «Criterios de 031d1», arriba.
+- E2E a adaptar: `luz.spec.ts` y `componentes.spec.ts` si comprueban el texto del motivo o el `title` de la fila;
+  `buscar`/`plan` si miran `.por-que`.
+- Capturas «después»: `luz` a 1366, 1440 y Pixel 7, claro y oscuro.
+
+### 031d2 — Tipografía y escritorio (mediano: sin `revisor`, lo prueba `verificador`)
+- Alcance: los diez arreglos de la tabla (el 2 y el 3 ya los hizo 031d1), la escala tipográfica, `--medida`,
+  `--t-rotulo` a 0,8125 rem, el medidor y el resto de `escritorio.spec.ts`; `docs/diseno/sistema.md` al día
+  (tipografía, espacio, la fila de 031d1, navegación de 031a, mapa de 031b).
 - Ficheros: `src/estilos/{01-tokens,02-base,03-cabecera,04-portada,05-ranking,07-ficha,08-pie-y-textos,11-calendario,
-  12-diseno,16-componentes}.css`, `src/ui/Cifra.tsx` (dos líneas en `fila`), `e2e/escritorio.spec.ts` y
+  12-diseno,16-componentes}.css`, `e2e/escritorio.spec.ts` (amplía el de 031d1) y
   `e2e/util/{medidor,medidor-excepciones}.ts` (nuevos), `playwright.config.ts` (proyectos por ancho),
   `docs/diseno/sistema.md`.
-- Criterios: `escritorio.spec.ts` en verde sin excepciones; en la captura de `/luz` a 1440 px ninguna palabra de la
-  cifra toca el nombre; ningún texto visible por debajo de 13 px.
+- Criterios: `escritorio.spec.ts` en verde sin excepciones, con el caso de la fila de 031d1 intacto; ningún texto
+  visible por debajo de 13 px.
 - E2E a adaptar: `componentes.spec.ts` (cifra de fila), `contraste.spec.ts` (tamaños nuevos), `luz.spec.ts`.
 - Capturas «después»: las 31 páginas en los cuatro anchos (repite el juego de «antes») y `mediciones.md` «después»
   generado por el medidor, con la tabla vacía.
