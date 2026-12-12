@@ -50,3 +50,5 @@ Consecuencias: qué implica y qué queda descartado.
 - [0033](0033-rediseno-030.md) — Rediseño 030: Noche como sección de Luz, Fauna abre en lista, una escala para todo y tema rojo
 - [0034](0034-comunidad-de-los-lugares-de-fauna.md) — La comunidad de un lugar de fauna es la del spot más cercano; su nivel, el cuartil del mes
 - [0035](0035-push-no-gasta-cupo.md) — Un push a main no lanza previsión si la última es reciente; la web usa la fecha real y avisa si la previsión es vieja
+- [0036](0036-navegacion-comun-y-cerca-de-mi.md) — Una navegación común para toda la web y «Cerca de mí» con cookie redondeada (modifica la 0033)
+- [0037](0037-un-solo-mapa.md) — Un solo mapa en toda la web: OpenStreetMap, sin el topográfico del IGN

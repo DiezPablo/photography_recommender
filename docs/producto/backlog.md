@@ -47,6 +47,8 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   030a tokens y temas (hecha) · 030b componentes base (hecha) · 030c navegación (hecha) · 030d mapa y filtro de zona (hecha) · 030e portada (hecha) ·
   030f Luz Hoy (hecha) · 030g Noche, Vía Láctea y Sobre un objeto (hecha) · 030h ficha de spot (hecha) · 030i calendario, avisos y método (hecha) ·
   030j Fauna (hecha) · 030k consulta, plan y poda (hecha)
+- [ ] 031 — Segunda vuelta del rediseño: navegación común, «cerca de mí» a la vista, la Vía Láctea respondida, un solo mapa y escritorio sin apelotonar (`docs/specs/031-rediseno-navegacion.md`, decisiones 0036 y 0037), en cuatro PR por este orden:
+  031a navegación y cerca de mí · 031b mapa único · 031c Vía Láctea · 031d tipografía y escritorio
 
 ## Después
 (vacío)
