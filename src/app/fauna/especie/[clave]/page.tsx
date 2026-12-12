@@ -24,6 +24,7 @@ import {
 } from "@/features/fauna/datos";
 import { MESES, rangoMeses } from "@/lib/fechas";
 import { fechaLocal } from "@/lib/sol";
+import Migas from "@/ui/Migas";
 
 type Props = { params: Promise<{ clave: string }> };
 
@@ -72,12 +73,11 @@ export default async function PaginaEspecie({ params }: Props) {
   const tramos = ["de noche", "al amanecer y al atardecer", "de día"];
   return (
     <main className="calendario espana">
+      <Migas
+        items={[{ texto: "Fauna", href: "/fauna" }, { texto: "Por especie", href: "/fauna/carta" }, { texto: nombre }]}
+      />
       <VeredictoFauna
-        rotulo={
-          <>
-            <Link href="/fauna">Fauna</Link> · {GRUPO[e.clase ?? ""] ?? "Especie"}
-          </>
-        }
+        rotulo={<>{GRUPO[e.clase ?? ""] ?? "Especie"}</>}
         nombre={nombre}
         peldano={peldano}
         kicker={`Ahora · ${MESES[mesHoy]}`}

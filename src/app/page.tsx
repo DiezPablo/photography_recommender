@@ -8,15 +8,24 @@ import Link from "next/link";
 import { escalaCuartil } from "@/features/escala";
 import { rutaHabitual } from "@/features/clima/habitual";
 import { comunidades } from "@/features/consulta/resultados";
-import { estaNoche, planDeLuz, resolverZona, respuestaFauna, fenomenosEnMarcha } from "@/features/consulta/portada";
-import ZonaPortada from "@/features/consulta/ZonaPortada";
+import {
+  estaNoche,
+  KM_CERCA,
+  planDeLuz,
+  resolverZona,
+  respuestaFauna,
+  fenomenosEnMarcha,
+} from "@/features/consulta/portada";
 import { fechaCorta, rutaEvento } from "@/features/eventos/datos";
 import { rutaDia } from "@/features/spots/componentes/VistaDia";
 import { cargar, NOMBRE_CORTO } from "@/features/spots/datos";
-import { COOKIE_CCAA } from "@/lib/zona";
+import { COOKIE_CCAA, COOKIE_CERCA, leerCerca } from "@/lib/zona";
 import { MESES } from "@/lib/fechas";
+import CercaDeMi from "@/ui/CercaDeMi";
 import Cifra from "@/ui/Cifra";
 import Escala from "@/ui/Escala";
+import { IconoAmanecer, IconoCalendario, IconoNocheSeccion, IconoPajaro, IconoCamara } from "@/ui/Iconos";
+import TarjetaSeccion from "@/ui/TarjetaSeccion";
 
 export const metadata: Metadata = {
   title: { absolute: "Rasante · dónde ir a fotografiar naturaleza en España" },
@@ -31,18 +40,20 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 export default async function Portada({ searchParams }: Props) {
   const q = await searchParams;
   const finde = q.cuando === "finde";
-  const zona = resolverZona((await cookies()).get(COOKIE_CCAA)?.value, comunidades());
+  const galletas = await cookies();
+  const cerca = leerCerca(galletas.get(COOKIE_CERCA)?.value); // 1 decimal (~11 km); el servidor no la guarda
+  const zona = cerca ? null : resolverZona(galletas.get(COOKIE_CCAA)?.value, comunidades());
   const { informe } = cargar();
   const hoy = informe?.fechas?.[0] ?? new Date().toISOString().slice(0, 10);
-  const plan = planDeLuz(finde ? "finde" : "hoy", zona);
+  const plan = planDeLuz(finde ? "finde" : "hoy", zona, cerca);
   const f = plan.fila;
-  const fauna = respuestaFauna(plan, zona, hoy);
+  const fauna = respuestaFauna(plan, zona, hoy, cerca);
   const noche = estaNoche(hoy);
   const temporada = [
     ...fenomenosEnMarcha(hoy, "paisaje", zona).slice(0, 2),
     ...fenomenosEnMarcha(hoy, "fauna", zona),
   ].slice(0, 3);
-  const donde = plan.enZona && zona ? zona : "toda España";
+  const donde = cerca ? "cerca de ti" : plan.enZona && zona ? zona : "toda España";
   const cuando = finde ? "este finde" : "hoy";
   return (
     <main className="portada-rasante">
@@ -58,122 +69,145 @@ export default async function Portada({ searchParams }: Props) {
           <Link href="/buscar">Otra fecha</Link>
           <Link href="/plan">Varios días</Link>
         </nav>
+        <div className="linea-zona" aria-live="polite">
+          {cerca ? (
+            <>
+              <b>⌖ Cerca de ti</b> · lo mejor a menos de {KM_CERCA} km · ordenado por cercanía{" "}
+              <Link href="/zona?volver=/">Cambiar</Link>
+            </>
+          ) : zona ? (
+            <>
+              <b>En {zona}</b> · <Link href="/zona?volver=/">Cambiar</Link>
+            </>
+          ) : (
+            <>
+              <b>En toda España</b> · <CercaDeMi comunidades={comunidades()} variante="linea" /> ·{" "}
+              <Link href="/zona?volver=/">Elige tu zona</Link>
+            </>
+          )}
+        </div>
       </header>
 
-      <section className="inicio-luz" aria-labelledby="inicio-luz">
-        <h2 className="rotulo" id="inicio-luz">
-          Luz · {cuando}
-        </h2>
-        {f ? (
-          <>
-            <Link href={`/luz/spot/${f.id}`} className="tarjeta-plan">
-              {plan.habitual ? (
-                <Cifra habitual={Math.round(f.nota * 10)} variante="tarjeta" />
-              ) : (
-                <Cifra nota={f.nota} variante="tarjeta" />
-              )}
-              <span className="tarjeta-plan-txt">
-                <b>{f.nombre}</b>
-                <small>
-                  {plan.habitual
-                    ? `Atardecer · lo habitual en ${MESES[plan.mes]}`
-                    : `${NOMBRE_CORTO[f.momento]} · ${f.hora}`}
-                  {f.ccaa || f.provincia ? ` · ${f.ccaa ?? f.provincia}` : ""}
-                </small>
-                {f.motivos[0] && <small>{f.motivos[0]}</small>}
-              </span>
-              {f.foto && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={f.foto} alt="" width={72} height={72} loading="eager" />
-              )}
-            </Link>
-            <p className="inicio-zona">
-              {plan.enZona && zona ? (
-                <>En {zona}</>
-              ) : zona ? (
-                <>En toda España · sin previsión en {zona}</>
-              ) : (
-                <>En toda España · elige tu zona</>
-              )}
-              {" · "}
-              {plan.habitual ? (
-                <Link href={rutaHabitual(plan.mes, "atardecer")}>Ver lo habitual →</Link>
-              ) : (
-                <Link href={rutaDia(plan.d, plan.filtro)}>Ver los 20 mejores →</Link>
-              )}
+      <div className="portada-cuerpo">
+        <section className="inicio-luz" aria-labelledby="inicio-luz">
+          <h2 className="rotulo" id="inicio-luz">
+            Luz · {cuando}
+          </h2>
+          {f ? (
+            <>
+              <Link href={`/luz/spot/${f.id}`} className="tarjeta-plan">
+                {plan.habitual ? (
+                  <Cifra habitual={Math.round(f.nota * 10)} variante="tarjeta" />
+                ) : (
+                  <Cifra nota={f.nota} variante="tarjeta" />
+                )}
+                <span className="tarjeta-plan-txt">
+                  <b>{f.nombre}</b>
+                  <small>
+                    {plan.habitual
+                      ? `Atardecer · lo habitual en ${MESES[plan.mes]}`
+                      : `${NOMBRE_CORTO[f.momento]} · ${f.hora}`}
+                    {f.ccaa || f.provincia ? ` · ${f.ccaa ?? f.provincia}` : ""}
+                  </small>
+                  {f.motivos[0] && <small>{f.motivos[0]}</small>}
+                </span>
+                {f.foto && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={f.foto} alt="" width={72} height={72} loading="eager" />
+                )}
+              </Link>
+              <p className="inicio-zona">
+                {!plan.enZona && (zona || cerca) && (
+                  <>Sin previsión {cerca ? `a menos de ${KM_CERCA} km` : `en ${zona}`}: esto es de toda España · </>
+                )}
+                {plan.habitual ? (
+                  <Link href={rutaHabitual(plan.mes, "atardecer")}>Ver lo habitual →</Link>
+                ) : (
+                  <Link href={rutaDia(plan.d, plan.filtro)}>Ver los 20 mejores →</Link>
+                )}
+              </p>
+            </>
+          ) : (
+            <p className="nota-pie">
+              Aún no hay previsión publicada. <Link href={rutaHabitual(plan.mes, "atardecer")}>Mira lo habitual →</Link>
             </p>
-          </>
-        ) : (
-          <p className="nota-pie">
-            Aún no hay previsión publicada. <Link href={rutaHabitual(plan.mes, "atardecer")}>Mira lo habitual →</Link>
+          )}
+          {finde && plan.habitual && (
+            <p className="nota-pie">El finde aún no entra en la previsión: esto es lo habitual de {MESES[plan.mes]}.</p>
+          )}
+        </section>
+
+        <section className="inicio-fauna" aria-labelledby="inicio-fauna">
+          <h2 className="rotulo" id="inicio-fauna">
+            Fauna · {donde}
+          </h2>
+          {fauna.lugar ? (
+            <Link href={`/fauna/lugar/${fauna.lugar.l.id}`} className="tarjeta-plan tarjeta-fauna">
+              <Escala peldano={escalaCuartil(fauna.lugar.nivel)} />
+              <span className="tarjeta-plan-txt">
+                <b>{fauna.lugar.l.n}</b>
+                <small>
+                  {fauna.lugar.l.especies} especies este mes
+                  {fauna.lugar.l.destacadas.length ? ` · ${fauna.lugar.l.destacadas.slice(0, 3).join(", ")}` : ""}
+                </small>
+              </span>
+            </Link>
+          ) : fauna.fenomeno ? (
+            <Link href={rutaEvento(fauna.fenomeno)} className="tarjeta-plan tarjeta-fauna">
+              <span className="tarjeta-plan-txt">
+                <b>{fauna.fenomeno.nombre}</b>
+                <small>
+                  En temporada hasta el {fechaCorta(fauna.fenomeno.hasta)}
+                  {fauna.fenomeno.ccaa ? ` · ${fauna.fenomeno.ccaa}` : ""}
+                </small>
+              </span>
+            </Link>
+          ) : (
+            <p className="nota-pie">Nada destacado en fauna estos días.</p>
+          )}
+          <p className="inicio-zona">
+            <Link href="/fauna">→ Dónde ir en fauna</Link>
+          </p>
+        </section>
+
+        <nav className="ir-directo" aria-label="Ir directo">
+          <h2 className="rotulo">Ir directo</h2>
+          <div className="ir-directo-rejilla">
+            <TarjetaSeccion href="/luz" icono={<IconoAmanecer size={22} />} titulo="Atardecer y amanecer" />
+            <TarjetaSeccion
+              href="/luz/via-lactea"
+              icono={<IconoNocheSeccion size={22} />}
+              titulo="La Vía Láctea desde un punto"
+            />
+            <TarjetaSeccion href="/luz/alinear" icono={<IconoCamara size={22} />} titulo="Sobre un objeto" />
+            <TarjetaSeccion href="/fauna" icono={<IconoPajaro size={22} />} titulo="Fauna cerca" />
+            <TarjetaSeccion href="/luz/calendario" icono={<IconoCalendario size={22} />} titulo="Calendario de luz" />
+            <TarjetaSeccion href="/fauna/calendario" icono={<IconoCalendario size={22} />} titulo="Berrea, grullas…" />
+          </div>
+        </nav>
+
+        {noche && (
+          <p className="inicio-noche">
+            <span className="rotulo">Esta noche</span> Luna al {noche.luna} % · {noche.texto}{" "}
+            <Link href="/luz/via-lactea">→ Vía Láctea</Link>
           </p>
         )}
-        {finde && plan.habitual && (
-          <p className="nota-pie">El finde aún no entra en la previsión: esto es lo habitual de {MESES[plan.mes]}.</p>
+
+        {temporada.length > 0 && (
+          <section className="inicio-temporada" aria-labelledby="inicio-temporada">
+            <h2 className="rotulo" id="inicio-temporada">
+              En temporada
+            </h2>
+            <ul>
+              {temporada.map((e) => (
+                <li key={e.id}>
+                  <Link href={rutaEvento(e)}>{e.nombre}</Link> <small>hasta el {fechaCorta(e.hasta)}</small>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
-      </section>
-
-      <section className="inicio-fauna" aria-labelledby="inicio-fauna">
-        <h2 className="rotulo" id="inicio-fauna">
-          Fauna · {donde}
-        </h2>
-        {fauna.lugar ? (
-          <Link href={`/fauna/lugar/${fauna.lugar.l.id}`} className="tarjeta-plan tarjeta-fauna">
-            <Escala peldano={escalaCuartil(fauna.lugar.nivel)} />
-            <span className="tarjeta-plan-txt">
-              <b>{fauna.lugar.l.n}</b>
-              <small>
-                {fauna.lugar.l.especies} especies este mes
-                {fauna.lugar.l.destacadas.length ? ` · ${fauna.lugar.l.destacadas.slice(0, 3).join(", ")}` : ""}
-              </small>
-            </span>
-          </Link>
-        ) : fauna.fenomeno ? (
-          <Link href={rutaEvento(fauna.fenomeno)} className="tarjeta-plan tarjeta-fauna">
-            <span className="tarjeta-plan-txt">
-              <b>{fauna.fenomeno.nombre}</b>
-              <small>
-                En temporada hasta el {fechaCorta(fauna.fenomeno.hasta)}
-                {fauna.fenomeno.ccaa ? ` · ${fauna.fenomeno.ccaa}` : ""}
-              </small>
-            </span>
-          </Link>
-        ) : (
-          <p className="nota-pie">Nada destacado en fauna estos días.</p>
-        )}
-        <p className="inicio-zona">
-          <Link href="/fauna">→ Dónde ir en fauna</Link>
-        </p>
-      </section>
-
-      {noche && (
-        <p className="inicio-noche">
-          <span className="rotulo">Esta noche</span> Luna al {noche.luna} % · {noche.texto}{" "}
-          <Link href="/luz/noche">→ Noche</Link>
-        </p>
-      )}
-
-      {temporada.length > 0 && (
-        <section className="inicio-temporada" aria-labelledby="inicio-temporada">
-          <h2 className="rotulo" id="inicio-temporada">
-            En temporada
-          </h2>
-          <ul>
-            {temporada.map((e) => (
-              <li key={e.id}>
-                <Link href={rutaEvento(e)}>{e.nombre}</Link> <small>hasta el {fechaCorta(e.hasta)}</small>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="inicio-zona-elige" aria-labelledby="inicio-elige">
-        <h2 className="rotulo" id="inicio-elige">
-          Elige tu zona
-        </h2>
-        <ZonaPortada comunidades={comunidades()} />
-      </section>
+      </div>
     </main>
   );
 }

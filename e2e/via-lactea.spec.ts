@@ -196,7 +196,7 @@ test.describe("sin JavaScript", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Noche");
     await expect(page.locator(".entradilla")).toContainText(/Luna al \d+ %/);
     await expect(page.getByRole("link", { name: /La Vía Láctea aquí/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Sobre un objeto/ })).toBeVisible();
+    await expect(page.locator("main").getByRole("link", { name: /Sobre un objeto/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Próximas noches señaladas" })).toBeVisible();
   });
 

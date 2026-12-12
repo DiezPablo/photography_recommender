@@ -7,7 +7,7 @@ import { listaFenomenos } from "@/features/fauna/eventoFauna";
 import { fechaLocal } from "@/lib/sol";
 
 export const metadata: Metadata = {
-  title: "Qué veo aquí: fauna de un lugar y un día",
+  title: "Qué veo aquí un día: fauna de un lugar y un día",
   description: "Las especies que más se registran en un lugar y un día, con la luz y el tiempo para fotografiar.",
 };
 
@@ -21,7 +21,7 @@ export default async function PaginaAqui({ searchParams }: Props) {
   return (
     <main className="calendario espana" data-seccion="fauna">
       <header className="titular titular-compacto">
-        <h1>{finde ? "Este finde" : "Cerca de mí"}</h1>
+        <h1>{finde ? "Este finde" : "Qué veo aquí un día"}</h1>
         <p className="entradilla">
           {finde
             ? "Los mejores sitios cerca de ti para el sábado y el domingo, con la previsión del tiempo."

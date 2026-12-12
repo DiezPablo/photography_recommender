@@ -57,8 +57,9 @@ test("con JavaScript: «Cerca de mí» lleva a la lista de la ubicación y /faun
     if (/open-meteo|marine-api/.test(r.url())) externas.push(r.url());
   });
   await page.goto("/fauna?cuando=finde");
-  await page.getByRole("button", { name: "Cerca de mí" }).click();
-  await expect(page).toHaveURL(/\/fauna\?cuando=finde&cerca=40\.42,-3\.70/);
+  await page.locator(".cabecera .cerca-boton").click(); // con la ubicación guardada es un menú: «Ver lo cercano»
+  await page.getByRole("button", { name: "Ver lo cercano" }).click();
+  await expect(page).toHaveURL(/\/fauna\?cuando=finde&cerca=40\.4,-3\.7$/);
   await expect(page.locator(".entradilla")).toContainText("cerca de ti");
   expect(externas).toEqual([]);
 });
@@ -70,7 +71,7 @@ const REDIRECCIONES: [string, RegExp][] = [
   ],
   ["/fauna?zona=gallocanta&fecha=2026-11-08", /\/fauna\/aqui\?zona=gallocanta&fecha=2026-11-08$/],
   ["/fauna?modo=finde", /\/fauna\?cuando=finde$/],
-  ["/fauna?modo=finde&lat=37.390&lon=-5.990&lugar=Sevilla&km=50", /\/fauna\?cuando=finde&cerca=37\.39,-5\.99$/],
+  ["/fauna?modo=finde&lat=37.390&lon=-5.990&lugar=Sevilla&km=50", /\/fauna\?cuando=finde&cerca=37\.4,-6\.0$/],
   ["/fauna?modo=donde&k=2474950&mes=10", /\/fauna\/carta\?especie=2474950&mes=noviembre$/],
   ["/fauna?especie=2474950&mes=noviembre", /\/fauna\/carta\?especie=2474950&mes=noviembre$/],
   ["/fauna?celda=10kmE335N206&z=9", /\/fauna\/carta\?celda=10kmE335N206&z=9$/],
@@ -91,7 +92,7 @@ test("la carta funciona en /fauna/carta con sus parámetros", async ({ page }) =
 
 test("«Qué veo aquí» y «Este finde con el tiempo» viven en /fauna/aqui", async ({ page }) => {
   await page.goto("/fauna/aqui");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cerca de mí");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qué veo aquí un día");
   await expect(page.locator(".barra-inferior a[aria-current=page]")).toHaveText("Más");
   await page.goto("/fauna/aqui?modo=finde");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Este finde");
@@ -103,7 +104,12 @@ test("la ficha del lugar tiene veredicto con escala", async ({ page, request }) 
   await page.goto(`/fauna/lugar/${encodeURIComponent(lugares[0].id)}`);
   await expect(page.locator(".veredicto-fauna")).toBeVisible();
   await expect(page.locator(".veredicto-fauna h1")).toBeVisible();
-  await expect(page.locator(".barra-inferior a[aria-current=page]")).toHaveText("Dónde ir");
+  await expect(page.locator(".barra-inferior a[aria-current=page]")).toHaveText("Fauna");
+  await expect(page.getByRole("navigation", { name: "Estás en" }).locator("li")).toHaveText([
+    "Fauna",
+    "Dónde ir",
+    await page.locator(".veredicto-fauna h1").innerText(),
+  ]);
 });
 
 test("/fauna/mapa redirige a /fauna/carta con una redirección temporal (307), con sus parámetros", async ({
@@ -123,9 +129,9 @@ test("ética (0011): las especies sensibles no se destacan en las listas de luga
   for (const url of [
     "/fauna",
     "/fauna?cuando=mes",
-    "/fauna?cerca=37.00,-6.40",
-    "/fauna?cerca=42.60,-0.50",
-    "/fauna?cerca=38.50,-3.50",
+    "/fauna?cerca=37.0,-6.4",
+    "/fauna?cerca=42.6,-0.5",
+    "/fauna?cerca=38.5,-3.5",
   ]) {
     const html = await (await request.get(url)).text();
     const lista = html.slice(

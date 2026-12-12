@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import Veredicto from "@/ui/Veredicto";
 import AbrirFragmento from "@/features/spots/componentes/AbrirFragmento";
@@ -19,6 +18,7 @@ import { azimutVista } from "@/features/spots/vista";
 import { filasRanking, TOP_HTML } from "@/features/spots/ranking";
 import { cargarEventos, starlightDe } from "@/features/eventos/datos";
 import FichaSitio from "@/features/spots/componentes/FichaSitio";
+import Migas from "@/ui/Migas";
 import { cargar, getSitio, getSpot, horaDe, miniatura, motivos, notaDe, NOMBRE_CORTO } from "@/features/spots/datos";
 
 // 1500 fichas prerenderizadas ocupaban ~800 MB, cerca del límite de 1 GB de Vercel: se prerenderizan solo
@@ -66,17 +66,22 @@ export default async function PaginaSpot({ params }: Props) {
   const mejorHoy = notaDe(hoy, "todos");
   const mejor = mejorHoy ? mejorMomento(hoy, mejorHoy.momento, mejorHoy.nota, spot.lat, spot.lon) : null;
   const provincia = spot.provincia ?? desc?.provincia;
-  const ccaa = spot.ccaa ?? desc?.ccaa;
   const notaNoche = desc?.noche ? notaNocheDe(spot.id) : null;
   const prevision = textoPrevision(cargar().informe?.generado, hoy?.fecha, spot.lon);
 
   return (
     <main className="ficha">
-      <nav className="migas rotulo" aria-label="Migas">
-        <Link href="/luz">← Hoy</Link>
-        {provincia && <span>{provincia}</span>}
-        {ccaa && <span>{ccaa}</span>}
-      </nav>
+      <Migas
+        items={
+          desc?.noche
+            ? [
+                { texto: "Noche", href: "/luz/via-lactea" },
+                { texto: "Esta noche", href: "/luz/noche" },
+                { texto: spot.nombre },
+              ]
+            : [{ texto: "Luz", href: "/luz" }, { texto: "Hoy", href: "/luz" }, { texto: spot.nombre }]
+        }
+      />
       <Veredicto
         rotulo={[spot.tipo, provincia].filter(Boolean).join(" · ")}
         nombre={spot.nombre}

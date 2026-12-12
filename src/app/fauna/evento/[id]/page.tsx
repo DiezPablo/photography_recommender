@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Migas from "@/ui/Migas";
 import { notFound } from "next/navigation";
 import FichaEvento from "@/features/eventos/componentes/FichaEvento";
 import { activoEn, cargarEventos, fechaCorta, getEvento } from "@/features/eventos/datos";
@@ -62,10 +63,13 @@ export default async function PaginaFenomeno({ params }: Props) {
   const activos = lugares.filter((l) => activoEn(l.evento, hoy));
   return (
     <main className="ficha evento cat-fauna fenomeno-fauna">
-      <nav className="migas rotulo" aria-label="Migas">
-        <Link href="/fauna">Fauna</Link>
-        <Link href="/fauna/calendario">Calendario</Link>
-      </nav>
+      <Migas
+        items={[
+          { texto: "Fauna", href: "/fauna" },
+          { texto: "Calendario", href: "/fauna/calendario" },
+          { texto: f.nombre },
+        ]}
+      />
       <VeredictoFauna
         rotulo={
           <>

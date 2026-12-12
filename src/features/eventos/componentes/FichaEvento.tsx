@@ -1,6 +1,7 @@
 // La ficha de un evento de naturaleza (paisaje o fauna): cuándo, dónde, para la foto, el tiempo habitual y los
 // spots cercanos. La usan /luz/evento/[id] (paisaje) y /fauna/evento/[id] (fauna, spec 014).
 import Link from "next/link";
+import Migas from "@/ui/Migas";
 import BarraAnual from "@/features/eventos/componentes/BarraAnual";
 import MapaEventos from "@/ui/mapa/MapaEventos";
 import ClimaSpot from "@/features/clima/componentes/ClimaSpot";
@@ -12,7 +13,6 @@ import {
   fechaCorta,
   fechaLarga,
   type EventoNaturaleza,
-  MESES,
   mesDe,
   proximaTemporada,
   spotsCerca,
@@ -31,11 +31,13 @@ export default function FichaEvento({ e }: { e: EventoNaturaleza }) {
 
   return (
     <main className={`ficha evento cat-${e.categoria}`}>
-      <nav className="migas rotulo" aria-label="Migas">
-        {ambito(e) === "fauna" && <Link href="/fauna">Fauna</Link>}
-        <Link href={rutaCalendario(ambito(e))}>Calendario</Link>
-        <Link href={rutaCalendario(ambito(e), mesDe(e.pico))}>{MESES[mesDe(e.pico)]}</Link>
-      </nav>
+      <Migas
+        items={[
+          ambito(e) === "fauna" ? { texto: "Fauna", href: "/fauna" } : { texto: "Luz", href: "/luz" },
+          { texto: "Calendario", href: rutaCalendario(ambito(e)) },
+          { texto: e.nombre },
+        ]}
+      />
       <header className="ficha-cab">
         <p className={`rotulo cat-${e.categoria}`}>
           <span className="punto-cat" aria-hidden /> {eventos.categorias[e.categoria]} · {e.lugar}

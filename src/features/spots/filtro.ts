@@ -13,8 +13,9 @@ export function useFiltroCerca() {
   const [guardado, cambiarRadio] = usePreferenciaNumero("radio", RADIO_DEFECTO);
   const [ccaa, guardarCcaa] = usePreferenciaTexto("ccaa", "");
   const radio = (RADIOS_CERCA as readonly number[]).includes(guardado) ? guardado : RADIO_DEFECTO;
-  const [ordenGuardado, guardarOrden] = usePreferenciaTexto("orden", "nota");
-  const orden: Orden = ordenGuardado === "distancia" ? "distancia" : "nota";
+  const [ordenGuardado, guardarOrden] = usePreferenciaTexto("orden", "distancia");
+  // con ubicación guardada, por cercanía salvo que se haya pedido «Por nota» (spec 031a)
+  const orden: Orden = ordenGuardado === "nota" ? "nota" : "distancia";
   return { radio, cambiarRadio, ccaa, guardarCcaa, orden, guardarOrden };
 }
 

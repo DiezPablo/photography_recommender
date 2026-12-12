@@ -37,7 +37,7 @@ test("sin errores en las páginas principales", async ({ page }) => {
 
 test("fauna en España: luz, tiempo y especies (o aviso sin datos)", async ({ page }) => {
   await page.goto("/fauna/aqui?zona=gallocanta&fecha=2026-11-08");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cerca de mí");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qué veo aquí un día");
   await expect(page.locator(".resumen-dia")).toContainText("Mejor momento");
   // la luz y el tiempo por horas van plegados debajo
   await page.getByText("Luz, mareas y tiempo hora a hora").click();
@@ -126,26 +126,25 @@ test("fauna en España: normas y código ético", async ({ page }) => {
   expect(await page.locator("a[href*='miteco.gob.es']").count()).toBe(17);
 });
 
-test("navegación por modos: el conmutador y el menú cambian con la sección", async ({ page }) => {
+test("navegación común: la barra o el menú dan Luz, Noche y Fauna en todas las páginas, sin conmutador", async ({
+  page,
+}) => {
+  const entradas = () => page.locator(".barra-inferior a, .menu > a").locator("visible=true");
   await page.goto("/");
-  // en la portada no hay modo elegido: el conmutador ofrece los dos y ninguno está marcado
-  await expect(page.locator(".mundos a")).toHaveText(["Luz", "Fauna"]);
-  await expect(page.locator(".mundos a[aria-current=page]")).toHaveCount(0);
-  await page.locator(".mundos a", { hasText: "Fauna" }).click();
+  await expect(page.locator(".mundos")).toHaveCount(0);
+  await expect(entradas().filter({ hasText: /^(Luz|Noche|Fauna)$/ })).toHaveText(["Luz", "Noche", "Fauna"]);
+  await entradas()
+    .filter({ hasText: /^Fauna$/ })
+    .click();
   await expect(page).toHaveURL(/\/fauna$/);
-  await expect(page.locator(".mundos a", { hasText: "Fauna" })).toHaveAttribute("aria-current", "page");
-  // la barra del móvil o el menú de escritorio enseñan las secciones de Fauna
-  await expect(
-    page
-      .locator(".barra-inferior a, .menu a")
-      .filter({ hasText: /Dónde ir/ })
-      .first(),
-  ).toBeAttached();
-  await page.locator(".mundos a", { hasText: "Luz" }).click();
+  await expect(entradas().filter({ hasText: /^Fauna$/ })).toHaveAttribute("aria-current", "page");
+  await entradas().filter({ hasText: /^Luz$/ }).click();
   // /luz redirige al momento que toca (spec 027a)
   await expect(page).toHaveURL(/\/luz\/dia\/\d\/(amanecer|atardecer|astro)$/);
-  await expect(page.locator(".mundos a", { hasText: "Luz" })).toHaveAttribute("aria-current", "page");
-  await expect(page.locator(".barra-inferior a, .menu a").filter({ hasText: "Calendario" }).first()).toBeAttached();
+  await expect(entradas().filter({ hasText: /^Luz$/ })).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("navigation", { name: "Pestañas de Luz" }).getByRole("link", { name: "Calendario" }),
+  ).toBeVisible();
 });
 
 test("secciones retiradas: «Mis especies» y «Diario» llevan al mapa de fauna", async ({ page }) => {

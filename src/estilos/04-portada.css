@@ -329,3 +329,44 @@
 .inicio-temporada li small {
   color: var(--texto-2);
 }
+
+/* Portada en dos columnas (spec 031a): respuesta a la izquierda, «Ir directo» a la derecha */
+.portada-cuerpo {
+  display: grid;
+  gap: var(--e-5);
+}
+.ir-directo-rejilla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-2);
+}
+.ir-directo .tarjeta-seccion {
+  min-height: 56px;
+  padding: var(--e-2) var(--e-3);
+}
+.ir-directo .tarjeta-seccion-flecha {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .portada-rasante {
+    max-width: 1000px;
+  }
+  .portada-cuerpo {
+    grid-template-columns: 620px 320px;
+    justify-content: space-between;
+    align-items: start;
+  }
+  .portada-cuerpo > * {
+    grid-column: 1;
+  }
+  .portada-cuerpo > .ir-directo {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+  .ir-directo-rejilla {
+    grid-template-columns: 1fr;
+  }
+  .ir-directo .tarjeta-seccion-flecha {
+    display: grid;
+  }
+}
