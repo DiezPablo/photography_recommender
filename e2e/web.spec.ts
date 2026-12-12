@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { fijarMomentoLuz } from "./ayudas";
 
 /** Falla si hay errores de consola o peticiones que fallen (salvo teselas del mapa, que son externas). */
 function vigilar(page: Page) {
@@ -128,7 +129,10 @@ test("fauna en España: normas y código ético", async ({ page }) => {
 
 test("navegación común: la barra o el menú dan Luz, Noche y Fauna en todas las páginas, sin conmutador", async ({
   page,
+  context,
+  baseURL,
 }) => {
+  await fijarMomentoLuz(context, baseURL); // /luz no depende de la hora de la prueba
   const entradas = () => page.locator(".barra-inferior a, .menu > a").locator("visible=true");
   await page.goto("/");
   await expect(page.locator(".mundos")).toHaveCount(0);

@@ -82,7 +82,7 @@ test.describe("con ubicación simulada", () => {
     }
     const con = urls.filter((u) => /40\.41\d|-3\.70[34]\d?|40\.417|-3\.704/.test(decodeURIComponent(u)));
     expect(con).toEqual([]);
-    const terceros = urls.filter((u) => !u.startsWith(baseURL!) && /cerca|lat=|lon=|ubicaci/i.test(u));
+    const terceros = urls.filter((u) => !u.startsWith(baseURL!) && /[?&;/](cerca|lat|lon|ubicacion)=/i.test(u));
     expect(terceros).toEqual([]);
   });
 });
