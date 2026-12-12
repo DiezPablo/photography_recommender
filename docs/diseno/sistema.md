@@ -136,6 +136,15 @@ texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
 - **TiraDias**: tabla momentos × días con cifra y escala pequeñas, enlaces a `#d<d>-<m>`.
 - **Aviso**: borde izquierdo de 3 px + icono por tipo (`atencion` triángulo, `protegido` hoja en escudo, `info`
   «i»), `role="note"`.
+- **Respuesta de la Vía Láctea** (031c, `features/vialactea`): una frase de 1,25-1,75 rem (`h2.via-frase`, `max-width: 40ch`)
+  con día, ventana, rumbo en palabras y grados, altura y «lo mejor»; debajo el **dibujo** (`Dibujo.tsx`, SVG 320 × 140,
+  `role="img"` con la frase en `aria-label`): horizonte de 180° centrado en el sur (se desplaza si la ventana cae fuera),
+  relieve del spot relleno, umbral de 10° discontinuo y tres puntos unidos por una línea de trazos (empieza y acaba huecos,
+  lo mejor lleno), cada uno con su hora en 13 px; rumbos cada 45°. Luego luna y noche cerrada, el selector de noche
+  (fecha + «Ver esa noche», ‹ anterior · siguiente ›), el veredicto del cielo aparte (no cambia el cuándo), «Otras noches
+  buenas» (filas `.via-fila` de 44 px: día, ventana, rumbo, altura), «Sobre un objeto desde aquí» y el calendario en un
+  `<details>` cerrado que marca la noche mostrada (`.noche-marcada`, anillo de 3 px en `--vl`). Avisos de salto
+  (`.via-aviso`, borde izquierdo en `--vl`).
 - **CalendarioNoches**: meses en 7 columnas (lunes primero), casillas de 44 px con número e icono de estado; hoy
   con anillo; leyenda arriba; línea de nubes por mes debajo; meses vacíos seguidos en una sola línea. Tres meses en
   móvil, doce en escritorio.

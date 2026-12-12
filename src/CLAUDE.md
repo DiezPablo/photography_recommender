@@ -9,7 +9,10 @@
     `/luz/habitual/[mes]/[tipo]` (sin previsión: climatología × idoneidad, spec 013), `/luz/evento/[id]`,
     `/luz/alertas` (un `.ics` nacional; los de comunidad redirigen a él), `/luz/metodo`, `/luz/alinear` (la luna
     llena o el núcleo de la Vía Láctea sobre un objeto, specs 025 y 026, `features/alinear`, con `astronomy-engine`
-    en el servidor).
+    en el servidor). `/luz/via-lactea` (spec 031c, `features/vialactea`, dinámica): responde «dónde, qué día y a qué hora
+    desde un punto»: `respuesta.ts` (`respuestaVia`: frase, ventana y «lo mejor» de `noche()` y `posicionNucleo()`, núcleo a
+    10° como el pipeline), `Dibujo.tsx` (SVG de tres puntos), luego el cielo aparte, otras noches buenas por `clase` (no
+    por `colorDe`) y el calendario plegado. Sin `punto`, lee la cookie `rasante_cerca`; `noche=`, `mas=` y `cambiar=1`.
   - `/fauna/**`: «Dónde ir» (`/fauna`, lista del servidor, `?cuando=hoy|finde|mes`, `?ccaa=`, `?cerca=lat,lon`; spec 030j),
     carta por cuadrícula (`/fauna/carta`), «qué veo aquí» (`/fauna/aqui`, cliente), `/fauna/lugar/[id]`,
     `/fauna/especie/[clave]`, `/fauna/evento/[id]` (un fenómeno con sus lugares, `berrea`, o la ficha de uno, `berrea-monfrague`; spec 014),

@@ -172,8 +172,11 @@ test.describe("sin JavaScript", () => {
 
   test("sin punto: el formulario y los ejemplos", async ({ page }) => {
     await page.goto("/luz/via-lactea");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Vía Láctea");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Desde dónde?");
     await expect(page.getByLabel(/Dónde estás/)).toBeVisible();
+    // sin punto, nada más: ni frase ni calendario
+    await expect(page.locator("#via-frase")).toHaveCount(0);
+    await expect(page.locator(".via-calendario")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Fuencaliente/ })).toBeVisible();
     // los ejemplos van arriba, antes del formulario
     const ejemplo = await page.getByRole("link", { name: /Fuencaliente/ }).boundingBox();
@@ -184,6 +187,7 @@ test.describe("sin JavaScript", () => {
   test("los 7 días de una semana caben sin desplazamiento horizontal en 390 px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/luz/via-lactea?punto=28.45528,-17.84341");
+    await page.locator(".via-calendario > summary").click();
     const r = page.locator(".noches-rejilla").first();
     const { sw, cw } = await r.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth }));
     expect(sw).toBeLessThanOrEqual(cw);
@@ -205,12 +209,42 @@ test.describe("sin JavaScript", () => {
     await expect(page.getByRole("alert")).toContainText("no está en España");
   });
 
-  test("ejemplo de Fuencaliente: nivel, ventanas, calendario y detalle", async ({ page }, info) => {
+  test("ejemplo de Fuencaliente: frase, dibujo, cielo, otras noches, objeto y calendario plegado", async ({
+    page,
+  }, info) => {
     await page.goto("/luz/via-lactea?punto=28.45528,-17.84341");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("La Vía Láctea desde 28,46 N · 17,84 O");
+    const frase = page.locator("#via-frase");
+    await expect(frase).toHaveText(
+      /^El núcleo se ve (solo un rato )?la noche del \w+ \d+ de \w+, de \d+:[0-5]0 a \d+:[0-5]0.*mirando al \w+ \(\d+°\) a \d+° de altura; lo mejor, a las \d+:[0-5]0\./,
+    );
+    // el dibujo dice lo mismo que la frase y tiene los tres puntos con su hora
+    const dibujo = page.locator("svg.via-dibujo");
+    await expect(dibujo).toHaveAttribute("aria-label", (await frase.textContent())!);
+    await expect(dibujo).toHaveAttribute("role", "img");
+    await expect(dibujo.locator("circle")).toHaveCount(3);
+    await expect(dibujo.locator("text.via-hora")).toHaveCount(3);
+    // la luna y la noche cerrada
+    await expect(page.locator(".via-pie")).toContainText("Luna:");
+    await expect(page.locator(".via-pie")).toContainText("Noche cerrada de");
+    // el cielo va aparte, después de la respuesta
     await expect(page.getByRole("heading", { name: "Cómo se ve aquí" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Mejores ventanas" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Los próximos doce meses" })).toBeVisible();
+    const yFrase = (await frase.boundingBox())!.y;
+    expect((await page.getByRole("heading", { name: "Cómo se ve aquí" }).boundingBox())!.y).toBeGreaterThan(yFrase);
+    // otras noches buenas: ocho filas con día, ventana, rumbo y altura
+    await expect(page.getByRole("heading", { name: "Otras noches buenas" })).toBeVisible();
+    await expect(page.locator(".via-otras li")).toHaveCount(8);
+    await expect(page.locator(".via-fila").first()).toContainText(/\d+:[0-5]0–\d+:[0-5]0/);
+    await page.getByRole("link", { name: "Ver más noches" }).click();
+    await expect(page).toHaveURL(/mas=16/);
+    await expect(page.locator(".via-otras li")).toHaveCount(16);
+    // el calendario, plegado, con la noche mostrada marcada
+    const calendario = page.locator("details.via-calendario");
+    await expect(calendario).not.toHaveAttribute("open", "");
     await page.screenshot({ path: `capturas/via-lactea-${info.project.name}.png`, fullPage: true });
+    await calendario.locator(":scope > summary").click();
+    await expect(calendario.getByRole("heading", { name: "Los próximos doce meses" })).toBeVisible();
+    await expect(calendario.locator(".noche-marcada").first()).toHaveAttribute("aria-label", /la noche mostrada/);
     // sin caracteres ✓ ~ ✗ – como símbolo: iconos con aria-label en cada casilla
     const html = await page.locator(".noches-rejilla").first().innerHTML();
     expect(html).not.toMatch(/[✓✗]/);
@@ -218,18 +252,51 @@ test.describe("sin JavaScript", () => {
     await expect(celda).toHaveAttribute("aria-label", /de .*: /);
     await expect(celda.locator("svg")).toHaveCount(1);
     await expect(page.locator(".noches-resto summary")).toHaveText("Ver los 12 meses");
+    // una noche del calendario: la frase habla de esa noche y el pie de la luna se queda
     await page.locator(".noches-rejilla a.noche-buena").first().click();
-    await expect(page.getByRole("heading", { name: /Noche del/ })).toBeVisible();
-    await expect(page.getByText(/Noche cerrada de/)).toBeVisible();
-    await expect(page.getByText(/aparece el núcleo/i)).toBeVisible();
-    await expect(page.getByText(/\d+°\)?/).first()).toBeVisible();
-    await expect(page.getByText(/La luna/).first()).toBeVisible();
-    const href = await page
-      .locator("#contenido")
-      .getByRole("link", { name: /Sobre un objeto/ })
-      .getAttribute("href");
+    await expect(page).toHaveURL(/noche=\d{4}-\d{2}-\d{2}/);
+    await expect(page.locator("#via-frase")).toContainText(/la noche del \w+ \d+ de \w+/);
+    await expect(page.locator(".via-pie")).toContainText("Luna:");
+    await expect(page.getByRole("link", { name: "‹ Noche anterior" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "La próxima noche buena" })).toBeVisible();
+    // «Sobre un objeto desde aquí» abre alinear con el punto y astro=via
+    const href = await page.getByRole("link", { name: /Sobre un objeto desde aquí/ }).getAttribute("href");
     expect(href).toContain("astro=via");
     expect(href).toContain("punto=");
+  });
+
+  test("Madrid contesta aunque su cielo sea «mal» y enlaza al oscuro más cerca", async ({ page }) => {
+    await page.goto("/luz/via-lactea?punto=40.4168,-3.7038");
+    await expect(page.locator("#via-frase")).toHaveText(
+      /^El núcleo se ve (solo un rato )?la noche del \w+ \d+ de \w+, de \d+:[0-5]0 a \d+:[0-5]0.*mirando al \w+ \(\d+°\) a \d+° de altura; lo mejor, a las \d+:[0-5]0\./,
+    );
+    await expect(page.locator(".via-nivel")).toContainText("Se ve mal");
+    await expect(page.getByText("Cielo más oscuro cerca:")).toBeVisible();
+    const oscuro = page.locator("p", { hasText: "Cielo más oscuro cerca:" }).getByRole("link");
+    await expect(oscuro).toHaveAttribute("href", /\/luz\/via-lactea\?punto=.*&spot=/);
+  });
+
+  test("una noche de diciembre sin núcleo lo dice y enseña la próxima buena", async ({ page }) => {
+    await page.goto("/luz/via-lactea?punto=40.4168,-3.7038&noche=2026-12-20");
+    await expect(page.locator(".via-aviso")).toContainText("El 20 de diciembre el núcleo no se ve de noche desde aquí");
+    await expect(page.locator("#via-frase")).toContainText("domingo 4 de abril");
+    await expect(page.locator("svg.via-dibujo")).toBeVisible();
+  });
+
+  test("una noche de luna llena: «la luna lo tapa»", async ({ page }) => {
+    await page.goto("/luz/via-lactea?punto=40.4168,-3.7038&noche=2027-03-28");
+    await expect(page.locator(".via-aviso")).toContainText("Esa noche la luna (60 %) lo tapa");
+  });
+
+  test("con la ubicación guardada y sin punto, contesta para ella y lo dice", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "rasante_cerca", value: "40.4,-3.7", url: baseURL! }]);
+    await page.goto("/luz/via-lactea");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("La Vía Láctea desde 40,40 N · 3,70 O");
+    await expect(page.locator(".via-origen")).toContainText("Desde tu ubicación aproximada");
+    await expect(page.locator("#via-frase")).toContainText("El núcleo se ve");
+    await page.getByRole("link", { name: "Cambiar" }).click();
+    await expect(page).toHaveURL(/cambiar=1/);
+    await expect(page.getByLabel(/Dónde estás/)).toBeVisible();
   });
 });
 
