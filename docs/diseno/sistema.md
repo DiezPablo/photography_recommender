@@ -18,16 +18,23 @@ que la 030 aún no haya implementado se marca «(030x)» con el PR que lo trae.
 7. **Propio**: libro de campo (filetes finos, cifras en monoespaciada, tinta sobre papel). Nada de PhotoPills ni
    PhotoTools+: sin tarjetas por factor, sin píldoras de color, sin semáforos.
 
-## Navegación
-- Cabecera de 56 px: logo · conmutador **Luz | Fauna** · Tema. En escritorio, el menú del modo en la misma línea,
-  con «Más» como `<details>`.
-- Barra inferior (< 1000 px), cuatro accesos por modo, 64 px + `safe-area`, fondo opaco; activo con icono
-  relleno, texto 700 y raya superior de 3 px:
-  - **Luz**: Hoy (`/luz`) · Noche (`/luz/noche`: esta noche, sitios para la noche, La Vía Láctea aquí, Sobre un
-    objeto) · Calendario · Más (Avisos, Lo habitual, Plan, Método, Fuentes).
-  - **Fauna**: Dónde ir (`/fauna`, lista con Hoy · Este finde · Este mes) · Mapa (`/fauna/carta`) · Calendario ·
-    Más (Hides, Rarezas, Normas, Qué veo aquí un día, Fuentes).
-- Sin barra en la portada ni en `/buscar`, `/plan` y `/fuentes`.
+## Navegación (spec 031a, decisión 0036)
+Una sola navegación en todas las páginas; el menú hace de conmutador (no hay control Luz/Fauna aparte).
+- Cabecera de 56 px, una línea: logo · **Luz · Noche · Fauna · Más ▾** (escritorio) · **⌖ Cerca de mí** (botón con borde,
+  44 px; con ubicación guardada dice «Cerca de ti» y su menú tiene «Ver lo cercano», «Actualizar», «Elegir provincia» y
+  «Olvidar ubicación») · «Ir a un sitio» (campo a ≥ 1280 px, lupa que abre el campo por debajo) · Tema. «Más» es un
+  `<details>` con la misma lista que `/mas`. Menú: 1 rem, peso 500, hueco 24 px, activo con raya de 2 px.
+- Barra inferior (< 1000 px), **cinco accesos en todas las páginas**, portada incluida: Inicio · Luz · Noche · Fauna ·
+  Más. 13 px (0,8125 rem), 64 px en total (relleno de 6 px + enlace de 52) + `safe-area`, fondo opaco; activo con texto 700 y raya superior de 3 px.
+- Segunda capa: **pestañas** (`ui/Pestanas.tsx`, clase `.subpestanas`, 44 px, desplazables) bajo la cabecera, en el path:
+  Luz = Hoy · Calendario · Lo habitual; Noche = Vía Láctea · Esta noche · Sobre un objeto; Fauna = Dónde ir · Por especie
+  · Calendario. **Migas** (`ui/Migas.tsx`) en todo lo que no es entrada de pestaña (fichas, Más, `/sitios`): «Luz › Hoy ›
+  <spot>», con la página actual sin enlace.
+- «Más» común en `/mas` (Luz · Fauna · General); `/luz/mas` y `/fauna/mas` redirigen (308).
+- **Línea de zona** (`.linea-zona`) encima de cada lista afectada, en `aria-live`: «⌖ Cerca de ti · … · ordenado por
+  cercanía» o «En toda España · ⌖ Cerca de mí». En Luz, con las pastillas «Por cercanía | Por nota» (`aria-pressed`) y el
+  selector de distancia (25 · 50 · 100 km).
+- Sin JavaScript, «Cerca de mí» es un enlace a `/zona?volver=…` (provincia o comunidad).
 - Las secciones van en el **path**, no en la query: la navegación solo usa `usePathname` y sale sin JS.
 - Noche es una sección de Luz, no un modo (0032).
 

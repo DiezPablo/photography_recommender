@@ -2,7 +2,7 @@
 // con JavaScript, además, «Cerca de mí». Lo usan la portada y la página de resultados.
 import { comunidades, diasPrevision } from "@/features/consulta/resultados";
 import { type Consulta, MOMENTOS, RADIOS } from "@/features/consulta/consulta";
-import CercaDeMi from "@/features/consulta/CercaDeMi";
+import { CercaEnFormulario } from "@/ui/CercaDeMi";
 import { MESES } from "@/lib/fechas";
 
 export default function FormularioConsulta({ c }: { c?: Consulta }) {
@@ -78,7 +78,7 @@ export default function FormularioConsulta({ c }: { c?: Consulta }) {
         <button type="submit" className="boton boton-principal">
           Buscar
         </button>
-        {!conPunto && <CercaDeMi />}
+        {!conPunto && <CercaEnFormulario />}
       </p>
     </form>
   );

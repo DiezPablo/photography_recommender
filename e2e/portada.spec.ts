@@ -27,13 +27,12 @@ test("con la cookie rasante_ccaa el plan es de esa comunidad", async ({ browser,
   await page.goto("/");
   const tarjeta = page.locator(".inicio-luz .tarjeta-plan");
   test.skip((await tarjeta.count()) === 0, "sin previsión publicada");
-  const zona = page.locator(".inicio-luz .inicio-zona");
+  // la línea de zona va arriba, bajo el «¿Cuándo?» (spec 031a)
+  const zona = page.locator(".portada-cabecera .linea-zona");
+  await expect(zona).toContainText(/^En (Principado de )?Asturias/);
   // con spots de Asturias en la previsión, la fila es de ahí; si no los hay, lo dice
-  const texto = (await zona.innerText()).trim();
-  expect(texto).toMatch(/^En (Principado de )?Asturias|sin previsión en/);
-  if (/^En /.test(texto) && !texto.includes("toda España")) {
-    await expect(tarjeta.locator("small").first()).toContainText("Asturias");
-  }
+  if ((await page.locator(".inicio-luz .inicio-zona").innerText()).includes("Sin previsión")) return ctx.close();
+  await expect(tarjeta.locator("small").first()).toContainText("Asturias");
   await ctx.close();
 });
 
@@ -47,4 +46,31 @@ test("«Este finde» sin previsión dice lo habitual", async ({ page }) => {
   if (await page.getByText("El finde aún no entra en la previsión").count())
     await expect(habitual.first()).toBeVisible();
   else await expect(page.locator(".inicio-luz")).toBeVisible();
+});
+
+test("«Ir directo»: seis accesos y la línea de zona arriba, sin «Elige tu zona» al final", async ({ page }) => {
+  await page.goto("/");
+  const directo = page.getByRole("navigation", { name: "Ir directo" });
+  await expect(directo.locator("a")).toHaveText([
+    "Atardecer y amanecer",
+    "La Vía Láctea desde un punto",
+    "Sobre un objeto",
+    "Fauna cerca",
+    "Calendario de luz",
+    "Berrea, grullas…",
+  ]);
+  await expect(page.locator(".portada-cabecera .linea-zona")).toContainText("En toda España");
+  await expect(page.getByRole("heading", { name: "Elige tu zona" })).toHaveCount(0);
+});
+
+test("con la cookie rasante_cerca (1 decimal) la portada va por cercanía", async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  await ctx.addCookies([{ name: "rasante_cerca", value: "41.5,-5.7", url: baseURL! }]);
+  const page = await ctx.newPage();
+  await page.goto("/");
+  await expect(page.locator(".portada-cabecera .linea-zona")).toContainText(
+    "Cerca de ti · lo mejor a menos de 100 km · ordenado por cercanía",
+  );
+  await expect(page.locator(".inicio-fauna")).toContainText("Fauna · cerca de ti");
+  await ctx.close();
 });

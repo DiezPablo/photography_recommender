@@ -12,6 +12,7 @@ import CalendarioPorGrupo from "@/features/fauna/CalendarioPorGrupo";
 import FenomenosEspana from "@/features/fauna/FenomenosEspana";
 import ListaRarezas from "@/features/fauna/ListaRarezas";
 import GuardarSinConexion from "@/ui/GuardarSinConexion";
+import Migas from "@/ui/Migas";
 import TarjetaHide from "@/features/fauna/TarjetaHide";
 import { hidesCerca } from "@/features/fauna/hides";
 import MareasFauna from "@/features/fauna/MareasFauna";
@@ -95,12 +96,9 @@ export default async function PaginaLugar({ params }: Props) {
       : null;
   return (
     <main className="calendario espana">
+      <Migas items={[{ texto: "Fauna", href: "/fauna" }, { texto: "Dónde ir", href: "/fauna" }, { texto: l.n }]} />
       <VeredictoFauna
-        rotulo={
-          <>
-            <Link href="/fauna">Fauna</Link> · {l.t}
-          </>
-        }
+        rotulo={<>{l.t}</>}
         nombre={l.n}
         peldano={peldano}
         kicker={`Ahora · ${MESES[mesHoy]}`}

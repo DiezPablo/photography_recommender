@@ -2,7 +2,7 @@
 // funciona sin JavaScript; con JavaScript, además, «Cerca de mí».
 import { comunidades } from "@/features/consulta/resultados";
 import { RADIOS } from "@/features/consulta/consulta";
-import CercaDeMi from "@/features/consulta/CercaDeMi";
+import { CercaEnFormulario } from "@/ui/CercaDeMi";
 import { etiquetaDia, fechaMadrid } from "@/features/spots/modelo";
 import { DIAS_PLAN, type Plan } from "@/features/plan/plan";
 import { MESES } from "@/lib/fechas";
@@ -80,7 +80,7 @@ export default function FormularioPlan({ p }: { p?: Plan }) {
         <button type="submit" className="boton boton-principal">
           Hacer el plan
         </button>
-        {!conPunto && <CercaDeMi />}
+        {!conPunto && <CercaEnFormulario />}
       </p>
     </form>
   );

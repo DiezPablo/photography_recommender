@@ -71,11 +71,11 @@ test("carta: el explorador antiguo lleva a la carta con la especie y el mes", as
   await expect(page).toHaveURL(/\/fauna\/carta\?especie=2474950&mes=noviembre/);
 });
 
-test("carta: los enlaces antiguos con lat y lon siguen abriendo «Cerca de mí»", async ({ page }) => {
+test("carta: los enlaces antiguos con lat y lon siguen abriendo «Qué veo aquí un día»", async ({ page }) => {
   await page.goto("/fauna?lat=40.420&lon=-3.700&radio=10&fecha=2026-11-08");
   await expect(page).toHaveURL(/\/fauna\/aqui\?lat=40.420&lon=-3.700/);
   await expect(page.locator(".carta")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cerca de mí");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qué veo aquí un día");
 });
 
 test("la carta vive en /fauna/carta; los enlaces antiguos (portada con parámetros, /espana) redirigen", async ({
@@ -84,10 +84,12 @@ test("la carta vive en /fauna/carta; los enlaces antiguos (portada con parámetr
   await page.goto("/fauna?mes=marzo");
   await expect(page).toHaveURL(/\/fauna\/carta\?mes=marzo$/);
   await expect(page.locator(".carta")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Modo" }).getByRole("link", { name: "Fauna" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(
+    page
+      .locator(".barra-inferior a, .menu > a")
+      .filter({ hasText: /^Fauna$/ })
+      .locator("visible=true"),
+  ).toHaveAttribute("aria-current", "page");
   // un enlace antiguo a la portada de safaris (retirados) se queda en la portada: sus parámetros se ignoran
   await page.goto("/?ver=5219404");
   await expect(page).toHaveURL(/\/\?ver=5219404$/);
