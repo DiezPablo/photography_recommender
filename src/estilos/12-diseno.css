@@ -1421,11 +1421,13 @@ html[data-mes="12"] [data-m="12"] {
 .barra-inferior a {
   font: 500 0.8125rem/1.2 var(--f-cuerpo);
   white-space: nowrap;
-  min-height: 64px;
+  min-height: 52px; /* la barra mide 64 px en total con su relleno de 6 px */
 }
+/* En el móvil, la foto de la fila 01 es más baja: la pestaña de la entrada (spec 031a) ocupa 44 px y la fila 01 tiene que
+   seguir cabiendo en la primera pantalla (030f) */
 @media (max-width: 999px) {
-  body {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  .foto-portada img {
+    max-height: 160px;
   }
 }
 

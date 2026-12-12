@@ -25,7 +25,7 @@ Una sola navegación en todas las páginas; el menú hace de conmutador (no hay 
   «Olvidar ubicación») · «Ir a un sitio» (campo a ≥ 1280 px, lupa que abre el campo por debajo) · Tema. «Más» es un
   `<details>` con la misma lista que `/mas`. Menú: 1 rem, peso 500, hueco 24 px, activo con raya de 2 px.
 - Barra inferior (< 1000 px), **cinco accesos en todas las páginas**, portada incluida: Inicio · Luz · Noche · Fauna ·
-  Más. 13 px (0,8125 rem), 64 px + `safe-area`, fondo opaco; activo con texto 700 y raya superior de 3 px.
+  Más. 13 px (0,8125 rem), 64 px en total (relleno de 6 px + enlace de 52) + `safe-area`, fondo opaco; activo con texto 700 y raya superior de 3 px.
 - Segunda capa: **pestañas** (`ui/Pestanas.tsx`, clase `.subpestanas`, 44 px, desplazables) bajo la cabecera, en el path:
   Luz = Hoy · Calendario · Lo habitual; Noche = Vía Láctea · Esta noche · Sobre un objeto; Fauna = Dónde ir · Por especie
   · Calendario. **Migas** (`ui/Migas.tsx`) en todo lo que no es entrada de pestaña (fichas, Más, `/sitios`): «Luz › Hoy ›
