@@ -233,10 +233,47 @@ def test_unir_quita_la_marca_si_el_sitio_ya_no_esta():
     assert ids(r)["Mirador"]["noche"] is False
 
 
-def test_unir_sin_marca_de_noche_no_se_anade_en_028a():
+def test_unir_sin_marca_de_noche_no_se_anade_si_no_se_pide_paisaje():
+    spots = {"type": "FeatureCollection", "features": [feat("Mirador", 40.4, -3.7)]}
+    r, _ = correr(spots, [sitio("Cascada", 40.5, -3.7, noche=False)], incluir_paisaje=False)
+    assert "Cascada" not in ids(r)
+
+
+def test_unir_paisaje_a_1_2_km_se_anade_sin_prevision_ni_noche():
+    spots = {"type": "FeatureCollection", "features": [feat("Mirador", 40.4, -3.7)]}
+    r, res = unir(
+        spots,
+        [sitio("Cascada", 40.4108, -3.7, noche=False)],
+        PROV,
+        perfil=lambda *_: {"elevacion": 900, "angulos": [0] * 180},
+        cielo=lambda *_: {"zona": "2a", "sqm": 21.9, "bortle": 3, "descripcion": "rural"},
+    )
+    p = ids(r)["Cascada"]
+    assert p["prevision"] is False and p["noche"] is False and res["añadidos"] == 1
+    assert ids(r)["Mirador"]["noche"] is False
+    from rasante.lugares.cli import construir
+
+    r["features"][0]["properties"] |= {"provincia": "Madrid", "ccaa": "Comunidad de Madrid"}
+    for f in r["features"]:
+        f["properties"] |= {"provincia": "Madrid", "ccaa": "Comunidad de Madrid"}
+    doc, _ = construir(r, None, None, [], PROV)
+    luz = next(x for x in doc["lugares"] if x["nombre"] == "Cascada")["luz"]
+    assert luz["prevision"] is False and luz["noche"] is False and "idoneidad" in luz and "nota_noche" not in luz
+
+
+def test_unir_paisaje_a_800_m_de_un_spot_no_se_anade():
+    spots = {"type": "FeatureCollection", "features": [feat("Mirador", 40.4, -3.7)]}
+    r, res = correr(spots, [sitio("Cascada", 40.4072, -3.7, noche=False)])
+    assert list(ids(r)) == ["Mirador"] and res["añadidos"] == 0 and ids(r)["Mirador"]["noche"] is False
+
+
+def test_planificar_no_recibe_sitios_de_paisaje(tmp_path):
     spots = {"type": "FeatureCollection", "features": [feat("Mirador", 40.4, -3.7)]}
     r, _ = correr(spots, [sitio("Cascada", 40.5, -3.7, noche=False)])
-    assert "Cascada" not in ids(r)
+    assert len(r["features"]) == 2
+    f = tmp_path / "spots.geojson"
+    f.write_text(json.dumps(r))
+    assert [s["nombre"] for s in cargar_spots(f, None)] == ["Mirador"]
 
 
 def test_planificar_no_recibe_sitios_sin_prevision(tmp_path):
@@ -304,3 +341,26 @@ def test_carpetas_de_los_mapas_reales_y_rutas_de_google():
 def test_los_mid_de_los_cuatro_mapas_estan_puestos():
     assert list(mapas.MAPAS) == ["colaborativo", "rbg", "processingraw", "nocturna"]
     assert all(mapas.MAPAS.values()) and mapas.MAPA_NOCTURNO == "nocturna"
+
+
+def test_unir_con_paisaje_no_hace_ninguna_peticion_a_open_meteo(monkeypatch):
+    import requests
+
+    def sin_red(*a, **k):
+        raise AssertionError("petición de red inesperada")
+
+    monkeypatch.setattr(requests.Session, "request", sin_red)
+    spots = {"type": "FeatureCollection", "features": [feat("Mirador", 40.4, -3.7)]}
+    r, res = correr(spots, [sitio(f"Sitio {i}", 40.5 + i * 0.02, -3.7, noche=False) for i in range(5)])
+    assert res["añadidos"] == 5
+    assert [s["nombre"] for s in cargar_spots_de(r)] == ["Mirador"]
+
+
+def cargar_spots_de(r):
+    import tempfile
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "spots.geojson"
+        f.write_text(json.dumps(r))
+        return cargar_spots(f, None)

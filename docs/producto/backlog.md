@@ -38,7 +38,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   - [x] 028c — Nota fija de noche (cielo + sur + acceso), «Noche en este sitio» con enlace a `/luz/via-lactea` y «Sitios para la noche» en `/luz/dia/<d>/astro`
   - [x] 028d — Aviso de espacio protegido en los sitios nocturnos
   - [x] 028b — Generador nocturno en Actions (OSM + Wikidata, Bortle ≤ 4, sur ≤ 10°, aparcamiento ≤ 2 km, Commons nocturno; 6 por provincia, 300 en total)
-  - [ ] 028e — Sitios de paisaje de los mapas sin previsión («lo habitual», sin enlace «para las nubes») y ensayo sin publicar de su entrada en los 1 500
+  - [x] 028e — Sitios de paisaje de los mapas sin previsión («lo habitual», sin enlace «para las nubes») y ensayo sin publicar de su entrada en los 1 500
 - [ ] 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches, sin previsión (`docs/specs/029-via-lactea-aqui.md`, decisión 0031), en dos PR:
   - [x] 029a — Rejilla de contaminación lumínica en el pipeline, sin publicar hasta resolver la licencia (pregunta 1)
   - [x] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche (diseño: pendiente de `diseno`)

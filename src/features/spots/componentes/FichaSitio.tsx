@@ -1,12 +1,13 @@
 // Ficha de un sitio sin previsión (specs 028a y 030h), con el orden de la ficha de spot: veredicto (sin cifra), cómo se
-// llega, el cielo y el mapa. Sin «Otros días», sin «Previsión día a día» y sin «Lo habitual»: ni meteo ni
-// climatología, y ningún enlace a otro spot para ver las nubes.
-// Un sitio con marca de noche (028c) lleva «Noche en este sitio» en lugar de «El cielo aquí».
+// llega, el cielo y el mapa. Sin «Otros días», sin «Previsión día a día» y ningún enlace a otro spot para ver las nubes.
+// Un sitio con marca de noche (028c) lleva «Noche en este sitio» y ni meteo ni climatología; uno de paisaje (028e)
+// lleva «El cielo aquí» y «Lo habitual» por mes.
 import Link from "next/link";
 import AccesoSpot from "@/features/spots/componentes/AccesoSpot";
 import NocheEnSitio from "@/features/spots/componentes/NocheEnSitio";
 import { notaNocheDe } from "@/features/lugares/datos";
 import NocheAqui from "@/features/spots/componentes/NocheAqui";
+import LoHabitualSitio from "@/features/spots/componentes/LoHabitualSitio";
 import Veredicto from "@/ui/Veredicto";
 import { cargarEventos, starlightDe } from "@/features/eventos/datos";
 import MapaSpot from "@/features/spots/componentes/MapaSpot";
@@ -62,7 +63,10 @@ export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
               starlight={starlight}
             />
           ) : (
-            <NocheAqui titulo="El cielo aquí" cielo={sitio.contaminacion} starlight={starlight} />
+            <>
+              <NocheAqui titulo="El cielo aquí" cielo={sitio.contaminacion} starlight={starlight} />
+              <LoHabitualSitio id={sitio.id} lat={sitio.lat} lon={sitio.lon} />
+            </>
           )}
         </div>
         <aside className="ficha-lateral" aria-label="Mapa">

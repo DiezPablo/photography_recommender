@@ -21,6 +21,10 @@ on:
       minutos:
         description: "Tiempo máximo para consultar Commons (min)"
         default: "150"
+      ensayo_mapas:
+        description: "Solo el ensayo sin publicar de los sitios de paisaje de los mapas (spec 028e): no publica nada"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -57,17 +61,36 @@ jobs:
           restore-keys: descubrir-
 
       - name: Buscar spots
+        if: ${{ !inputs.ensayo_mapas }}
         run: |
           python -m rasante spots --salida salida \
             --total "${{ inputs.total || '1500' }}" \
             --por-provincia "${{ inputs.por_provincia || '20' }}" \
             --minutos "${{ inputs.minutos || '150' }}"
 
+      # Ensayo de A (spec 028e): repite la selección con los sitios de paisaje de los mapas y deja el informe como
+      # artefacto (`datos` lo sube a docs/datos/ en un PR). No toca spots.geojson ni publica nada.
+      - name: Ensayo de los sitios de paisaje
+        if: ${{ inputs.ensayo_mapas }}
+        run: |
+          python -m rasante spots --ensayo-mapas --informe salida/ensayo \
+            --total "${{ inputs.total || '1500' }}" \
+            --por-provincia "${{ inputs.por_provincia || '20' }}" \
+            --minutos "${{ inputs.minutos || '150' }}"
+      - uses: actions/upload-artifact@v7
+        if: ${{ inputs.ensayo_mapas }}
+        with:
+          name: ensayo-mapas
+          path: salida/ensayo/ensayo-mapas-*.md
+          retention-days: 30
+
       # sin la popularidad completa, aquí se para: la caché queda guardada y la siguiente ejecución sigue
       - name: ¿Catálogo completo?
         id: completo
         run: |
-          if [ -f salida/INCOMPLETO ]; then
+          if [ "${{ inputs.ensayo_mapas }}" = "true" ]; then
+            echo "si=false" >> "$GITHUB_OUTPUT"
+          elif [ -f salida/INCOMPLETO ]; then
             echo "Popularidad contada en el $(cat salida/INCOMPLETO): se rellena la caché, no se publica"
             echo "si=false" >> "$GITHUB_OUTPUT"
           else
@@ -93,6 +116,7 @@ jobs:
         run: python -m rasante dron --spots salida/spots.geojson --salida salida/dron.json
 
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.ensayo_mapas }}
         with:
           name: spots
           path: salida/spots.*

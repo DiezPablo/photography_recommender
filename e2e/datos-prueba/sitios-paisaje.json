@@ -1,0 +1,54 @@
+[
+  {
+    "feature": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-3.9, 40.7]
+      },
+      "properties": {
+        "id": "prueba-paisaje-01",
+        "nombre": "Cumbre de la Peña",
+        "tipo_osm": "cumbre",
+        "provincia": "Madrid",
+        "ccaa": "Comunidad de Madrid",
+        "origen": "mapas",
+        "prevision": false,
+        "noche": false,
+        "direccion_vista": null,
+        "contaminacion": {
+          "zona": "3a",
+          "sqm": 21.0,
+          "bortle": 3,
+          "descripcion": "rural"
+        }
+      }
+    },
+    "lugar": {
+      "id": "prueba-paisaje-01",
+      "catalogo": "luz",
+      "nombre": "Cumbre de la Peña",
+      "tipo": "cumbre",
+      "lat": 40.7,
+      "lon": -3.9,
+      "provincia": "Madrid",
+      "cerca": [],
+      "luz": {
+        "cielo_mag": 21.0,
+        "bortle": 3,
+        "prevision": false,
+        "noche": false,
+        "idoneidad": {
+          "amanecer": [10, 10, 9, 8, 8, 7, 7, 8, 9, 10, 10, 10],
+          "atardecer": [10, 10, 10, 10, 9, 9, 9, 10, 10, 10, 10, 10],
+          "noche": 6,
+          "relieve": {
+            "amanecer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "atardecer": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            "sur": 3
+          }
+        }
+      }
+    }
+  }
+]

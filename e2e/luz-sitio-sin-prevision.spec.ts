@@ -19,7 +19,7 @@ test("/fuentes: línea genérica de los mapas, sin nombres de mapas ni autores",
   for (const prohibido of ["my maps", "processingraw", "rbg", "escuela"]) expect(texto).not.toContain(prohibido);
 });
 
-test("la ficha de un sitio sin previsión responde 200, sin «Lo habitual» ni previsión", async ({ page }) => {
+test("la ficha de un sitio sin previsión responde 200, sin previsión", async ({ page }) => {
   // el servidor de pruebas (playwright.config.ts) trata como sitio sin previsión un spot que tiene ficha de
   // descubrimiento: así la prueba corre siempre, haya o no sitios añadidos en los datos publicados
   const id = idSinPrevision();
@@ -32,5 +32,5 @@ test("la ficha de un sitio sin previsión responde 200, sin «Lo habitual» ni p
   await expect(page.locator(".veredicto-vacio")).toContainText("Sin previsión");
   await expect(page.getByRole("heading", { name: "Mapa" })).toBeVisible();
   const texto = await page.locator("main").innerText();
-  for (const ausente of ["Lo habitual", "Previsión día a día", "Para las nubes"]) expect(texto).not.toContain(ausente);
+  for (const ausente of ["Previsión día a día", "Para las nubes"]) expect(texto).not.toContain(ausente);
 });

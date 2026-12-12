@@ -1,8 +1,17 @@
 // Qué esperar cada mes: una fila por serie y doce celdas teñidas según la frecuencia. Sin JavaScript.
 import { INICIALES, MESES } from "@/features/eventos/modelo";
-import { NOMBRE_CORTO_SERIE, NOMBRE_SERIE, type PuntoClima, SERIES } from "@/features/clima/modelo";
+import { NOMBRE_CORTO_SERIE, NOMBRE_SERIE, type PuntoClima, SERIES, type SerieClima } from "@/features/clima/modelo";
 
-export default function TablaClima({ punto, mesActual }: { punto: PuntoClima; mesActual?: number }) {
+export default function TablaClima({
+  punto,
+  mesActual,
+  series = SERIES,
+}: {
+  punto: PuntoClima;
+  mesActual?: number;
+  /** las filas que se enseñan (por defecto, las cuatro) */
+  series?: SerieClima[];
+}) {
   return (
     <div className="tabla-desplaza">
       <table className="tabla-clima">
@@ -19,7 +28,7 @@ export default function TablaClima({ punto, mesActual }: { punto: PuntoClima; me
           </tr>
         </thead>
         <tbody>
-          {SERIES.map((s) => {
+          {series.map((s) => {
             const max = Math.max(1, ...punto[s].map((v) => v ?? 0));
             return (
               <tr key={s} className={`serie-${s}`}>

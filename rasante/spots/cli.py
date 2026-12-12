@@ -41,11 +41,44 @@ from rasante.terreno import horizonte
 from . import candidatos
 from .candidatos import candidatos_osm, candidatos_wikidata, fusionar
 from .commons import fotos_cerca, galeria
+from .ensayo import EXTRA_MAPAS, candidatos_de_sitios, ensayar, escribir_informe, puntuacion_sitio
 from .nombres import limpiar_nombre, nombre_valido
 from .seleccion import PESO_TIPO, URBANO, ajuste_cielo, entero, seleccionar
 
 # Fracción de candidatos con la popularidad de Commons contada para que el catálogo se pueda publicar
 MIN_CONTADOS = 0.98
+
+
+def _ensayo_mapas(cand: pd.DataFrame, prov: Provincias, args) -> None:
+    """Spec 028e: ensaya la selección con los sitios de paisaje de los mapas. Solo escribe el informe."""
+    from datetime import date
+
+    from rasante.sitios import mapas
+
+    sitios = []
+    for s in mapas.leer_csv(mapas.CSV):
+        info = prov.de(s["lat"], s["lon"])
+        if s["noche"] or not info:
+            continue
+        try:
+            n = len(fotos_cerca(s["lat"], s["lon"]))
+        except (RuntimeError, requests.RequestException):
+            n = 0
+        cielo = ajuste_cielo(s["lat"], s["lon"])
+        sitios.append(
+            {
+                **s,
+                "provincia": info["provincia"],
+                "ccaa": ccaa_de(info["provincia"], info["ccaa"]),
+                "cielo": cielo,
+                "puntuacion": puntuacion_sitio(n, s["tipo"], cielo),
+            }
+        )
+    nuevos = candidatos_de_sitios(sitios, cand)
+    print(f"[3/3] Ensayo con {len(nuevos)} sitios de paisaje (extras {EXTRA_MAPAS})…", flush=True)
+    r = ensayar(cand, nuevos, args.total, args.por_provincia)
+    ruta = escribir_informe(r, Path(args.informe), date.today())
+    print(f"Informe → {ruta} (no se ha escrito nada publicado)")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -57,6 +90,12 @@ def main(argv: list[str] | None = None) -> None:
     a.add_argument("--por-provincia", type=int, default=20)
     a.add_argument("--minutos", type=float, default=300, help="corta las peticiones a Commons pasado este tiempo")
     a.add_argument("--bbox", help="solo esta caja min_lon,min_lat,max_lon,max_lat (pruebas)")
+    a.add_argument(
+        "--ensayo-mapas",
+        action="store_true",
+        help="ensayo sin publicar (spec 028e): escribe docs/datos/ensayo-mapas-AAAA-MM-DD.md y no toca spots.geojson",
+    )
+    a.add_argument("--informe", default="docs/datos", help="carpeta del informe de --ensayo-mapas")
     args = a.parse_args(argv)
     caja = tuple(float(v) for v in args.bbox.split(",")) if args.bbox else None
     if caja:
@@ -121,6 +160,10 @@ def main(argv: list[str] | None = None) -> None:
         f"provincia; {urbano:.0f} % con cielo urbano)",
         flush=True,
     )
+
+    if args.ensayo_mapas:
+        _ensayo_mapas(cand, prov, args)
+        return
 
     # Un catálogo con la popularidad a medias es peor que el publicado: se para aquí (sin galerías ni terreno, que
     # pedirían a Commons lo que falta sin límite de tiempo) y el workflow no publica. La caché guarda lo contado y la
