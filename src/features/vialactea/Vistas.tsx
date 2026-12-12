@@ -1,36 +1,27 @@
 // Las piezas de /luz/via-lactea (spec 029b), en servidor: titular con motivos, ventanas, calendario y detalle de noche.
 import Link from "next/link";
-import { rumboTexto } from "@/features/alinear/calculo";
 import type { OscuroCerca } from "@/features/vialactea/oscuro";
-import type { Nivel, Valoracion } from "@/features/vialactea/cielo";
+import type { Valoracion } from "@/features/vialactea/cielo";
 import { urlVia } from "@/features/vialactea/consulta";
-import type { DetalleNoche, Hito } from "@/features/vialactea/noches";
-import {
-  type MesCalendario,
-  bloquesSinNoches,
-  fraseNubes,
-  fraseVentana,
-  type Ventana,
-} from "@/features/vialactea/resumen";
+import type { DetalleNoche } from "@/features/vialactea/noches";
+import { rumboPalabras, type Resumen } from "@/features/vialactea/respuesta";
+import { type MesCalendario, bloquesSinNoches, fraseNubes, hora10 } from "@/features/vialactea/resumen";
+import { MESES } from "@/lib/fechas";
 import { escalaCielo } from "@/features/escala";
 import type { Estado, FilaPorQue } from "@/features/spots/ficha";
 import { TEXTO_ESTADO } from "@/features/spots/ficha";
 import ListaPorQue from "@/features/spots/componentes/PorQue";
 import CalendarioNoches, { type MesNoches } from "@/ui/CalendarioNoches";
 import Escala from "@/ui/Escala";
-import { IconoAmanecer, IconoAtardecer, IconoLuna, IconoTodo } from "@/ui/Iconos";
+import { IconoLuna } from "@/ui/Iconos";
 
 type Punto = { lat: number; lon: number; spot?: string };
 const hhmm = (t: Date, tz: string) =>
   t.toLocaleTimeString("es-ES", { hour: "numeric", minute: "2-digit", timeZone: tz });
-const fechaLarga = (f: string) =>
-  new Date(`${f}T12:00:00Z`).toLocaleDateString("es-ES", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+const SEMANA = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+/** «dom 7 mar» */
+const diaCorto = (f: string) =>
+  `${SEMANA[new Date(`${f}T12:00:00Z`).getUTCDay()]} ${Number(f.slice(8))} ${MESES[Number(f.slice(5, 7)) - 1].slice(0, 3)}`;
 
 export function OscuroCercaLinea({ o }: { o: OscuroCerca }) {
   return (
@@ -79,43 +70,6 @@ export function Titular({ v, oscuro, nivelTexto }: { v: Valoracion; oscuro: Oscu
   );
 }
 
-export function Ventanas({
-  ventanas,
-  nivel,
-  tz,
-  p,
-  oscuro,
-}: {
-  ventanas: Ventana[];
-  nivel: Nivel | null;
-  tz: string;
-  p: Punto;
-  oscuro: OscuroCerca | null;
-}) {
-  return (
-    <section className="dia-plan" aria-labelledby="via-ventanas">
-      <h2 id="via-ventanas">Mejores ventanas</h2>
-      {ventanas.length ? (
-        <ol className="lista-cerca-catalogo resultados">
-          {ventanas.map((v) => (
-            <li key={v.inicio} className="item-plan">
-              <b className="que-plan">{v.noches} noches</b>
-              <span>
-                <Link href={urlVia({ ...p, noche: v.centro.fecha })}>{fraseVentana(v, nivel, tz)}</Link>
-              </span>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <>
-          <p className="vacio">En los próximos doce meses no hay noches buenas desde aquí.</p>
-          {oscuro && <OscuroCercaLinea o={oscuro} />}
-        </>
-      )}
-    </section>
-  );
-}
-
 const TEXTO_CLASE = { buena: "noche buena", corta: "noche corta", nada: "sin noche útil" } as const;
 const ESTADO = { verde: "buena", amarillo: "corta", gris: "nada" } as const;
 
@@ -124,11 +78,13 @@ export function Calendario({
   nubes,
   p,
   hoy,
+  marcada,
 }: {
   meses: MesCalendario[];
   nubes: (number | null)[] | null;
   p: Punto;
   hoy: string;
+  marcada?: string;
 }) {
   const datos: MesNoches[] = meses.map((m) => ({
     mes: m.mes,
@@ -142,70 +98,116 @@ export function Calendario({
       href: urlVia({ ...p, noche: d.noche.fecha }),
     })),
   }));
-  return <CalendarioNoches meses={datos} hoy={hoy} avisos={bloquesSinNoches(meses)} />;
+  return <CalendarioNoches meses={datos} hoy={hoy} marcada={marcada} avisos={bloquesSinNoches(meses)} />;
 }
 
-const grados = (h: Hito) => `${Math.round(h.alt)}° de altura, mirando al ${rumboTexto(h.az)}, ${Math.round(h.az)}°`;
+/** El pie de la respuesta: la luna y la noche cerrada de la noche mostrada, y las nubes del mes. */
+export function PieRespuesta({ d, tz, nube }: { d: DetalleNoche; tz: string; nube: string | null }) {
+  return (
+    <ul className="via-motivos via-pie">
+      <li>
+        <IconoLuna size={16} /> Luna: {d.luna}.
+      </li>
+      <li>
+        {d.cerrada
+          ? `Noche cerrada de ${hhmm(d.cerrada.ini, tz)} a ${hhmm(d.cerrada.fin, tz)}.`
+          : "Esa noche no llega a cerrarse del todo (el sol no baja de 18° bajo el horizonte)."}
+      </li>
+      {nube && <li>{nube}.</li>}
+    </ul>
+  );
+}
 
-export function Detalle({
-  d,
-  tz,
+/** Elegir otra noche: fecha con «Ver esa noche» (formulario GET, sin JavaScript) y la anterior y la siguiente. */
+export function SelectorNoche({
   p,
+  fecha,
   anterior,
   siguiente,
-  nube,
+  pedida,
+  hoy,
 }: {
-  d: DetalleNoche;
-  tz: string;
   p: Punto;
+  fecha: string;
   anterior: string;
   siguiente: string;
-  nube: string | null;
+  pedida: boolean;
+  /** la noche en curso: no se ofrece «anterior» más atrás */
+  hoy: string;
 }) {
   return (
-    <section className="dia-plan" aria-labelledby="via-noche">
-      <h2 id="via-noche">Noche del {fechaLarga(d.fecha)}</h2>
-      <ul className="via-motivos">
-        <li>
-          {d.cerrada
-            ? `Noche cerrada de ${hhmm(d.cerrada.ini, tz)} a ${hhmm(d.cerrada.fin, tz)}.`
-            : "Esta noche no llega a cerrarse del todo (el sol no baja de 18° bajo el horizonte)."}
-        </li>
-        {d.aparece && d.maximo && d.deja ? (
-          <>
-            <li>
-              <IconoAmanecer size={16} /> Aparece el núcleo a las {hhmm(d.aparece.t, tz)}: {grados(d.aparece)}.
-            </li>
-            <li>
-              <IconoTodo size={16} /> Más alto a las {hhmm(d.maximo.t, tz)}: {grados(d.maximo)}.
-            </li>
-            <li>
-              <IconoAtardecer size={16} /> Deja de servir a las {hhmm(d.deja.t, tz)} (
-              {d.deja.motivo === "amanece" ? "amanece" : "se oculta"}): {grados(d.deja)}.
-            </li>
-          </>
-        ) : (
-          <li>El núcleo no sale por encima de 10° (o del relieve) esa noche.</li>
-        )}
-        <li>
-          <IconoLuna size={16} /> La luna {d.luna}.
-        </li>
-        <li>
-          {d.noche.tramos.length
-            ? `Horas útiles: ${d.noche.tramos.map((t) => `de ${hhmm(t.ini, tz)} a ${hhmm(t.fin, tz)}`).join(" y ")} (${d.noche.minutos} min).`
-            : "No hay horas útiles: o hay luna, o el núcleo está bajo."}
-        </li>
-        {nube && <li>{nube}.</li>}
-      </ul>
+    <div className="via-selector-noche">
+      <form action="/luz/via-lactea" method="get" className="via-fecha">
+        <input type="hidden" name="punto" value={`${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`} />
+        {p.spot && <input type="hidden" name="spot" value={p.spot} />}
+        <label>
+          <span>Otra noche</span>
+          <input type="date" name="noche" defaultValue={fecha} required />
+        </label>
+        <button type="submit" className="boton">
+          Ver esa noche
+        </button>
+      </form>
       <p className="via-navegacion">
-        <Link href={urlVia({ ...p, noche: anterior })} rel="prev">
-          ← Noche anterior
-        </Link>
-        <Link href={urlVia(p)}>Todo el año</Link>
+        {anterior >= hoy && (
+          <Link href={urlVia({ ...p, noche: anterior })} rel="prev">
+            ‹ Noche anterior
+          </Link>
+        )}
+        {pedida && <Link href={urlVia(p)}>La próxima noche buena</Link>}
         <Link href={urlVia({ ...p, noche: siguiente })} rel="next">
-          Noche siguiente →
+          Noche siguiente ›
         </Link>
       </p>
+    </div>
+  );
+}
+
+/** Las siguientes noches buenas: día, ventana, rumbo y altura de lo mejor, y enlace a esa noche. */
+export function OtrasNoches({
+  filas,
+  tz,
+  p,
+  mas,
+  conMas,
+  noche,
+  corta,
+}: {
+  filas: Resumen[];
+  tz: string;
+  p: Punto;
+  mas: number;
+  conMas: boolean;
+  /** la noche pedida en la URL, para que «Ver más» no la pierda */
+  noche?: string;
+  corta: boolean;
+}) {
+  if (!filas.length) return null;
+  return (
+    <section className="dia-plan" aria-labelledby="via-otras">
+      <h2 id="via-otras">{corta ? "Otras noches con núcleo" : "Otras noches buenas"}</h2>
+      <ol className="via-otras">
+        {filas.map((r) => (
+          <li key={r.fecha}>
+            <Link href={urlVia({ ...p, noche: r.fecha })} className="via-fila">
+              <b>{diaCorto(r.fecha)}</b>
+              <span>
+                {hora10(r.tramo.ini, tz)}–{hora10(r.tramo.fin, tz)}
+              </span>
+              <span>
+                {rumboPalabras(r.mejor.az)} {Math.round(r.mejor.az)}°
+              </span>
+              <span>{Math.round(r.mejor.alt)}°</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      {conMas && (
+        <p className="via-mas">
+          <Link href={urlVia({ ...p, noche, mas: mas + 8 })}>Ver más noches</Link>
+        </p>
+      )}
     </section>
   );
 }

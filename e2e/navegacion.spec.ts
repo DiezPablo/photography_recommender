@@ -1,6 +1,7 @@
 // Navegación común (spec 031a, decisión 0036): cinco accesos en todas las páginas, con y sin JavaScript, pestañas,
 // migas, «Más» común y sin conmutador de modos.
 import { expect, test } from "@playwright/test";
+import { fijarMomentoLuz } from "./ayudas";
 
 const BARRA = ["Inicio", "Luz", "Noche", "Fauna", "Más"];
 
@@ -89,7 +90,8 @@ const DESTINOS: [string, string, string, string][] = [
   ["/luz/calendario", "Luz", "Lo habitual", "/luz/habitual"],
 ];
 for (const [desde, toque1, toque2, destino] of DESTINOS) {
-  test(`${destino} a dos toques como mucho desde ${desde}`, async ({ page }) => {
+  test(`${destino} a dos toques como mucho desde ${desde}`, async ({ page, context, baseURL }) => {
+    await fijarMomentoLuz(context, baseURL); // /luz no depende de la hora de la prueba
     await page.goto(desde);
     const menu = page
       .locator(".barra-inferior a, .menu > a, .menu summary")
