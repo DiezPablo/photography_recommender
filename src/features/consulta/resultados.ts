@@ -41,7 +41,7 @@ export function resolverCuando(c: Consulta): Cuando {
     return {
       d,
       mes: Number(fechas[d].slice(5, 7)) - 1,
-      texto: etiquetaDia(fechas[d], d).largo,
+      texto: etiquetaDia(fechas[d]).largo,
       prevision: true,
       fecha: fechas[d],
     };
@@ -109,5 +109,5 @@ export function comunidades(): string[] {
 
 /** Los días de la previsión, para el formulario. */
 export function diasPrevision(): { valor: string; texto: string }[] {
-  return (cargar().informe?.fechas ?? []).slice(2).map((f, i) => ({ valor: f, texto: etiquetaDia(f, i + 2).largo }));
+  return (cargar().informe?.fechas ?? []).slice(2).map((f) => ({ valor: f, texto: etiquetaDia(f).largo }));
 }

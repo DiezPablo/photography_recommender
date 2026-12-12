@@ -25,7 +25,7 @@ export default function TiraDias({ dias }: { dias: Dia[] }) {
         </thead>
         <tbody>
           {dias.map((d, i) => {
-            const et = etiquetaDia(d.fecha, i);
+            const et = etiquetaDia(d.fecha);
             return (
               <tr key={d.fecha}>
                 <th scope="row">

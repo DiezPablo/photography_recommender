@@ -16,8 +16,12 @@ Con --maximo N, además, no sigue si ese día (hora peninsular) ya hubo N ejecuc
 (programada, push o a mano): las previsiones gastan el cupo diario de Open-Meteo (spec 024, punto 6). Solo lo salta
 una ejecución a mano con FORZAR=true.
 
+Con --push-vencida H, un `push` (al fusionar un PR que toca el código) solo sigue si la última ejecución con éxito
+tiene H horas o más (o no hay ninguna): si no, no se lanza el trabajo, no se llama a Open-Meteo y la ejecución no
+cuenta para el tope. Sin la opción, un push siempre sigue (incidencia 12-12-2026, decisión 0035).
+
 Uso (en un paso de GitHub Actions, con GH_TOKEN):
-    python3 .github/scripts/toca.py luz_datos.yml "4-7,12-16" [--maximo 2] [--vencida 8] [--vencida-noche 16]
+    python3 .github/scripts/toca.py luz_datos.yml "4-7,12-16" [--maximo 2] [--vencida 8] [--vencida-noche 16] [--push-vencida 20]
 Escribe toca=true|false en $GITHUB_OUTPUT.
 """
 
@@ -89,6 +93,7 @@ def decidir(
     forzar: bool = False,
     vencida: float | None = None,
     vencida_noche: float | None = None,
+    push_vencida: float | None = None,
 ) -> tuple[bool, str]:
     """`hoy`: ejecuciones con éxito ese día en hora peninsular; `maximo`: tope diario (None, sin tope);
     `vencida`: horas desde la última buena a partir de las que se corre aunque no haya ventana (None, nunca);
@@ -97,6 +102,13 @@ def decidir(
         return True, "a mano y forzada: siempre"
     if maximo is not None and hoy >= maximo:
         return False, f"ya hubo {hoy} con éxito hoy (tope {maximo}, por el cupo de Open-Meteo)"
+    if evento == "push" and push_vencida is not None:
+        if ultima is None:
+            return True, "push y no hay ninguna ejecución buena reciente"
+        horas = (ahora - ultima).total_seconds() / 3600
+        if horas >= push_vencida:
+            return True, f"push y la última buena tiene {horas:.0f} h (límite {push_vencida:g} h)"
+        return False, f"push, pero la última buena tiene {horas:.0f} h (menos de {push_vencida:g} h): no se gasta cupo"
     if evento != "schedule":
         return True, f"evento {evento}: siempre"
     if vencida is not None:
@@ -121,6 +133,7 @@ def main() -> None:
     maximo = int(sys.argv[sys.argv.index("--maximo") + 1]) if "--maximo" in sys.argv else None
     vencida = float(sys.argv[sys.argv.index("--vencida") + 1]) if "--vencida" in sys.argv else None
     noche = float(sys.argv[sys.argv.index("--vencida-noche") + 1]) if "--vencida-noche" in sys.argv else None
+    push = float(sys.argv[sys.argv.index("--push-vencida") + 1]) if "--push-vencida" in sys.argv else None
     evento = os.environ.get("GITHUB_EVENT_NAME", "")
     forzar = os.environ.get("FORZAR", "").lower() == "true"
     ahora = datetime.now(MADRID)
@@ -128,7 +141,7 @@ def main() -> None:
     previas = buenas(workflow, desde=ahora - timedelta(hours=36))
     ultima = previas[0] if previas else None
     hoy = sum(1 for t in previas if t.astimezone(MADRID).date() == ahora.date())
-    toca, motivo = decidir(evento, ahora, ventanas(texto), ultima, hoy, maximo, forzar, vencida, noche)
+    toca, motivo = decidir(evento, ahora, ventanas(texto), ultima, hoy, maximo, forzar, vencida, noche, push)
     print(f"¿Toca? {'sí' if toca else 'no'}: {motivo}")
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a", encoding="utf-8") as f:
         f.write(f"toca={'true' if toca else 'false'}\n")

@@ -3,17 +3,18 @@
 import { comunidades } from "@/features/consulta/resultados";
 import { RADIOS } from "@/features/consulta/consulta";
 import CercaDeMi from "@/features/consulta/CercaDeMi";
-import { cargar, etiquetaDia } from "@/features/spots/datos";
+import { etiquetaDia, fechaMadrid } from "@/features/spots/modelo";
 import { DIAS_PLAN, type Plan } from "@/features/plan/plan";
 import { MESES } from "@/lib/fechas";
 
 /** Los próximos 21 días como primer día posible del plan (más allá de la previsión, con lo habitual). */
 function primerosDias(): { valor: string; texto: string }[] {
-  const hoy = cargar().informe?.fechas?.[0] ?? new Date().toISOString().slice(0, 10);
+  const hoy = fechaMadrid();
   const t0 = Date.parse(`${hoy}T12:00:00Z`);
   return Array.from({ length: 21 }, (_, i) => {
     const f = new Date(t0 + i * 86400000).toISOString().slice(0, 10);
-    return { valor: f, texto: i === 0 ? "Hoy" : i === 1 ? "Mañana" : etiquetaDia(f, 2).largo };
+    const e = etiquetaDia(f);
+    return { valor: f, texto: i <= 1 ? e.corto : e.largo };
   });
 }
 
