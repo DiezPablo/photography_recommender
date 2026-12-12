@@ -81,7 +81,6 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
   return (
     <main className="portada">
       <div className="columna">
-        {vieja && <Aviso tipo="atencion">{vieja}</Aviso>}
         <nav className="momentos" aria-label="Momento y día">
           <SelectorMomento d={d} filtro={filtro} ruta={rutaDia} />
           <Almanaque fechas={informe.fechas} mejores={mejores} d={d} filtro={filtro} ruta={rutaDia} />
@@ -94,6 +93,7 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
               ? "ningún spot excelente"
               : `${excelentes} ${excelentes === 1 ? "spot excelente" : "spots excelentes"}`}
           </p>
+          {vieja && <Aviso tipo="atencion">{vieja}</Aviso>}
           {fiab !== "alta" && <Aviso tipo="atencion">{AVISO_FIABILIDAD[fiab]}</Aviso>}
         </header>
         <AvisoAurora aurora={avisoAurora(cargarEventos()?.aurora, informe.fechas[0])} />

@@ -112,7 +112,7 @@ test("el ranking enlaza a la tarjeta de la ficha y sin JavaScript queda a la vis
   await page.goto("/luz/dia/1/atardecer");
   const fila = page.locator(".ranking .fila").first();
   await expect(fila).toHaveAttribute("href", /^\/luz\/spot\/[^#]+#d1-atardecer$/);
-  await fila.click();
+  await fila.click({ position: { x: 24, y: 24 } });
   await expect(page).toHaveURL(/#d1-atardecer$/);
   const tarjeta = page.locator("#d1-atardecer");
   await expect(tarjeta).toBeVisible();
