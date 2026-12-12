@@ -1432,14 +1432,14 @@ html[data-mes="12"] [data-m="12"] {
 /* Pestañas (segunda capa) y migas, bajo la cabecera */
 .subnav {
   max-width: var(--ancho);
-  margin: 0 auto;
+  margin: 0 auto -6px;
   padding: 0 20px;
 }
 .subpestanas {
   display: flex;
   gap: 8px;
   overflow-x: auto;
-  padding: 4px 0;
+  padding: 0;
   scrollbar-width: none;
 }
 .subpestanas a {
