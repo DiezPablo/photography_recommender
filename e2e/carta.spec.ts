@@ -56,8 +56,9 @@ test("carta: la capa de fauna se apaga y se enciende, y se elige una cuadrícula
   request,
 }) => {
   const grulla = await claveDe(request, "Grus grus");
-  test.skip(!grulla, "sin datos de España");
+  expect(grulla).toBeTruthy();
   await page.goto(`/fauna/carta?especie=${grulla}&mes=noviembre`);
+  await verMapa(page);
   await expect(page.locator("path.celda-fauna").first()).toBeAttached({ timeout: 15000 });
   const capa = page.getByLabel("Fauna (‰ de su grupo)");
   await capa.uncheck();
@@ -79,7 +80,7 @@ test("carta: una especie sensible (lince) sale a la misma resolución de siempre
   request,
 }) => {
   const lince = await claveDe(request, "Lynx pardinus");
-  test.skip(!lince, "sin datos de España");
+  expect(lince).toBeTruthy();
   const r = await request.get(`/fauna/especie-datos/${lince}?celdas=1&mes=0`);
   const { celdas } = (await r.json()) as { celdas: [string, number, number, number, number][] };
   for (const [codigo] of celdas) expect(codigo).toMatch(/^10kmE\d+N\d+$/);

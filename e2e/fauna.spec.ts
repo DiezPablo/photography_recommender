@@ -67,7 +67,7 @@ test("con JavaScript: «Cerca de mí» lleva a la lista de la ubicación y /faun
 test("con JavaScript: /fauna tiene el mapa común con los lugares numerados como la lista (031b)", async ({ page }) => {
   await page.goto("/fauna?cuando=mes");
   const filas = page.locator(".fila-lugar");
-  test.skip((await filas.count()) === 0, "sin lugares de fauna en los datos");
+  await expect(filas.first()).toBeVisible();
   await page.locator(".mapa-caja").scrollIntoViewIfNeeded();
   const mapa = page.locator(".mapa-caja[data-listo=si]");
   await expect(mapa).toBeVisible({ timeout: 15000 });
