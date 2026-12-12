@@ -1,6 +1,6 @@
 # 028 — El catálogo: sitios de los mapas de fotógrafos y un generador de sitios para nocturna
 
-Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar; 028a, 028b, 028c y 028d hechas
+Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar; 028a, 028b, 028c, 028d y 028e hechas (queda el ensayo en Actions y la auditoría)
 Modo: Luz (amanecer, atardecer y noche)
 Situación del fotógrafo: una tarde · un finde · un viaje (noches sin luna)
 
@@ -239,14 +239,14 @@ las nubes». Para saber cuándo se ve el núcleo desde el sitio, la ficha enlaza
   nocturno».
 
 028e
-- [ ] Test de `sitios unir`: un sitio de paisaje a 1,2 km de cualquier spot se añade con `prevision: false`,
+- [x] Test de `sitios unir`: un sitio de paisaje a 1,2 km de cualquier spot se añade con `prevision: false`,
   `noche: false` y `luz.idoneidad`; a 800 m de un spot, no se añade.
-- [ ] `planificar` sigue sin recibir ningún feature con `prevision: false` (el test de 028a con un sitio de paisaje).
+- [x] `planificar` sigue sin recibir ningún feature con `prevision: false` (el test de 028a con un sitio de paisaje).
   En el log de la primera previsión después de publicar, `resumen_bloques` no sube más de un 1 % (se anota en el PR).
-- [ ] e2e: la ficha de un sitio de paisaje sin previsión enseña «Lo habitual» por mes y no tiene «Hoy»,
+- [x] e2e: la ficha de un sitio de paisaje sin previsión enseña «Lo habitual» por mes y no tiene «Hoy»,
   «Previsión día a día» ni ningún enlace a otro spot con el texto «nubes» (aunque haya uno con previsión a 5 km en
   los datos de prueba). El ranking del día no cambia.
-- [ ] Test del ensayo: con candidatos sintéticos, `--ensayo-mapas` no escribe `spots.geojson`, el número de spots
+- [x] Test del ensayo: con candidatos sintéticos, `--ensayo-mapas` no escribe `spots.geojson`, el número de spots
   seleccionados sigue siendo el mismo y cada sitio de los mapas que entra saca exactamente un spot.
 - [ ] `docs/datos/ensayo-mapas-AAAA-MM-DD.md` en el PR de `datos`, con las cifras y listas de los tres valores del
   extra.

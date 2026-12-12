@@ -14,6 +14,9 @@ export interface SitioDePrueba {
 
 export function sitiosDePrueba(): SitioDePrueba[] {
   if (process.env.RASANTE_PRUEBA_NOCHE !== "1") return [];
-  const ruta = path.join(process.cwd(), "e2e", "datos-prueba", "sitios-noche.json");
-  return existsSync(ruta) ? (JSON.parse(readFileSync(ruta, "utf8")) as SitioDePrueba[]) : [];
+  // sitios de noche (028c) y sitios de paisaje sin previsión (028e)
+  return ["sitios-noche.json", "sitios-paisaje.json"].flatMap((nombre) => {
+    const ruta = path.join(process.cwd(), "e2e", "datos-prueba", nombre);
+    return existsSync(ruta) ? (JSON.parse(readFileSync(ruta, "utf8")) as SitioDePrueba[]) : [];
+  });
 }

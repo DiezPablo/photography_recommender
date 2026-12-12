@@ -18,7 +18,7 @@ const host = proxy ? ipLocal : "localhost";
 const base = process.env.BASE_URL ?? `http://${host}:3100`;
 // Segundo servidor (spec 028c): la build `npm run build:prueba`, con sitios de noche de prueba añadidos a los datos
 const basePrueba = `http://${host}:3101`;
-const NOCHE = /noche-sitios\.spec\.ts/;
+const NOCHE = /(noche|paisaje)-sitios\.spec\.ts/;
 
 // Para la E2E de la ficha de un sitio sin previsión: el servidor trata como sitio un spot del informe que tiene ficha
 // de descubrimiento (el último, el que menos pesa en los rankings). Sin datos, no se fuerza ninguno.

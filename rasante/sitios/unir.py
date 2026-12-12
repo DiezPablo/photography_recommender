@@ -114,14 +114,14 @@ def unir(
     spots: dict,
     sitios: list[dict],
     provincias: Provincias,
-    incluir_paisaje: bool = False,
+    incluir_paisaje: bool = True,
     generados: list[dict] | None = None,
     perfil: Callable[[float, float], dict | None] = _perfil,
     cielo: Callable[[float, float], dict | None] = _cielo,
 ) -> tuple[dict, dict[str, int]]:
     """spots.geojson con los sitios unidos, y un resumen {marcados, añadidos, descartados}.
 
-    En 028a solo se añaden los sitios con marca de noche (`incluir_paisaje=False`). Los `generados` (028b,
+    Desde 028e entran también los de paisaje, sin marca de noche (`incluir_paisaje=False` solo añade los nocturnos, como en 028a). Los `generados` (028b,
     `sitios_noche.json`) se suman a los de los mapas sin repetir: a menos de 300 m de uno de los mapas, gana este.
     """
     propios = [s for s in sitios if s["noche"] or incluir_paisaje]
