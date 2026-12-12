@@ -1,10 +1,11 @@
-import { devices, expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+import { medirPagina, PAGINAS } from "./util/medidor";
 
 // Spec 031d1: la fila del ranking sin texto apelotonado. Para cada fila visible de las listas que reutilizan la cifra:
 // la cifra no corta el nombre, nada se sale de la fila, el motivo ocupa 2 líneas como mucho y los números llevan la
-// misma letra que el nombre con cifras tabulares. 031d2 añade aquí el medidor general.
+// misma letra que el nombre con cifras tabulares. 031d2 añade abajo el medidor general (e2e/util/medidor.ts).
 
-const PAGINAS = [
+const LISTAS = [
   "/luz/dia/0/atardecer",
   "/luz/habitual/octubre/atardecer",
   "/buscar?q=cala",
@@ -71,7 +72,7 @@ async function medir(page: Page): Promise<Medida> {
 
 async function comprobar(page: Page) {
   let total = 0;
-  for (const ruta of PAGINAS) {
+  for (const ruta of LISTAS) {
     await page.goto(ruta);
     const m = await medir(page);
     expect(m.fallos, `${ruta}: ${m.fallos.join(" | ")}`).toEqual([]);
@@ -84,24 +85,24 @@ async function comprobar(page: Page) {
   expect(total, "alguna lista tiene filas").toBeGreaterThan(0);
 }
 
-const { defaultBrowserType: _tipo, ...pixel7 } = devices["Pixel 7"];
-const ESCRITORIO = { isMobile: false, hasTouch: false, deviceScaleFactor: 1 };
-
 for (const tema of ["light", "dark"] as const) {
   test.describe(`fila del ranking, tema ${tema}`, () => {
     test.use({ colorScheme: tema });
-
-    test.describe("1366 × 900", () => {
-      test.use({ ...ESCRITORIO, viewport: { width: 1366, height: 900 } });
-      test("sin solapes", async ({ page }) => comprobar(page));
-    });
-    test.describe("1440 × 900", () => {
-      test.use({ ...ESCRITORIO, viewport: { width: 1440, height: 900 } });
-      test("sin solapes", async ({ page }) => comprobar(page));
-    });
-    test.describe("Pixel 7", () => {
-      test.use({ ...pixel7 });
-      test("sin solapes", async ({ page }) => comprobar(page));
-    });
+    test("sin solapes", async ({ page }) => comprobar(page));
   });
 }
+
+// 031d2: el medidor general en cada página clave. El ancho lo pone el proyecto (movil, escritorio 1366, 1440, 1920).
+test.describe("medidor de escritorio", () => {
+  test.use({ colorScheme: "light" });
+  for (const [nombre, ruta] of PAGINAS) {
+    test(`${nombre} sin texto apelotonado`, async ({ page }) => {
+      await page.goto(ruta);
+      const hallazgos = await medirPagina(page);
+      expect(
+        hallazgos.map((h) => `${h.tipo} · ${h.selector} · ${h.valor}`),
+        `${nombre} (${ruta}) a ${page.viewportSize()?.width} px`,
+      ).toEqual([]);
+    });
+  }
+});

@@ -63,7 +63,7 @@
   line-height: 1.1;
 }
 .noche-dia {
-  font-size: 0.8rem;
+  font-size: var(--t-rotulo);
   color: var(--texto-2);
 }
 .noche-icono {

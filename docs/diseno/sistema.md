@@ -73,22 +73,34 @@ filtrados a rojo, ningún píxel blanco, verde o azul). `ui/Tema.tsx` (030a): un
 CSS aplica el tema con `:root:has(...)` en la página actual; con JS se guarda en `localStorage("tema")` y el
 script del `<head>` lo pone en `data-tema` antes de pintar.
 
-## Tipografía
+## Tipografía (031d2)
 Archivo (eje `wdth`) y IBM Plex Mono para horas, distancias y valores.
-| Token | Tamaño | Uso |
+| Token | Tamaño / interlineado | Uso |
 |---|---|---|
-| `--t-titulo` | `clamp(1.75rem, 6vw, 2.6rem)`, `wdth` 75, 700 | `h1` |
-| `--t-seccion` | 1,25 rem, 650 | `h2` |
+| `--t-titulo` | `clamp(1.75rem, 6vw, 2.6rem)` / 1,15, `wdth` 75, 700, `text-wrap: balance` | `h1` |
+| `--t-seccion` | 1,25 rem / 1,25, 650 | `h2` |
+| (sin token) | 1,05 rem / 1,3, 650 | `h3` |
 | `--t-cuerpo` | 1 rem / 1,5 | Texto |
-| `--t-pequeno` | 0,875 rem | Metas y notas (nada por debajo de 0,8 rem) |
-| `--t-rotulo` | 0,75 rem, versalitas, 650 | `.rotulo` |
+| `--t-pequeno` | 0,875 rem / 1,45 | Metas, notas (`.nota-pie`) y `small` |
+| `--t-rotulo` | 0,8125 rem (13 px) / 1,3 | `.rotulo`, `th`, barra inferior, leyendas; **nada visible por debajo** |
+| `--medida` | 32em | `max-width` de `p`, `li` sin clase y `.nota-pie`: unos 70 caracteres por línea con cualquier fuente (en `ch` cambiaba con la fuente: 68ch y 62ch pasaban de 80 en la CI) |
 | `--ancho-cifra-fila` | 6 rem | Columna de la cifra de la fila (031d1): cabe «Excelente» + barras pequeñas |
 | `--t-cifra` | 1,75 / 2,75 rem / `clamp(3.5rem, 11vw, 5rem)`, `wdth` 72, 700 | Cifra: fila, tarjeta, veredicto |
-Cifras con coma decimal («7,8»).
+- Controles (menús, botones, pastillas): interlineado 1,25 y `white-space: nowrap`; `.boton` mide 44 px como mínimo.
+  Un `font:` abreviado reinicia el interlineado a `normal`: escríbelo siempre con `/ 1,25` o más.
+- `th` y `td` a 1,35. `overflow-wrap: break-word` y `hyphens: auto` (`lang="es"`): solo se parte lo que no cabe;
+  nunca `anywhere`.
+- Cifras con coma decimal («7,8»).
+- Lo vigila `e2e/escritorio.spec.ts` (medidor en `e2e/util/medidor.ts`, sin excepciones) a 1366, 1440, 1920 y Pixel 7:
+  scroll horizontal, texto cortado, interlineado < 1,25 (títulos `h1` ≥ 1,15), hermanos con texto cruzados, texto < 13 px,
+  más de 80 caracteres por línea y tarjetas hermanas a menos de 8 px (no cuentan celdas de tabla, barras anuales ni las
+  rejillas de días).
 
 ## Espacio y forma
 - Escala de 4 px: `--e-1` 4 · `--e-2` 8 · `--e-3` 12 · `--e-4` 16 · `--e-5` 24 · `--e-6` 32 · `--e-7` 48. Margen
-  lateral móvil 16 px; columna 620 px; máximo 1240 px.
+  lateral móvil 16 px; columna de lista 620 px; página máximo 1240 px (en 1920 px nada crece más).
+- Pilas de secciones (`.calendario`, `.buscar`, `.ficha-grid`): `display: grid` con `gap: var(--e-5)` (24 px); tarjetas
+  hermanas, al menos `--e-3`; los chips de `.mini-notas`, `--e-2`.
 - Radios: `--radio-s` 2 px (casillas), `--radio` 4 px (tarjetas, botones), `--radio-pastilla` (solo pastillas de
   «¿cuándo?» y del selector de momento).
 - Sin sombras en reposo; `--sombra-alta` solo para lo que flota (menús, mapa a pantalla completa).

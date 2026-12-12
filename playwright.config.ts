@@ -19,6 +19,8 @@ const base = process.env.BASE_URL ?? `http://${host}:3100`;
 // Segundo servidor (spec 028c): la build `npm run build:prueba`, con sitios de noche de prueba añadidos a los datos
 const basePrueba = `http://${host}:3101`;
 const NOCHE = /(noche|paisaje)-sitios\.spec\.ts/;
+// 031d2: el medidor de escritorio corre en un proyecto por ancho (movil y escritorio son los de 412 y 1366)
+const ANCHOS = /escritorio\.spec\.ts/;
 
 // Para la E2E de la ficha de un sitio sin previsión: el servidor trata como sitio un spot del informe que tiene ficha
 // de descubrimiento (el último, el que menos pesa en los rankings). Sin datos, no se fuerza ninguno.
@@ -54,6 +56,11 @@ export default defineConfig({
       testIgnore: NOCHE,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 860 } },
     },
+    ...[1440, 1920].map((ancho) => ({
+      name: `escritorio-${ancho}`,
+      testMatch: ANCHOS,
+      use: { ...devices["Desktop Chrome"], viewport: { width: ancho, height: ancho === 1920 ? 1080 : 900 } },
+    })),
     // con los sitios de noche de prueba (solo en local o en CI: en producción no existen)
     ...(process.env.BASE_URL
       ? []

@@ -21,18 +21,19 @@ h3,
   letter-spacing: -0.01em;
 }
 h1 {
-  font-size: clamp(2rem, 4.2vw, 2.9rem);
-  line-height: 1.05;
+  font-size: var(--t-titulo);
+  line-height: 1.15;
+  text-wrap: balance;
   font-stretch: 85%;
   letter-spacing: -0.015em;
 }
 h2 {
-  font-size: clamp(1.45rem, 2.6vw, 1.9rem);
-  line-height: 1.12;
+  font-size: var(--t-seccion);
+  line-height: 1.25;
 }
 h3 {
-  font-size: 1.2rem;
-  line-height: 1.2;
+  font-size: 1.05rem;
+  line-height: 1.3;
 }
 a {
   text-decoration-thickness: 1px;
@@ -50,7 +51,7 @@ a {
 .seccion > h2.rotulo,
 .seccion > h2,
 h2.rotulo {
-  font: 650 clamp(1.4rem, 2.4vw, 1.75rem) / 1.15 var(--f-titulo);
+  font: 650 clamp(1.4rem, 2.4vw, 1.75rem) / 1.25 var(--f-titulo);
   color: var(--texto);
   letter-spacing: -0.015em;
 }
@@ -58,7 +59,7 @@ h2.rotulo {
 /* ---- Estructura */
 .calendario {
   max-width: var(--ancho);
-  gap: 0;
+  gap: var(--e-5);
   padding: 0 20px 64px;
 }
 .seccion,
@@ -173,7 +174,7 @@ h2.rotulo {
 }
 .barra-inferior a {
   position: relative;
-  font: 500 0.72rem var(--f-cuerpo);
+  font: 500 var(--t-rotulo) var(--f-cuerpo);
   color: var(--texto-3);
   padding: 6px 0 4px;
 }
@@ -388,7 +389,7 @@ body {
 }
 .tabla-frecuencia .fila-muestra td,
 .tabla-frecuencia .fila-muestra th {
-  font: 500 0.7rem var(--f-datos, inherit);
+  font: 500 var(--t-rotulo) var(--f-datos, inherit);
   color: var(--texto-3);
   text-align: center;
   background: none;
@@ -429,11 +430,11 @@ body {
 .fenomenos li p {
   margin: 0.2rem 0 0;
   font-size: 0.92rem;
-  max-width: 68ch;
+  max-width: var(--medida);
 }
 .etiqueta-ahora {
   margin-left: 0.5rem;
-  font-size: 0.75rem;
+  font-size: var(--t-rotulo);
   font-weight: 600;
   color: var(--texto);
 }
@@ -446,7 +447,7 @@ body {
   margin: 0;
 }
 .luz-dia dt {
-  font-size: 0.8rem;
+  font-size: var(--t-rotulo);
   color: var(--texto-2);
 }
 .luz-dia dd {
@@ -455,7 +456,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .etiqueta-tiempo {
-  font: 600 0.75rem var(--f-cuerpo);
+  font: 600 var(--t-rotulo) var(--f-cuerpo);
   padding: 0.1rem 0.45rem;
   border-radius: var(--radio-s);
   background: var(--superficie-2);
@@ -758,7 +759,7 @@ blockquote {
   gap: 4px 8px;
 }
 .chip {
-  font-size: 0.75rem;
+  font-size: var(--t-rotulo);
   padding: 1px 8px;
   border-radius: var(--radio-s);
   border: 1px solid currentColor;
@@ -802,7 +803,7 @@ blockquote {
   border-radius: var(--radio);
   background: var(--velo);
   color: var(--sobre-foto);
-  font: 600 0.75rem var(--f-cuerpo);
+  font: 600 var(--t-rotulo) var(--f-cuerpo);
   text-decoration: none;
 }
 
@@ -1012,7 +1013,7 @@ html[data-mes="12"] [data-m="12"] {
   text-align: center;
   line-height: 1.6em;
   color: var(--fondo);
-  font-size: 0.7rem;
+  font-size: var(--t-rotulo);
 }
 .tabla-frecuencia td.f-muy-frecuente::after,
 .leyenda-frecuencia i.f-muy-frecuente::after {
@@ -1022,7 +1023,7 @@ html[data-mes="12"] [data-m="12"] {
 .tabla-frecuencia td.f-frecuente::after,
 .leyenda-frecuencia i.f-frecuente::after {
   content: "●";
-  font-size: 0.7rem;
+  font-size: var(--t-rotulo);
   color: var(--texto);
 }
 .tabla-frecuencia td.f-ocasional::after,
@@ -1036,7 +1037,7 @@ html[data-mes="12"] [data-m="12"] {
   color: var(--texto-2);
 }
 .tabla-frecuencia .fila-muestra td {
-  font-size: 0.6rem;
+  font-size: var(--t-rotulo);
 }
 .frecuencia-mes {
   display: none;
@@ -1548,9 +1549,42 @@ main > .migas {
 }
 .ir-directo .tarjeta-seccion-txt b {
   font-size: 0.95rem;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 /* los selectores con la clase .boton llevan el texto en tinta (el botón relleno es solo para enlaces y botones) */
 select.boton {
   color: var(--texto);
+}
+
+/* ---- Spec 031d2: tipografía y escritorio sin texto apelotonado ---- */
+/* botones: una línea, 44 px de alto y sin cortarse (los contenedores ya parten en `flex-wrap`) */
+.boton,
+.enlaces .boton,
+.enlaces a:first-child {
+  line-height: 1.25;
+  min-height: 44px;
+  white-space: nowrap;
+}
+/* parejas de texto en línea: una al lado de otra si caben y, si no, una debajo de otra, sin pisarse */
+.inicio-noche,
+.mejor-momento {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--e-2);
+  row-gap: 2px;
+}
+li:has(> a):has(> small) > small {
+  display: block;
+}
+/* interlineado de tablas y de lo que otras hojas fijan con `font:` (que lo reinicia a `normal`) */
+th,
+td {
+  line-height: 1.35;
+}
+a.pastilla,
+fieldset.selector-astro label,
+.tarjeta-plan-txt b,
+.tarjeta-seccion-txt b {
+  line-height: 1.25;
 }

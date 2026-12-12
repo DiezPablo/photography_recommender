@@ -464,9 +464,9 @@ código):
 - [x] `/luz/via-lactea?punto=40.4168,-3.7038` contesta con una frase que tiene día, ventana, rumbo en palabras y
       grados, altura y «lo mejor», aunque el cielo sea «mal».
 - [x] Ningún `useMapaBase(…, "ign")` ni `IGN_MTN` en `src/`; todos los mapas importan los marcadores comunes (031b).
-- [ ] `e2e/escritorio.spec.ts` en verde en 1366, 1440, 1920 y Pixel 7, sin excepciones.
+- [x] `e2e/escritorio.spec.ts` en verde en 1366, 1440, 1920 y Pixel 7, sin excepciones (031d2).
 - [ ] Los e2e que existen se adaptan; ninguno se salta (`test.skip`/`fixme` nuevos: cero).
-- [ ] Contraste AA y temas (claro, oscuro, rojo) siguen en verde (`contraste.spec.ts`, `tema.spec.ts`).
+- [x] Contraste AA y temas (claro, oscuro, rojo) siguen en verde (`contraste.spec.ts`, `tema.spec.ts`).
 
 ## Datos
 Sin datos nuevos ni cambios en `rasante/`. `lib/provincias.ts`: 52 capitales con lat/lon (dominio público, IGN
@@ -594,8 +594,19 @@ Puede ir antes que 031a-c: no depende de ellos.
   12-diseno,16-componentes}.css`, `e2e/escritorio.spec.ts` (amplía el de 031d1) y
   `e2e/util/{medidor,medidor-excepciones}.ts` (nuevos), `playwright.config.ts` (proyectos por ancho),
   `docs/diseno/sistema.md`.
-- Criterios: `escritorio.spec.ts` en verde sin excepciones, con el caso de la fila de 031d1 intacto; ningún texto
-  visible por debajo de 13 px.
+- Criterios:
+  - [x] `escritorio.spec.ts` en verde sin excepciones, con el caso de la fila de 031d1 intacto.
+  - [x] Ningún texto visible por debajo de 13 px (`--t-rotulo` a 0,8125 rem; el medidor lo vigila).
+  - [x] Los diez arreglos de la tabla, la escala tipográfica y `--medida`; `sistema.md` al día.
+  - [x] Capturas «después» y `mediciones.md` «después» con la tabla vacía, en `docs/diseno/031/despues/d2/`.
+- **Hecho (031d2)**: el medidor (`e2e/util/medidor.ts`) corre en 30 páginas a 1366, 1440, 1920 y Pixel 7 (proyectos
+  `escritorio-1440` y `escritorio-1920` en `playwright.config.ts`) con `medidor-excepciones.ts` vacío. Desviaciones:
+  `--medida` es **32em**, no 68ch (en `ch` el resultado dependía de la fuente: 68ch daba 80-84 caracteres por línea y 62ch aún 80 en la CI, contra el criterio de 80);
+  los `h1` piden interlineado ≥ 1,15 (la spec fija 1,15 y a la vez exige 1,25 a todo texto de dos líneas); el medidor
+  no cuenta como «tarjetas» las celdas de tabla, las barras anuales ni las rejillas de días (`.noches-rejilla`, de
+  `15-via-lactea.css`, que es de 031c); `li` con `max-width: var(--medida)` solo si no tiene clase (las filas de lista
+  en tarjeta siguen a todo el ancho); el pie dice «dónde fotografiar» (81 caracteres en una línea eran 81 por línea).
+  Capturas recortadas a 680 px (escritorio) y 1300 px (móvil) y a 12 colores para caber en 5 MB.
 - E2E a adaptar: `componentes.spec.ts` (cifra de fila), `contraste.spec.ts` (tamaños nuevos), `luz.spec.ts`.
 - Capturas «después»: las 31 páginas en los cuatro anchos (repite el juego de «antes») y `mediciones.md` «después»
   generado por el medidor, con la tabla vacía.

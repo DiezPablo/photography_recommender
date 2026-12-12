@@ -48,6 +48,18 @@ h3 {
 }
 p {
   margin: 0;
+  max-width: var(--medida);
+}
+small {
+  font-size: max(0.8333em, var(--t-rotulo));
+}
+li:not([class]) {
+  max-width: var(--medida);
+}
+/* solo se parte lo que no cabe, y con guion si hay `lang` (031d2) */
+body {
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 :focus-visible {
   outline: 2px solid var(--foco);
@@ -80,7 +92,7 @@ details.dia,
 
 /* Rótulo: etiqueta pequeña en versalitas (sans); la mono queda para cifras y datos */
 .rotulo {
-  font: 600 0.7rem/1.4 var(--f-cuerpo);
+  font: 600 var(--t-rotulo)/1.4 var(--f-cuerpo);
   text-transform: none;
   color: var(--texto-3);
 }

@@ -218,7 +218,7 @@
 /* Consulta común (spec 012): formulario de la portada y de /buscar, y pestañas Luz / Fauna */
 .consulta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 10px 12px;
   margin: 16px 0 4px;
   align-items: end;
@@ -260,6 +260,9 @@
   border-color: var(--texto);
 }
 .buscar {
+  display: grid;
+  gap: var(--e-5);
+  align-content: start;
   max-width: var(--ancho);
   margin: 0 auto;
   padding: 20px 16px 48px;
@@ -308,7 +311,7 @@
 }
 .que-plan {
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--t-rotulo);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;

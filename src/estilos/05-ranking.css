@@ -156,7 +156,7 @@ select.boton,
   border-radius: var(--radio);
 }
 .foto-portada figcaption {
-  font-size: 0.8rem;
+  font-size: var(--t-rotulo);
   color: var(--texto-3);
 }
 .foto-portada figcaption a {

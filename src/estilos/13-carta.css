@@ -142,7 +142,7 @@
 }
 .carta-meses .inicial-mes {
   position: relative;
-  font: 500 12px/20px var(--f-mono);
+  font: 500 var(--t-rotulo)/20px var(--f-mono);
   text-align: center;
   border-top: 1px solid var(--carta-linea);
 }
@@ -306,7 +306,7 @@
 }
 .ficha-celda-sub {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--t-rotulo);
   color: var(--carta-tinta-3);
 }
 .boton-cerrar {
@@ -328,7 +328,7 @@
   background: var(--carta-papel-2);
 }
 .tabla-celda thead th {
-  font-size: 12px;
+  font-size: var(--t-rotulo);
   color: var(--carta-tinta-3);
 }
 
@@ -375,7 +375,7 @@
 }
 .lista-recientes .dato-mono {
   color: var(--carta-tinta-3);
-  font-size: 12px;
+  font-size: var(--t-rotulo);
 }
 .ficha-celda-acciones {
   display: flex;
@@ -390,7 +390,7 @@
   align-items: center;
 }
 .cita {
-  font-size: 12px;
+  font-size: var(--t-rotulo);
 }
 
 /* Franja del día */
@@ -458,7 +458,7 @@
 .franja-horas {
   position: relative;
   height: 16px;
-  font: 400 11px/16px var(--f-mono);
+  font: 400 var(--t-rotulo)/16px var(--f-mono);
   color: var(--carta-tinta-3);
 }
 .franja-horas span {
@@ -481,7 +481,7 @@
   text-align: right;
 }
 .franja-datos dt {
-  font-size: 12px;
+  font-size: var(--t-rotulo);
   color: var(--carta-tinta-3);
 }
 .franja-datos dd {
