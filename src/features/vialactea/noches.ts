@@ -36,7 +36,7 @@ export function inicioVentana(fecha: string, lon: number): number {
 }
 
 /** Umbral de altura del núcleo en un instante: 10° o el relieve en su azimut, el mayor. */
-function nucleoVisible(lat: number, lon: number, t: Date, hz: Horizonte | null) {
+export function nucleoVisible(lat: number, lon: number, t: Date, hz: Horizonte | null) {
   const p = posicionNucleo(lat, lon, t);
   const umbral = hz ? Math.max(ALTURA_MINIMA_NUCLEO, horizonteEn(hz, p.az)) : ALTURA_MINIMA_NUCLEO;
   return { ok: p.alt >= umbral, alt: p.alt, az: p.az };

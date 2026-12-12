@@ -29,7 +29,7 @@ export interface MesNoches {
 const ICONO = { buena: IconoBien, corta: IconoRegular, nada: IconoNada };
 const VISIBLES = 3;
 
-function Mes({ m, hoy }: { m: MesNoches; hoy?: string }) {
+function Mes({ m, hoy, marcada }: { m: MesNoches; hoy?: string; marcada?: string }) {
   const primero = (new Date(Date.UTC(m.anio, m.mes, 1)).getUTCDay() + 6) % 7;
   return (
     <div className="noches-mes">
@@ -41,8 +41,8 @@ function Mes({ m, hoy }: { m: MesNoches; hoy?: string }) {
         {m.dias.map((d, i) => {
           const Icono = ICONO[d.estado];
           const dia = Number(d.fecha.slice(8, 10));
-          const etiqueta = `${dia} de ${MESES[m.mes]}${d.fecha === hoy ? " (hoy)" : ""}: ${d.texto}`;
-          const clase = `noche-celda noche-${d.estado}${d.fecha === hoy ? " noche-hoy" : ""}`;
+          const etiqueta = `${dia} de ${MESES[m.mes]}${d.fecha === hoy ? " (hoy)" : ""}${d.fecha === marcada ? " (la noche mostrada)" : ""}: ${d.texto}`;
+          const clase = `noche-celda noche-${d.estado}${d.fecha === hoy ? " noche-hoy" : ""}${d.fecha === marcada ? " noche-marcada" : ""}`;
           const estilo = i === 0 ? { gridColumnStart: primero + 1 } : undefined;
           const dentro = (
             <>
@@ -70,6 +70,7 @@ function Mes({ m, hoy }: { m: MesNoches; hoy?: string }) {
 export default function CalendarioNoches({
   meses,
   hoy,
+  marcada,
   avisos = [],
   titulo = "Los próximos doce meses",
   leyenda = [
@@ -80,6 +81,8 @@ export default function CalendarioNoches({
 }: {
   meses: MesNoches[];
   hoy?: string;
+  /** la noche que se está mirando, señalada */
+  marcada?: string;
   /** líneas sobre los meses sin noches («De noviembre a febrero el núcleo no sale de noche») */
   avisos?: string[];
   titulo?: string;
@@ -112,13 +115,13 @@ export default function CalendarioNoches({
         </p>
       ))}
       {primeros.map((m) => (
-        <Mes key={`${m.anio}-${m.mes}`} m={m} hoy={hoy} />
+        <Mes key={`${m.anio}-${m.mes}`} m={m} hoy={hoy} marcada={marcada} />
       ))}
       {resto.length > 0 && (
         <details className="noches-resto">
           <summary>Ver los 12 meses</summary>
           {resto.map((m) => (
-            <Mes key={`${m.anio}-${m.mes}`} m={m} hoy={hoy} />
+            <Mes key={`${m.anio}-${m.mes}`} m={m} hoy={hoy} marcada={marcada} />
           ))}
         </details>
       )}

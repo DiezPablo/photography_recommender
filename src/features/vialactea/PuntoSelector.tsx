@@ -1,6 +1,6 @@
 "use client";
 // Elegir el punto de /luz/via-lactea (spec 029b): un formulario GET con las coordenadas (funciona sin JavaScript) y,
-// con JavaScript, un mapa donde un clic elige el punto y «Dónde estoy».
+// con JavaScript, un mapa donde un clic elige el punto y «Usar mi ubicación».
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { leerPunto } from "@/features/alinear/alinear";
 import { pedirUbicacion } from "@/lib/ubicacion";
@@ -13,7 +13,7 @@ export default function PuntoSelector({ punto, spot }: { punto: string; spot?: s
   const form = useRef<HTMLFormElement>(null);
   const entrada = useRef<HTMLInputElement>(null);
   const marca = useRef<Marker | null>(null);
-  // false en el servidor y al hidratar, true ya en el navegador: sin JavaScript no hay mapa ni «Dónde estoy»
+  // false en el servidor y al hidratar, true ya en el navegador: sin JavaScript no hay mapa ni «Usar mi ubicación»
   const activo = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -89,7 +89,7 @@ export default function PuntoSelector({ punto, spot }: { punto: string; spot?: s
                 else setAviso(r.error);
               }}
             >
-              Dónde estoy
+              ⌖ Usar mi ubicación
             </button>
           )}
         </p>

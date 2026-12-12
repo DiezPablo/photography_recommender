@@ -461,7 +461,7 @@ código):
       (capturas), y con ubicación cada lista dice que va por cercanía.
 - [ ] La ubicación nunca va en una URL con más de 1 decimal salvo `punto=` de la Vía Láctea y alinear; la cookie
       `rasante_cerca` tiene 1 decimal; ninguna petición a un tercero la lleva (e2e que intercepta peticiones).
-- [ ] `/luz/via-lactea?punto=40.4168,-3.7038` contesta con una frase que tiene día, ventana, rumbo en palabras y
+- [x] `/luz/via-lactea?punto=40.4168,-3.7038` contesta con una frase que tiene día, ventana, rumbo en palabras y
       grados, altura y «lo mejor», aunque el cielo sea «mal».
 - [x] Ningún `useMapaBase(…, "ign")` ni `IGN_MTN` en `src/`; todos los mapas importan los marcadores comunes (031b).
 - [ ] `e2e/escritorio.spec.ts` en verde en 1366, 1440, 1920 y Pixel 7, sin excepciones.
@@ -557,6 +557,19 @@ Orden: **031d1 primero** (prioridad alta, independiente; su ficha está con 031d
   `alinear.spec.ts` (llegada con punto), `rejilla.spec.ts` si cambia el orden de bloques.
 - Capturas «después»: `via-lactea` (sin punto), `via-punto` (Madrid), Fuencaliente, una noche de diciembre y una de
   luna llena, en los cuatro anchos.
+
+Estado de 031c (hecha, PR abierto; capturas en `docs/diseno/031/despues/c/`):
+- [x] Frase con día, ventana, rumbo en palabras y grados, altura y «lo mejor»; números de `noche()`/`posicionNucleo()`
+      (prueba pura para Madrid, La Palma y Oviedo en `e2e/via-respuesta.spec.ts`); «lo mejor» dentro de la ventana y máximo.
+- [x] Sin `noche` en diciembre salta a la próxima noche buena (abril en Madrid, marzo en La Palma) y lo dice; luna llena
+      pedida: «la luna lo tapa» y la próxima; relieve del spot respetado; cambio de hora de marzo y octubre; Canarias.
+- [x] Sin JS la misma frase; dibujo con `aria-label` igual a la frase; Madrid contesta con cielo «mal» y enlaza al oscuro.
+- [x] «Sobre un objeto desde aquí» abre alinear con el punto y `astro=via` (`alinear.spec.ts`).
+- [x] Otras noches buenas por `clase`; «Ver más» (`mas=`); calendario plegado que marca la noche mostrada; fecha con
+      «Ver esa noche» y anterior/siguiente; uso de `rasante_cerca` sin punto.
+- Desviaciones: la frase dice «la noche del sábado 6 de marzo» (día de la tarde); la escala de la ventana no baja un
+  peldaño en «corta» (no hay escala en la ventana: la frase dice «solo un rato»); `PuntoSelector.tsx` no se toca (lo
+  adapta 031b): su botón sigue siendo «Dónde estoy»; en la noche mostrada, «Cambiar» abre el selector con `cambiar=1`.
 
 ### 031d1 — La fila del ranking (prioridad alta; mediano: sin `revisor`, lo prueba `verificador`)
 Puede ir antes que 031a-c: no depende de ellos.

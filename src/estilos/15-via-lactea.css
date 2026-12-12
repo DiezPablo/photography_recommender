@@ -162,3 +162,144 @@ a.noche-celda:focus-visible {
   gap: 8px 20px;
   justify-content: space-between;
 }
+
+/* La respuesta (spec 031c): frase grande, dibujo de tres puntos, otras noches y calendario plegado */
+.via-origen {
+  margin: 0;
+}
+.via-aviso {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--vl);
+  background: var(--superficie-2);
+}
+.via-frase {
+  font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+  line-height: 1.3;
+  font-weight: 650;
+  margin: 8px 0 12px;
+  max-width: 40ch;
+}
+.via-dibujo {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 4px 0 8px;
+  color: var(--texto);
+}
+.via-dibujo .via-horizonte {
+  stroke: var(--texto-3);
+  stroke-width: 1.5;
+}
+.via-dibujo .via-umbral {
+  stroke: var(--borde);
+  stroke-dasharray: 3 4;
+}
+.via-dibujo .via-marca {
+  stroke: var(--texto-3);
+}
+.via-dibujo .via-relieve {
+  fill: var(--texto-3);
+  fill-opacity: 0.3;
+}
+.via-dibujo .via-trayecto {
+  fill: none;
+  stroke: var(--vl);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.via-dibujo .via-punto {
+  fill: var(--fondo);
+  stroke: var(--vl);
+  stroke-width: 2.5;
+}
+.via-dibujo .via-punto-lleno {
+  fill: var(--vl);
+}
+.via-dibujo text {
+  fill: currentColor;
+  font-family: inherit;
+  font-size: 13px;
+}
+.via-dibujo .via-rumbo {
+  fill: var(--texto-3);
+}
+.via-dibujo .via-hora {
+  font-weight: 650;
+}
+.via-pie {
+  margin-bottom: 12px;
+}
+.via-selector-noche {
+  margin: 8px 0 0;
+}
+.via-fecha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+.via-fecha label {
+  display: grid;
+  gap: 2px;
+}
+.via-navegacion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 8px 0 0;
+}
+.via-otras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.via-fila {
+  display: grid;
+  grid-template-columns: 7rem minmax(7rem, 1fr) minmax(7rem, 1fr) 3rem 1.5rem;
+  gap: 4px 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--borde);
+  text-decoration: none;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.via-fila b {
+  white-space: nowrap;
+}
+.via-fila:hover {
+  background: var(--superficie-2);
+}
+@media (max-width: 520px) {
+  .via-fila {
+    grid-template-columns: 6.5rem 1fr 1fr 2.5rem;
+    gap: 4px 8px;
+  }
+  .via-fila > :last-child {
+    display: none;
+  }
+}
+.via-objeto {
+  margin: 16px 0;
+}
+.via-calendario {
+  margin: 8px 0 16px;
+}
+.via-calendario > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 650;
+}
+.noche-marcada {
+  outline: 3px solid var(--vl);
+  outline-offset: 1px;
+}
+.via-mas {
+  margin: 8px 0 0;
+}

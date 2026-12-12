@@ -133,6 +133,16 @@ test.describe("sin JavaScript, la Vía Láctea", () => {
     await expect(page.getByText(/Bortle 2/)).toBeVisible();
   });
 
+  test("llegando desde la Vía Láctea con un punto: «Sobre un objeto desde aquí» trae el punto y la Vía Láctea", async ({
+    page,
+  }) => {
+    await page.goto("/luz/via-lactea?punto=28.45528,-17.84341");
+    await page.getByRole("link", { name: /Sobre un objeto desde aquí/ }).click();
+    await expect(page).toHaveURL(/\/luz\/alinear\?astro=via&punto=28\.4553%2C%20-17\.8434/);
+    await expect(page.getByLabel("Vía Láctea", { exact: true })).toBeChecked();
+    await expect(page.locator('input[name="punto"]')).toHaveValue("28.4553, -17.8434");
+  });
+
   test("en ciudad avisa de que el núcleo apenas se verá", async ({ page }) => {
     await page.goto("/luz/alinear?astro=via&punto=40.4773,-3.6874&altura=249");
     await expect(page.getByRole("note").filter({ hasText: "apenas se verá" })).toBeVisible();
