@@ -14,6 +14,8 @@ export interface FilaRanking {
   momento: Momento;
   hora: string;
   motivos: string[];
+  /** frase llana y sin cifras para la fila (spec 031d1); el detalle va en la ficha */
+  frase: string;
   /** fotógrafos distintos en Commons: desempata y da contexto */
   autores: number;
   dudosa: boolean;

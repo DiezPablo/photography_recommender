@@ -395,7 +395,7 @@ a 031a-c (no depende de ellos; si 031a ya ha tocado `Ranking.tsx` por el orden p
    en las fichas de lugar (`LuzCerca.tsx`) y `/fauna` (`.fila-lugar`, que no tiene motivo pero sí cifra y nombre).
 
 Criterios de 031d1 (prioridad alta):
-- [ ] **E2E de solapes en la fila** en `e2e/escritorio.spec.ts` (lo crea 031d1 con este caso; 031d2 añade el
+- [x] **E2E de solapes en la fila** en `e2e/escritorio.spec.ts` (lo crea 031d1 con este caso; 031d2 añade el
       medidor): en 1366 × 900 y 1440 × 900, en `/luz` (y en `/luz/habitual/<mes>/atardecer`, `/buscar?q=cala`,
       `/plan`, `/luz/noche` y `/fauna`), para cada fila visible: el rectángulo de `.cifra-fila` (y de su
       `.escala-palabra`) no corta el de `h3` (`getBoundingClientRect`, tolerancia 1 px: `cifra.right ≤ h3.left + 1`
@@ -403,16 +403,16 @@ Criterios de 031d1 (prioridad alta):
       `.escala-palabra`) tiene `right > fila.right + 1`; `.fila.scrollWidth ≤ .fila.clientWidth + 1`; `.por-que`
       ocupa como mucho 2 líneas (`height ≤ 2 × line-height + 1`). Se repite en Pixel 7 y en los dos temas, con
       `colorScheme: "light"` y `"dark"` como en `tema.spec.ts`.
-- [ ] En las mismas filas, `getComputedStyle` de `.meta > span` tiene la misma `font-family` que `h3` y
+- [x] En las mismas filas, `getComputedStyle` de `.meta > span` tiene la misma `font-family` que `h3` y
       `font-variant-numeric` contiene `tabular-nums`.
-- [ ] Prueba pura `e2e/frase-fila.spec.ts`: el factor de lienzo con `texto` «Lienzo escaso de nubes altas/medias
+- [x] Prueba pura `e2e/frase-fila.spec.ts`: el factor de lienzo con `texto` «Lienzo escaso de nubes altas/medias
       (29 % sobre ti y hacia el sol)» y estado regular da «Pocas nubes altas para dar color»; cada regla de `FRASES`
       tiene ≤ 45 caracteres y ningún dígito ni «%»; llamar dos veces da lo mismo; un factor sin `nombre` («Niebla
       probable: 80 %») da «Niebla probable»; uno sin `nombre` ni texto útil, `""`.
-- [ ] Ninguna fila del ranking de `/luz` pinta un `.por-que` con cifras (e2e: `/\d|%/` no aparece en
+- [x] Ninguna fila del ranking de `/luz` pinta un `.por-que` con cifras (e2e: `/\d|%/` no aparece en
       `.fila .por-que`). Queda fuera `/luz/habitual/*`, cuyo motivo (`motivoClima`) ya es una frase llana con su
       porcentaje.
-- [ ] Capturas «después» de `/luz` a 1366 y 1440 en oscuro y claro, y en Pixel 7, en `docs/diseno/031/despues/`.
+- [x] Capturas «después» de `/luz` a 1366 y 1440 en oscuro y claro, y en Pixel 7, en `docs/diseno/031/despues/`.
 
 ### Los diez peores, con su arreglo
 Ancho de las capturas: 1366, 1440 y 1920 (los móviles se arreglan con lo mismo). Valores concretos; los tokens nuevos

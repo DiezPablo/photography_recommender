@@ -127,11 +127,7 @@ export default function Ranking({
                         </span>
                       )}
                     </p>
-                    {f.motivos.length > 0 && (
-                      <p className="por-que" title={f.motivos.join(". ")}>
-                        {f.motivos[0]}
-                      </p>
-                    )}
+                    {f.frase && <p className="por-que">{f.frase}</p>}
                   </div>
                   {f.foto && (
                     // eslint-disable-next-line @next/next/no-img-element

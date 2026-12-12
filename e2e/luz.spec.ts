@@ -378,15 +378,15 @@ test("lo habitual: ranking de un mes sin previsión, por clima y por lugar (spec
   expect(filas.map((f) => f.nota)).toEqual(filas.map((f) => f.nota).sort((a, b) => b - a));
   const primera = page.locator("ol.ranking li").first();
   await expect(primera.locator(".cifra-habitual .cifra-num")).toHaveText(filas[0].cifra.replace(" ", ""));
-  // la fila enseña un motivo en una línea; los dos (clima y lugar) van completos en su título
+  // la fila enseña la frase llana del clima habitual, sin título con el detalle técnico (031d1)
   await expect(primera.locator(".por-que")).toContainText(/El \d+ % de los atardeceres de octubre salen buenos/);
-  await expect(primera.locator(".por-que")).toHaveAttribute("title", /Lugar: [\d,]+ de 10/);
+  await expect(primera.locator(".por-que")).not.toHaveAttribute("title", /.+/);
   await esperarTeselas(page);
   await page.screenshot({ path: `${CAPTURAS}/habitual-${info.project.name}.png`, fullPage: true });
   // cambiar de momento y de mes
   await page.locator(".selector-habitual").getByRole("link", { name: "Noche" }).click();
   await expect(page).toHaveURL(/\/luz\/habitual\/octubre\/noche$/);
-  await expect(page.locator("ol.ranking li").first().locator(".por-que")).toHaveAttribute("title", /mag\/arcsec²/);
+  await expect(page.locator("ol.ranking li").first().locator(".por-que")).not.toHaveAttribute("title", /.+/);
   await page.locator(".selector-habitual.meses").getByRole("link", { name: "jul" }).click();
   await expect(page).toHaveURL(/\/luz\/habitual\/julio\/noche$/);
   // se llega desde el ranking del día y desde el índice
@@ -456,13 +456,13 @@ test("Hoy: la fila 01 es la destacada, sin repetirse, y cabe en la primera panta
   // ningún spot repetido en la lista
   const ids = await page.locator(".ranking .fila").evaluateAll((e) => e.map((x) => x.getAttribute("data-spot")));
   expect(new Set(ids).size).toBe(ids.length);
-  // un solo motivo por fila, en una línea
+  // una sola frase por fila, de dos líneas como mucho (031d1), sin cifras
   expect(
     await page
       .locator(".fila .por-que")
       .first()
-      .evaluate((e) => getComputedStyle(e).whiteSpace),
-  ).toBe("nowrap");
+      .evaluate((e) => getComputedStyle(e).webkitLineClamp),
+  ).toBe("2");
   await ctx.close();
 });
 

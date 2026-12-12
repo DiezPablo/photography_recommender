@@ -13,7 +13,7 @@ export function generateStaticParams() {
 
 export async function GET(_: Request, { params }: { params: Promise<{ d: string; tipo: string }> }) {
   const { d, tipo } = await params;
-  // sin los motivos largos: el JSON lo descarga el móvil
-  const filas = filasRanking(Number(d), tipo as Filtro).map((f) => ({ ...f, motivos: f.motivos.slice(0, 1) }));
+  // con la frase de la fila y sin los motivos técnicos: el JSON lo descarga el móvil
+  const filas = filasRanking(Number(d), tipo as Filtro).map((f) => ({ ...f, motivos: [] }));
   return Response.json(filas);
 }

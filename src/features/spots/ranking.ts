@@ -1,6 +1,7 @@
 // Filas del ranking de un día y tipo de salida (solo servidor: lee los datos con datos.ts).
 import "server-only";
 import type { FilaRanking } from "@/features/spots/tipos";
+import { fraseFila } from "@/features/spots/frase";
 import { calificacion, cargar, type Filtro, horaDe, miniatura, motivos, notaDe } from "@/features/spots/datos";
 
 /** Cuántos spots se envían en el HTML (sin JavaScript se ve este top). El resto, en JSON aparte. */
@@ -27,6 +28,7 @@ export function filasRanking(d: number, filtro: Filtro): FilaRanking[] {
         momento: n.momento,
         hora: horaDe(dia, n.momento),
         motivos: motivos(n.nota).map((m) => m.texto),
+        frase: fraseFila(n.nota),
         autores: s.descubierto?.fotografos ?? 0,
         dudosa: n.nota.confianza === "baja",
         provincia: s.provincia ?? s.descubierto?.provincia ?? null,

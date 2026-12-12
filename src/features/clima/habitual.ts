@@ -99,6 +99,7 @@ export function filasHabituales(mes: number, tipo: TipoHabitual): FilaRanking[] 
           motivoClima(pct, tipo, mes),
           `Lugar: ${ido.toLocaleString("es-ES")} de 10, ${motivoLugar(l.idoneidad, tipo, mes, l.cielo_mag)}`,
         ],
+        frase: motivoClima(pct, tipo, mes),
         autores: s.descubierto?.fotografos ?? 0,
         dudosa: false,
         provincia: s.provincia ?? s.descubierto?.provincia ?? null,

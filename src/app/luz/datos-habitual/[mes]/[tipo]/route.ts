@@ -15,7 +15,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ mes: strin
   // sin el motivo del lugar: el JSON lo descarga el móvil
   const filas = filasHabituales(MESES.indexOf(mes), tipo as TipoHabitual).map((f) => ({
     ...f,
-    motivos: f.motivos.slice(0, 1),
+    motivos: [],
   }));
   return Response.json(filas);
 }
