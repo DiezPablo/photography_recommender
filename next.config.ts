@@ -16,6 +16,8 @@ function constantesInforme(): Record<string, string> {
 }
 
 const config: NextConfig = {
+  // la build de las pruebas E2E con sitios de noche de prueba va a otra carpeta (playwright.config.ts)
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   // Las fotos vienen de Wikimedia Commons e iNaturalist ya en miniatura: no hace falta optimizarlas

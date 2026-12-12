@@ -50,7 +50,10 @@ def construir(
     """El documento lugares.json y cuántos lugares de fauna se descartan por caer fuera de España o en el mar."""
     provincias = provincias or Provincias()
     sitios = (natura or {}).get("sitios", {})
-    lugares = [modelo.de_spot(f, costa) for f in (spots or {}).get("features", [])]
+    lugares = [
+        modelo.de_spot(f, costa, ((acceso or {}).get("luz") or {}).get(f["properties"]["id"]))
+        for f in (spots or {}).get("features", [])
+    ]
     fuera = 0
     for x in modelo.con_natura((fauna or {}).get("lugares", []), sitios):
         lugar = modelo.de_fauna(x, sitios, provincias, celdas_en_radio)

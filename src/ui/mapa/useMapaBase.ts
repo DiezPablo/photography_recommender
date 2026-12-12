@@ -29,7 +29,7 @@ export type Fondo = "osm" | "ign";
 const IGN_MTN =
   "https://www.ign.es/wmts/mapa-raster?layer=MTN&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}";
 
-export function useMapaBase(opciones: MapOptions = {}, fondo: Fondo = "osm"): MapaBase {
+export function useMapaBase(opciones: MapOptions = {}, fondo: Fondo = "osm", satelite = true): MapaBase {
   const caja = useRef<HTMLDivElement>(null);
   const mapa = useRef<LMap | null>(null);
   const leaflet = useRef<Leaflet | null>(null);
@@ -61,7 +61,8 @@ export function useMapaBase(opciones: MapOptions = {}, fondo: Fondo = "osm"): Ma
       // sin la bandera de colores del prefijo (rompería el modo noche)
       m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
       m.on("moveend", () => setVista((v) => v + 1));
-      controlSatelite(L, m);
+      // la capa «Nubes ahora» es meteo: los sitios sin previsión no la llevan (spec 028c)
+      if (satelite) controlSatelite(L, m);
       leaflet.current = L;
       mapa.current = m;
       // un mapa plegable que se abre pide recalcular el tamaño

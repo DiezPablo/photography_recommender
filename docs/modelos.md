@@ -47,6 +47,14 @@ D. Lorenz 2025) y la cúpula de luz hacia donde se mira (núcleo de la Vía Lác
 está alto sin luna; restan las rachas de viento; aviso de rocío. Siempre salen, con nombre, valor y estado,
 nubes en la ventana, luna, transparencia, contaminación lumínica, cúpula, rachas y Vía Láctea (umbrales arriba).
 
+### Nota fija de los sitios de noche (`notas/idoneidad.py`, spec 028c)
+
+Los sitios con marca de noche llevan `luz.nota_noche`: `idoneidad_noche(sqm, sur)` menos el acceso (aparcamiento
+a ≤ 500 m: 0; a ≤ 2 km: −0,5; sin aparcamiento a ≤ 2 km: −1), con mínimo 0. Tres factores con nombre, valor y
+estado: **Cielo** (≈ Bortle ≤ 3 a favor, ≤ 5 regular, más, en contra), **Horizonte sur** (≤ 5° a favor, ≤ 12,5°
+regular) y **Acceso** (✓ hasta 500 m, ~ hasta 2 km, ✗ sin aparcamiento). Es un criterio de orden, no una
+previsión ni una nota validada (0004); sin meteo de ningún tipo.
+
 ## Niebla y mar de nubes (`notas/niebla.py`)
 
 - **Niebla de radiación**: probabilidad calibrada (`CALIBRACION_NIEBLA`) con 11 792 madrugadas de METAR de los

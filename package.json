@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "prebuild": "node scripts/descargar-datos.mjs",
+    "build:prueba": "node scripts/build-prueba.mjs",
     "datos": "node scripts/descargar-datos.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

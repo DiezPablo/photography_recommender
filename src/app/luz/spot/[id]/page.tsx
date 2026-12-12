@@ -9,6 +9,8 @@ import DiaPrevision from "@/features/spots/componentes/DiaPrevision";
 import GaleriaSpot from "@/features/spots/componentes/GaleriaSpot";
 import MapaFicha from "@/features/spots/componentes/MapaFicha";
 import MasDatosSpot from "@/features/spots/componentes/MasDatosSpot";
+import NocheEnSitio from "@/features/spots/componentes/NocheEnSitio";
+import { notaNocheDe } from "@/features/lugares/datos";
 import NocheAqui from "@/features/spots/componentes/NocheAqui";
 import PlanDelDia from "@/features/spots/componentes/PlanDelDia";
 import TiraDias from "@/features/spots/componentes/TiraDias";
@@ -65,6 +67,7 @@ export default async function PaginaSpot({ params }: Props) {
   const mejor = mejorHoy ? mejorMomento(hoy, mejorHoy.momento, mejorHoy.nota, spot.lat, spot.lon) : null;
   const provincia = spot.provincia ?? desc?.provincia;
   const ccaa = spot.ccaa ?? desc?.ccaa;
+  const notaNoche = desc?.noche ? notaNocheDe(spot.id) : null;
   const prevision = textoPrevision(cargar().informe?.generado, hoy?.fecha, spot.lon);
 
   return (
@@ -115,6 +118,16 @@ export default async function PaginaSpot({ params }: Props) {
             hoy={hoy}
             enlaceVia={`/luz/via-lactea?punto=${spot.lat},${spot.lon}&spot=${encodeURIComponent(spot.id)}`}
           />
+          {notaNoche && (
+            <NocheEnSitio
+              id={spot.id}
+              nombre={spot.nombre}
+              lat={spot.lat}
+              lon={spot.lon}
+              nota={notaNoche}
+              sinPrevision={false}
+            />
+          )}
           <section className="ficha-bloque dias" aria-labelledby="f-prevision">
             <h2 className="rotulo" id="f-prevision">
               Previsión día a día

@@ -120,6 +120,28 @@
               "type": "boolean"
             },
             "popularidad": { "type": ["number", "null"] },
+            "nota_noche": {
+              "description": "Solo en los sitios con marca de noche (spec 028c): nota fija 0-10 (cielo, horizonte sur y acceso) y sus tres factores. Criterio de orden, no previsión ni nota validada",
+              "type": "object",
+              "required": ["nota", "factores"],
+              "additionalProperties": false,
+              "properties": {
+                "nota": { "type": "number", "minimum": 0, "maximum": 10 },
+                "factores": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": ["nombre", "valor", "estado"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "nombre": { "type": "string" },
+                      "valor": { "type": "string" },
+                      "estado": { "enum": ["bien", "regular", "mal"] }
+                    }
+                  }
+                }
+              }
+            },
             "idoneidad": {
               "description": "Lo que da de sí el lugar en cada momento, sin el tiempo (0-10; spec 013). Criterio de orden, no nota validada. Amanecer y atardecer, por mes (enero a diciembre); `relieve`: los grados de horizonte de los que sale",
               "type": "object",

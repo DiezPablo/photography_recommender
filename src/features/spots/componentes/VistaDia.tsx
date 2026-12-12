@@ -15,6 +15,9 @@ import {
 import { filasRanking, TOP_HTML, urlRanking } from "@/features/spots/ranking";
 import Almanaque, { type Mejor } from "@/features/spots/componentes/Almanaque";
 import SelectorMomento from "@/features/spots/componentes/SelectorMomento";
+import SitiosNoche from "@/features/spots/componentes/SitiosNoche";
+import { MAX_SITIOS_NOCHE } from "@/features/spots/noche";
+import { sitiosNoche } from "@/features/lugares/datos";
 import Mapa from "@/features/spots/componentes/MapaSpots";
 import Ranking from "@/features/spots/componentes/Ranking";
 import Aviso from "@/ui/Aviso";
@@ -71,6 +74,7 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
     }
     return b && { ...b, excelentes };
   });
+  const sitiosDeNoche = filtro === "astro" ? sitiosNoche() : [];
   const primero = top[0];
   const credito = primero ? (spots.find((s) => s.id === primero.id)?.descubierto?.galeria?.[0] ?? null) : null;
   const mesHabitual = Number(informe.fechas[d].slice(5, 7)) - 1;
@@ -123,6 +127,7 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
             />
           )}
         </section>
+        {sitiosDeNoche.length > 0 && <SitiosNoche sitios={sitiosDeNoche} />}
         <p className="enlace-habitual">
           ¿Otro mes?{" "}
           <Link href={rutaHabitual(mesHabitual, tipoHabitual)}>
@@ -132,14 +137,25 @@ export default function VistaDia({ d, filtro }: { d: number; filtro: Filtro }) {
       </div>
       <MapaPlegable>
         <Mapa
-          puntos={top.map((f) => ({
-            id: f.id,
-            nombre: f.nombre,
-            lat: f.lat,
-            lon: f.lon,
-            nota: f.nota,
-            texto: `${NOMBRE_MOMENTO[f.momento]} · ${f.hora}`,
-          }))}
+          puntos={[
+            ...top.map((f) => ({
+              id: f.id,
+              nombre: f.nombre,
+              lat: f.lat,
+              lon: f.lon,
+              nota: f.nota,
+              texto: `${NOMBRE_MOMENTO[f.momento]} · ${f.hora}`,
+            })),
+            // sitios de noche sin previsión: marcador hueco, distinto del de los spots con nota del día
+            ...sitiosDeNoche.slice(0, MAX_SITIOS_NOCHE).map((f) => ({
+              id: f.id,
+              nombre: f.nombre,
+              lat: f.lat,
+              lon: f.lon,
+              sinPrevision: true,
+              texto: `Sitio de noche · nota fija ${f.nota.toFixed(1).replace(".", ",")}, sin previsión`,
+            })),
+          ]}
           urlTodos={urlRanking(d, filtro)}
         />
       </MapaPlegable>

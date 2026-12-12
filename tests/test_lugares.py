@@ -201,3 +201,31 @@ def test_desde_un_spot_primero_los_lugares_de_fauna_que_interesan():
     assert spot["cerca"] == ["wd-Q1", "eb-grande", "eb-pequeno"]
     # desde la fauna, los spots siguen yendo por distancia
     assert lugares[1]["cerca"] == ["mirador-x"]
+
+
+def test_nota_fija_de_noche_solo_en_sitios_con_marca_y_resta_el_acceso():
+    """Spec 028c: `luz.nota_noche` = idoneidad de noche − acceso (0 / −0,5 / −1), con tres factores con estado."""
+    sitio = _spot("faro-oscuro", "Faro oscuro", 28.4, -17.8, noche=True)
+    otro = _spot("penalara-2", "Sin marca", 40.8, -3.95)
+    acceso = {"luz": {"faro-oscuro": {"m": 350, "min": 6, "lat": 28.4, "lon": -17.8}}}
+    doc, _ = construir(
+        {"type": "FeatureCollection", "features": [sitio, otro]}, None, None, [], PROVINCIAS, None, acceso
+    )
+    por_id = {x["id"]: x["luz"] for x in doc["lugares"]}
+    assert "nota_noche" not in por_id["penalara-2"]
+    n = por_id["faro-oscuro"]["nota_noche"]
+    assert n["nota"] == por_id["faro-oscuro"]["idoneidad"]["noche"]
+    assert [f["nombre"] for f in n["factores"]] == ["Cielo", "Horizonte sur", "Acceso"]
+    assert n["factores"][0]["valor"] == "zona 3b · ≈ Bortle 4"
+    assert n["factores"][2] == {"nombre": "Acceso", "valor": "aparcamiento a 350 m", "estado": "bien"}
+    assert errores(doc) == []
+
+
+def test_nota_de_noche_acceso_lejos_sin_aparcamiento_y_minimo_cero():
+    from rasante.notas.idoneidad import nota_noche
+
+    base = nota_noche(21.38, 2, "3b", 4, 100)["nota"]
+    assert nota_noche(21.38, 2, "3b", 4, 1200)["nota"] == pytest.approx(base - 0.5, abs=0.05)
+    sin = nota_noche(21.38, 2, "3b", 4, None)
+    assert sin["nota"] == pytest.approx(base - 1, abs=0.05) and sin["factores"][2]["estado"] == "mal"
+    assert nota_noche(16.0, 30, "7a", 8, None)["nota"] >= 0
