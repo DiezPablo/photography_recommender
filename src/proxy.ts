@@ -2,7 +2,15 @@
 // redirige (/luz) o recuerda el último momento elegido en una cookie (/luz/dia/<d>/<m>), sin JavaScript.
 import { NextResponse, type NextRequest } from "next/server";
 import { buscarProvincia } from "@/lib/provincias";
-import { COOKIE_CCAA, COOKIE_CERCA, DURACION_COOKIE, redondear1, rutaSegura, valorCerca } from "@/lib/zona";
+import {
+  atributoSecure,
+  COOKIE_CCAA,
+  COOKIE_CERCA,
+  DURACION_COOKIE,
+  redondear1,
+  rutaSegura,
+  valorCerca,
+} from "@/lib/zona";
 import { COOKIE_MOMENTO, elegirMomento, esMomentoSelector } from "@/lib/momento";
 
 export function proxy(req: NextRequest) {
@@ -49,7 +57,9 @@ function zona(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   const provincia = buscarProvincia(q.get("provincia") ?? "");
   const ccaa = (q.get("ccaa") ?? "").trim();
-  if (!provincia && !ccaa) return NextResponse.next();
+  // `ccaa=` vacío es «toda España» (se borra la zona); sin `provincia` ni `ccaa`, la página (el formulario)
+  if (!provincia && !q.has("ccaa")) return NextResponse.next();
+  const ccaaValida = ccaa.length <= 60 && !/[\u0000-\u001f]/.test(ccaa);
   const volver = rutaSegura(q.get("volver"));
   const opciones = { maxAge: DURACION_COOKIE, sameSite: "lax" as const, path: "/" };
   let destino = volver;
@@ -65,16 +75,24 @@ function zona(req: NextRequest) {
     else if (viaLactea) destino = `/luz/via-lactea?punto=${provincia.lat},${provincia.lon}`;
     r = res(destino);
   } else {
-    if (enLuz) destino = `/buscar?que=luz&ccaa=${encodeURIComponent(ccaa)}`;
+    if (enLuz) destino = `/buscar?que=luz&ccaa=${encodeURIComponent(ccaaValida ? ccaa : "")}`;
     r = res(destino);
-    if (ccaa.length <= 60 && !/[\u0000-\u001f]/.test(ccaa)) r.cookies.set(COOKIE_CCAA, ccaa, opciones);
+    // una comunidad no válida no toca ninguna cookie
+    if (!ccaaValida) {
+      r.headers.set("Cache-Control", "no-store");
+      return r;
+    }
+    // vacía: toda España, sin zona recordada (ni comunidad ni cercanía)
+    if (ccaa) r.cookies.set(COOKIE_CCAA, ccaa, opciones);
+    else r.cookies.delete(COOKIE_CCAA);
   }
+  // una zona sustituye a la otra; con la comunidad vacía, `delete` ya quitó la suya
   r.cookies.delete(cookieAlBorrar);
   // sin codificar la coma (rasante_cerca=41.5,-5.7); después de `delete`, que reescribe las cabeceras Set-Cookie
   if (provincia)
     r.headers.append(
       "Set-Cookie",
-      `${COOKIE_CERCA}=${valorCerca(provincia)}; Path=/; Max-Age=${DURACION_COOKIE}; SameSite=Lax`,
+      `${COOKIE_CERCA}=${valorCerca(provincia)}; Path=/; Max-Age=${DURACION_COOKIE}; SameSite=Lax${atributoSecure(req.nextUrl.protocol === "https:")}`,
     );
   r.headers.set("Cache-Control", "no-store");
   return r;

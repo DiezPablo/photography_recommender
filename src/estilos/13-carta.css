@@ -1,10 +1,8 @@
-/* La carta de España (rediseño B): un mapa topográfico con la fauna sobreimpresa en magenta, como la tinta de
-   imprenta que se añade encima de un mapa oficial. Papel casi blanco, tinta casi negra, un solo color de dato
-   (magenta) y el del sol (naranja). Esquinas de 2-4 px, sin cápsulas. Tipografía: Archivo (estrecha en los rótulos,
-   con su eje de anchura) y las cifras en monoespaciada, para que las columnas cuadren. */
+/* La carta de fauna (/fauna/carta, «Por especie»): el panel con la especie, el mes, el día y la ficha de cuadrícula.
+   El mapa es el común (06-mapa.css, decisión 0037); la cuadrícula y el sol son capas encima. Esquinas de 2-4 px,
+   un solo color de dato (magenta) y el del sol; las cifras en monoespaciada, para que las columnas cuadren. */
 
-.carta {
-  /* desde la fase 2 salen de los tokens globales (01-tokens.css), que son los de la carta */
+.panel-carta {
   --carta-papel: var(--fondo);
   --carta-papel-2: var(--superficie-2);
   --carta-tinta: var(--texto);
@@ -12,119 +10,25 @@
   --carta-tinta-3: var(--texto-3);
   --carta-linea: var(--borde);
   --carta-magenta: var(--fauna);
-  --carta-agua: var(--c-agua);
   --carta-sol: var(--sol);
   --carta-sol-texto: var(--sol-texto);
-  --carta-filtro: saturate(0.55) contrast(0.96) brightness(1.03);
-  --carta-ancho-panel: 400px;
-  --carta-arriba: 64px;
-
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--carta-ancho-panel);
-  height: calc(100dvh - var(--carta-arriba));
-  min-height: 520px;
-  background: var(--carta-papel);
-  color: var(--carta-tinta);
-  font-family: var(--f-cuerpo);
+  --carta-agua: var(--c-agua);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema]):not(:has(.tema input:not([value="auto"]):checked)) .carta {
-    --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
-  }
-}
-:root[data-tema="oscuro"] .carta,
-:root:has(.tema input[value="oscuro"]:checked) .carta {
-  --carta-filtro: saturate(0.5) brightness(0.78) contrast(1.05);
-}
-:root[data-tema="rojo"] .carta,
-:root:has(.tema input[value="rojo"]:checked) .carta {
+:root[data-tema="rojo"] .panel-carta,
+:root:has(.tema input[value="rojo"]:checked) .panel-carta {
   --carta-agua: var(--texto-2);
-  --carta-filtro: var(--mapa-filtro);
-}
-
-.carta-mapa {
-  position: relative;
-  min-height: 0;
-  background: var(--carta-papel-2);
-  isolation: isolate;
-}
-.carta-mapa .capa-base {
-  filter: var(--carta-filtro);
-}
-.carta .leaflet-container {
-  background: var(--carta-papel-2);
-  font-family: var(--f-cuerpo);
-}
-.carta .leaflet-control-zoom a,
-.carta .boton-satelite {
-  border-radius: 2px;
-}
-
-/* Sobreimpresión: fauna, rayado de poca muestra, cuadrícula elegida y sol */
-.carta path.celda-fauna {
-  fill: var(--carta-magenta);
-}
-.carta-mapa[data-cerca] path.celda-fauna {
-  opacity: 0.6;
-}
-.carta path.celda-rayada {
-  fill: url(#carta-rayado);
-}
-.carta path.celda-elegida {
-  stroke: var(--carta-tinta);
-  stroke-dasharray: none;
-}
-.carta path.rayo-sol {
-  stroke: var(--carta-sol);
-  stroke-dasharray: 7 5;
-}
-.carta path.rayo-dorada {
-  stroke: var(--carta-sol);
-  stroke-opacity: 0.7;
-  stroke-dasharray: 2 4;
-}
-.carta .rotulo-sol span {
-  position: absolute;
-  top: -9px;
-  white-space: nowrap;
-  font: 500 12px/1 var(--f-mono);
-  color: var(--carta-sol-texto);
-  text-shadow:
-    0 0 3px var(--carta-papel),
-    0 0 3px var(--carta-papel),
-    0 0 3px var(--carta-papel);
-}
-.carta .rotulo-sol.este span {
-  left: 8px;
-}
-.carta .rotulo-sol.oeste span {
-  right: 8px;
-}
-.carta path.lugar-espacio {
-  fill: var(--carta-papel);
-  stroke: var(--carta-tinta);
-  fill-opacity: 1;
-}
-.carta path.lugar-ebird {
-  fill: var(--carta-tinta-3);
-  stroke: var(--carta-papel);
-  fill-opacity: 1;
 }
 
 /* Panel */
-.carta-panel {
-  position: relative;
-  overflow-y: auto;
-  border-left: 1px solid var(--carta-linea);
-  padding: 20px 20px 32px;
+.panel-carta {
   display: grid;
   align-content: start;
   gap: 20px;
+  min-width: 0;
   font-size: 14px;
   line-height: 1.45;
-}
-.carta-asa {
-  display: none;
+  color: var(--carta-tinta);
+  font-family: var(--f-cuerpo);
 }
 .carta-titulo {
   margin: 0;
@@ -141,7 +45,7 @@
   margin: 0 0 8px;
   font: 600 16px/1.25 var(--f-cuerpo);
 }
-.carta .dato-mono {
+.panel-carta .dato-mono {
   /* la .cifra general (02-base.css) es la nota grande de la portada: aquí, solo monoespaciada y del tamaño del texto */
   font: 400 0.93em/inherit var(--f-mono);
   font-variation-settings: normal;
@@ -149,7 +53,7 @@
   color: inherit;
   font-variant-numeric: tabular-nums;
 }
-.carta .num {
+.panel-carta .num {
   text-align: right;
 }
 
@@ -159,7 +63,7 @@
   position: relative;
 }
 .carta-campo label,
-.carta fieldset legend {
+.panel-carta fieldset legend {
   font: 500 14px/1.3 var(--f-cuerpo);
   color: var(--carta-tinta-2);
   padding: 0;
@@ -174,7 +78,7 @@
   min-height: 44px;
 }
 .carta-campo input:focus-visible,
-.carta button:focus-visible {
+.panel-carta button:focus-visible {
   outline: 2px solid var(--carta-magenta);
   outline-offset: 2px;
 }
@@ -182,7 +86,7 @@
   margin: 4px 0 0;
   color: var(--carta-tinta-2);
 }
-.carta .boton-texto {
+.panel-carta .boton-texto {
   border: 0;
   background: none;
   padding: 0;
@@ -194,7 +98,7 @@
 }
 
 /* Tira de meses: con especie, cada botón lleva su barra (‰ en España ese mes) */
-.carta fieldset {
+.panel-carta fieldset {
   border: 0;
   margin: 0;
   padding: 0;
@@ -590,80 +494,9 @@
   color: var(--carta-tinta-3);
 }
 
-/* Móvil y tableta: el mapa a pantalla y el panel como hoja desde abajo, sobre la barra de navegación */
-@media (max-width: 900px) {
-  .carta {
-    --carta-arriba: 56px;
-    --carta-abajo: calc(58px + env(safe-area-inset-bottom));
-    display: block;
-    height: calc(100dvh - var(--carta-arriba) - var(--carta-abajo));
-    min-height: 420px;
-    position: relative;
-  }
-  .carta-mapa {
-    height: 100%;
-  }
-  .carta-panel {
-    position: fixed;
-    z-index: 900;
-    left: 0;
-    right: 0;
-    bottom: var(--carta-abajo);
-    max-height: 36dvh;
-    display: flex;
-    flex-direction: column;
-    border-left: 0;
-    border-top: 1px solid var(--carta-linea);
-    border-radius: 4px 4px 0 0;
-    background: var(--carta-papel);
-    box-shadow: var(--sombra-alta);
-    padding: 4px 16px 24px;
-    gap: 16px;
-    transition: max-height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .carta[data-hoja="alta"] .carta-panel {
-    max-height: 64dvh;
-  }
-  /* con una cuadrícula elegida, su ficha va lo primero de la hoja */
-  .carta-panel > * {
-    flex: none;
-  }
-  .carta-panel > .ficha-celda {
-    order: -1;
-    padding-top: 0;
-    border-top: 0;
-  }
-  .carta-asa {
-    order: -2;
-  }
-  .carta-asa {
-    display: block;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    width: calc(100% + 32px);
-    margin: 0 -16px;
-    height: 28px;
-    border: 0;
-    background: var(--carta-papel);
-    cursor: pointer;
-  }
-  .carta-asa::before {
-    content: "";
-    display: block;
-    width: 40px;
-    height: 4px;
-    margin: 0 auto;
-    border-radius: 2px;
-    background: var(--carta-tinta-3);
-  }
+@media (max-width: 999px) {
   .carta-titulo {
     font-size: 23px;
-  }
-}
-@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
-  .carta-panel {
-    transition: none;
   }
 }
 

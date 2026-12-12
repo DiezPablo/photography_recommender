@@ -129,6 +129,30 @@ test.describe("sin JavaScript", () => {
     expect(await cookie(context, "rasante_cerca")).toBeFalsy();
   });
 
+  test("volver a «toda España» (ccaa vacío) borra la comunidad y la cercanía recordadas", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "rasante_ccaa", value: "Asturias", url: baseURL! },
+      { name: "rasante_cerca", value: "41.5,-5.7", url: baseURL! },
+    ]);
+    await page.goto("/zona?ccaa=&volver=/fauna");
+    await expect(page).toHaveURL(/\/fauna$/);
+    expect(await cookie(context, "rasante_ccaa")).toBeFalsy();
+    expect(await cookie(context, "rasante_cerca")).toBeFalsy();
+    await expect(page.locator(".entradilla")).toContainText("en toda España");
+  });
+
+  test("una comunidad no válida no toca las cookies", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "rasante_cerca", value: "41.5,-5.7", url: baseURL! }]);
+    await page.goto(`/zona?ccaa=${"x".repeat(80)}&volver=/fauna`);
+    await expect(page).toHaveURL(/\/fauna$/);
+    expect(await cookie(context, "rasante_cerca")).toBe("41.5,-5.7");
+    expect(await cookie(context, "rasante_ccaa")).toBeFalsy();
+  });
+
   test("el formulario de /zona lista las 52 capitales", async ({ page }: { page: Page }) => {
     await page.goto("/zona?volver=/");
     await expect(page.locator("select[name=provincia] option")).toHaveCount(53); // + «Elige una provincia»

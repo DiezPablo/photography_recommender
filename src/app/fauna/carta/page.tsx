@@ -29,7 +29,7 @@ export default async function PaginaMapa({ searchParams }: Props) {
     redirect(p.size ? `/fauna/carta?${p}` : "/fauna/carta");
   }
   return (
-    <main className="carta-pagina" data-seccion="fauna">
+    <main className="pagina-mapa" data-seccion="fauna">
       <CartaEspana hoy={fechaLocal(new Date())} delMes={especiesPorMes()} />
     </main>
   );

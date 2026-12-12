@@ -5,7 +5,7 @@
 // estás. Si se deniega, abre el formulario de zona. También lleva «Olvidar ubicación».
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RADIO_DEFECTO, useFiltroCerca } from "@/features/spots/filtro";
 import { escribirAlmacen, useHidratado } from "@/lib/almacen";
 import { PROVINCIAS, buscarProvincia } from "@/lib/provincias";
@@ -148,6 +148,9 @@ export default function CercaDeMi({
   const aplicar = useAplicar();
   const [estado, setEstado] = useState("");
   const [formulario, setFormulario] = useState(false);
+  const menu = useRef<HTMLDetailsElement>(null);
+  // tras navegar, el menú «Cerca de ti» se cierra; también al elegir una de sus opciones (la ruta puede no cambiar)
+  useEffect(() => menu.current?.removeAttribute("open"), [ruta]);
 
   // la provincia elegida sin JavaScript llega como cookie: se pasa también al navegador (distancias de Luz)
   useEffect(() => {
@@ -184,12 +187,12 @@ export default function CercaDeMi({
   if (js && ubic) {
     return (
       <div className={`cerca cerca-${variante}`}>
-        <details className="cerca-menu">
+        <details ref={menu} className="cerca-menu">
           <summary className="boton cerca-boton">
             <IconoUbicacion size={18} />
             <span>Cerca de ti</span>
           </summary>
-          <div className="cerca-lista">
+          <div className="cerca-lista" onClick={() => menu.current?.removeAttribute("open")}>
             <button type="button" onClick={() => aplicar.cerca(ruta, ubic)}>
               Ver lo cercano
             </button>

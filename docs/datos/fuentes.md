@@ -32,7 +32,6 @@ Revisado el 13-11-2026 (spec 002). «Atribución en la web» está comprobada en
 | Wikidata | Espacios protegidos | CC0 | Sí | Pie ✔ |
 | Natura 2000 (EEA) | Contornos y cuadrículas de los espacios | CC BY 4.0 (aviso legal de la EEA) | Sí | Carta (cuadrícula), ficha de lugar (contorno) y `/fuentes` ✔ |
 | OpenStreetMap | Observatorios | ODbL | Sí | Mapa y pie ✔ |
-| IGN (MTN) | Mapa de la carta | CC BY 4.0 | Sí | En el mapa ✔ |
 | Hides, fenómenos, normas | Escritos a mano con sus fuentes | Propio | Sí | Enlaces en cada ficha ✔ |
 
 ## Qué falta

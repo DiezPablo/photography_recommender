@@ -14,6 +14,10 @@ export interface Punto {
 /** Un decimal (~11 km): lo único de la ubicación que sale del navegador. */
 export const redondear1 = (n: number) => Math.round(n * 10) / 10;
 
+/** «; Secure» en HTTPS (producción): `rasante_cerca` nunca viaja por HTTP. En HTTP (desarrollo, pruebas) se omite, o el
+ * navegador la rechazaría. */
+export const atributoSecure = (https: boolean) => (https ? "; Secure" : "");
+
 /** El valor de la cookie `rasante_cerca` («41.5,-5.7») para una posición. */
 export const valorCerca = (p: Punto) => `${redondear1(p.lat).toFixed(1)},${redondear1(p.lon).toFixed(1)}`;
 

@@ -115,6 +115,11 @@ test("«Más» lleva a cada enlace en dos toques (barra en el móvil, menú en e
     await page.locator('a.tarjeta-seccion[href="/fauna/hides"]').click();
   }
   await expect(page).toHaveURL(/\/fauna\/hides$/);
+  // tras navegar, el menú «Más» queda cerrado y, estando en una página de «Más», su resumen lleva aria-current
+  if (info.project.name === "escritorio") {
+    await expect(page.locator(".menu details.menu-mas")).not.toHaveAttribute("open", "");
+    await expect(page.locator(".menu details.menu-mas summary")).toHaveAttribute("aria-current", "page");
+  }
 });
 
 test("con JavaScript: «Más» de escritorio es un details con la lista común", async ({ page }, info) => {
