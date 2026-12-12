@@ -32,8 +32,10 @@ test("ficha de un sitio de noche sin previsión: bloque, lista ✓/~/✗, enlace
     /^\/luz\/alinear\?astro=via&punto=28\.35000%2C\+-16\.90000&nombre=Faro\+de\+la\+Punta$/,
   );
   // sin «Hoy», sin previsión, sin «lo habitual» y sin ningún enlace a otro spot para ver las nubes
-  // (la capa «Nubes ahora» del mapa es el satélite, no un enlace a un spot: el texto se mira sin el mapa)
-  const texto = await page.locator(".ficha-principal").innerText();
+  // sin meteo: el mapa de un sitio sin previsión no lleva la capa «Nubes ahora»
+  await mapaListo(page);
+  await expect(page.getByRole("button", { name: "Nubes ahora" })).toHaveCount(0);
+  const texto = await page.locator("main").innerText();
   for (const ausente of ["Lo habitual", "Previsión día a día", "Para las nubes", "nubes", "Nubes"])
     expect(texto).not.toContain(ausente);
   expect((await page.locator("main a").allInnerTexts()).filter((t) => /nubes/i.test(t))).toEqual([]);

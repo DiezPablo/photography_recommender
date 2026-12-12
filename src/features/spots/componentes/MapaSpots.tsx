@@ -71,6 +71,7 @@ export default function MapaSpots({
   enlazar = true,
   etiqueta = "Mapa de spots",
   urlTodos,
+  satelite = true,
 }: {
   /** con urlTodos, JSON con el resto de spots: se dibujan como puntos ligeros (canvas) */
   urlTodos?: string;
@@ -79,8 +80,10 @@ export default function MapaSpots({
   zoom?: number;
   enlazar?: boolean;
   etiqueta?: string;
+  /** la capa «Nubes ahora» (meteo): false en los sitios sin previsión */
+  satelite?: boolean;
 }) {
-  const { caja, mapa, leaflet, listo, tema, nuevaCapa } = useMapaBase({ scrollWheelZoom: enlazar });
+  const { caja, mapa, leaflet, listo, tema, nuevaCapa } = useMapaBase({ scrollWheelZoom: enlazar }, "osm", satelite);
   const ubic = useUbicacion();
   const capa = useRef<LayerGroup | null>(null);
   const [todos, setTodos] = useState<PuntoMapa[]>([]);

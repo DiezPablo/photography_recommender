@@ -70,7 +70,11 @@ export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
             <h2 className="rotulo" id="f-mapa">
               Mapa
             </h2>
-            <MapaSpot punto={{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lon: sitio.lon }} lineas={[]} />
+            <MapaSpot
+              punto={{ id: sitio.id, nombre: sitio.nombre, lat: sitio.lat, lon: sitio.lon }}
+              lineas={[]}
+              satelite={false}
+            />
           </section>
         </aside>
       </div>
