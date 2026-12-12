@@ -187,7 +187,7 @@
   gap: var(--e-1);
 }
 .alm-dia {
-  font: 650 0.8rem/1.2 var(--f-cuerpo);
+  font: 650 var(--t-rotulo)/1.2 var(--f-cuerpo);
   color: inherit;
 }
 .alm-dia .largo {
@@ -228,11 +228,11 @@
 }
 .alm-mejor {
   color: var(--texto-2);
-  font-size: 0.8rem;
+  font-size: var(--t-rotulo);
 }
 .alm-mejor::before {
   content: "máx ";
-  font-size: 0.7rem;
+  font-size: var(--t-rotulo);
 }
 
 /* Portada «¿Cuándo tienes tiempo?» (spec 030e): pastillas, tarjetas de respuesta de luz y fauna, noche y temporada */

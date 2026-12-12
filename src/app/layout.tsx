@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BarraInferior />
         <footer className="pie">
           <div className="pie-in">
-            <p>Rasante · dónde ir a fotografiar naturaleza en España · sin cuentas ni publicidad</p>
+            <p>Rasante · dónde fotografiar naturaleza en España · sin cuentas ni publicidad</p>
             <nav aria-label="Pie">
               <Link href="/fuentes">Fuentes y licencias</Link>
               <Link href="/luz/metodo">Cómo se puntúa</Link>

@@ -43,7 +43,7 @@
 .leaflet-control-attribution {
   background: color-mix(in srgb, var(--superficie) 80%, transparent) !important;
   color: var(--texto-3) !important;
-  font: 0.64rem var(--f-cuerpo);
+  font: var(--t-rotulo) var(--f-cuerpo);
   border-radius: var(--radio) 0 0 0;
 }
 .leaflet-control-attribution a {
@@ -72,7 +72,7 @@
   display: grid;
   place-items: center;
   background: var(--color-nota);
-  font: 700 12px var(--f-datos);
+  font: 700 var(--t-rotulo) var(--f-datos);
   color: var(--nivel-texto);
   border: 2px solid var(--superficie);
 }
@@ -133,7 +133,7 @@
   position: absolute;
   top: -9px;
   white-space: nowrap;
-  font: 500 12px/1 var(--f-mono);
+  font: 500 var(--t-rotulo)/1 var(--f-mono);
   color: var(--sol-texto);
   text-shadow:
     0 0 3px var(--superficie),
@@ -211,6 +211,8 @@
   color: var(--texto);
 }
 .filtro-zona-cuerpo {
+  width: max-content;
+  max-width: 100%;
   display: grid;
   gap: var(--e-3);
   padding: var(--e-2) 0 var(--e-3);
@@ -225,7 +227,7 @@
 
 /* «Nubes ahora»: capa del satélite */
 .boton-satelite {
-  font: 600 0.8rem var(--f-cuerpo);
+  font: 600 var(--t-rotulo) var(--f-cuerpo);
   padding: 7px 12px;
   border-radius: var(--radio-s);
   border: 1px solid var(--borde);
