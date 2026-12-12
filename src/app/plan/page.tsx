@@ -39,7 +39,7 @@ function Spot({ f, que, km }: { f: FilaRanking; que: string; km?: number }) {
           {km ? ` · a ${km} km` : ""}
           {acceso ? ` · ${textoAcceso(acceso)}` : ""}
         </small>
-        {f.motivos[0] && <small className="por-que">{f.motivos[0]}</small>}
+        {f.frase && <small className="por-que">{f.frase}</small>}
       </span>
     </li>
   );

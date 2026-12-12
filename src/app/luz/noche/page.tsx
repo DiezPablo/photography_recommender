@@ -49,7 +49,7 @@ export default function Noche() {
                       {f.hora && <span>{f.hora}</span>}
                       {f.provincia && <span className="prov">{f.provincia}</span>}
                     </p>
-                    {f.motivos.length > 0 && <p className="por-que">{f.motivos[0]}</p>}
+                    {f.frase && <p className="por-que">{f.frase}</p>}
                   </div>
                 </Link>
               </li>

@@ -197,6 +197,8 @@
     --e-7: 48px;
     --ancho: 1240px;
     --columna: 620px;
+    /* columna de la cifra de la fila (031d1): cabe «Excelente» + las barras pequeñas */
+    --ancho-cifra-fila: 6rem;
 
     /* Tipografía */
     --f-cuerpo: var(--f-ui), "Helvetica Neue", Arial, sans-serif;

@@ -84,7 +84,7 @@ export default async function Buscar({ searchParams }: Props) {
                     {f.provincia ?? ""}
                     {f.km !== null ? ` · a ${f.km} km` : ""}
                   </small>
-                  {f.motivos[0] && <small className="por-que">{f.motivos[0]}</small>}
+                  {f.frase && <small className="por-que">{f.frase}</small>}
                 </span>
               </li>
             ))}

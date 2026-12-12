@@ -75,6 +75,7 @@ Archivo (eje `wdth`) y IBM Plex Mono para horas, distancias y valores.
 | `--t-cuerpo` | 1 rem / 1,5 | Texto |
 | `--t-pequeno` | 0,875 rem | Metas y notas (nada por debajo de 0,8 rem) |
 | `--t-rotulo` | 0,75 rem, versalitas, 650 | `.rotulo` |
+| `--ancho-cifra-fila` | 6 rem | Columna de la cifra de la fila (031d1): cabe «Excelente» + barras pequeñas |
 | `--t-cifra` | 1,75 / 2,75 rem / `clamp(3.5rem, 11vw, 5rem)`, `wdth` 72, 700 | Cifra: fila, tarjeta, veredicto |
 Cifras con coma decimal («7,8»).
 
@@ -112,8 +113,11 @@ texto oculto («A favor: »). En calendarios: ✓ buena, ~ corta, – nada.
   tarjeta de luz, la nota fija de noche y el cielo de la Vía Láctea.
 - **SelectorMomento**: tres pastillas con icono (Amanecer, Atardecer, Noche), activa invertida + `aria-current`;
   línea secundaria (niebla, luna, todos) y fila de días con `Escala` pequeña (0029).
-- **FilaSpot / FilaLugar**: posición · cifra + escala · nombre · (momento) hora · km o provincia · un motivo en una
-  línea · miniatura 56 px. Toda la fila es un enlace. La fila 01 lleva la foto grande encima (no hay «destacado»
+- **FilaSpot / FilaLugar** (031d1): rejilla `2ch · 6 rem · minmax(0, 1fr) · 56 px`; posición · cifra (número y, debajo,
+  barras + palabra a 0,8125 rem, `nowrap`, sin salirse de su columna) · nombre (hasta dos líneas) · (momento) hora ·
+  km o provincia · una frase llana (`fraseFila()` en `features/spots/frase.ts`, tabla fija, sin cifras, ≤ 45
+  caracteres) con `line-clamp: 2` y `max-width: 60ch` · miniatura 56 px. Posición y metas en la sans con
+  `tabular-nums` (nada de mono en la fila); el detalle con porcentajes va en «Por qué esta nota» de la ficha. Toda la fila es un enlace. La fila 01 lleva la foto grande encima (no hay «destacado»
   aparte). Sitios sin previsión: cifra en contorno, sin hora.
 - **FiltroZona** (`features/consulta/FiltroZona.tsx`, 030d; cookie `rasante_ccaa` desde el proxy): «En toda España ▾»; sin JS, formulario GET de comunidad; con JS, cerca de mí (25 · 50 · 100 km)
   y orden.

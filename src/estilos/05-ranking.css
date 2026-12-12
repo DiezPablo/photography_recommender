@@ -69,7 +69,7 @@ select.boton,
 /* Fila de spot (030f): posición · cifra con escala · nombre y datos · miniatura. Toda ella es un enlace. */
 .fila {
   display: grid;
-  grid-template-columns: 2ch 64px 1fr 56px;
+  grid-template-columns: 2ch var(--ancho-cifra-fila, 6rem) minmax(0, 1fr) 56px;
   gap: var(--e-3);
   align-items: start;
   min-height: 72px;
@@ -81,7 +81,8 @@ select.boton,
   text-decoration: underline;
 }
 .fila .pos {
-  font: 500 var(--t-pequeno, 0.875rem) var(--f-datos);
+  font: 500 var(--t-pequeno, 0.875rem) var(--f-cuerpo);
+  font-variant-numeric: tabular-nums;
   color: var(--texto-3);
   padding-top: var(--e-1);
 }
@@ -89,26 +90,37 @@ select.boton,
   font-size: 1.05rem;
   font-weight: 650;
   line-height: 1.25;
+  overflow-wrap: break-word;
 }
 .fila .meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--e-3);
   margin-top: 2px;
-  font: 500 var(--t-pequeno, 0.875rem) / 1.45 var(--f-datos);
+  min-width: 0;
+  font: 500 var(--t-pequeno, 0.875rem) / 1.45 var(--f-cuerpo);
+  font-variant-numeric: tabular-nums;
   color: var(--texto-2);
 }
-.fila .meta .prov {
-  font-family: var(--f-cuerpo);
+/* La cifra de la fila: número, y debajo barras + palabra, sin salirse de su columna (031d1) */
+.fila .cifra-fila .escala {
+  white-space: nowrap;
+}
+.fila .cifra-fila .escala-palabra {
+  font-size: 0.8125rem;
 }
 .fila .por-que {
   margin-top: 2px;
   font-size: var(--t-pequeno, 0.875rem);
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--texto-2);
-  white-space: nowrap;
+  max-width: 60ch;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .fila .dudosa {
   display: inline-flex;
