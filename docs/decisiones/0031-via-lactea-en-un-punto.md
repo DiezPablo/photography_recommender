@@ -1,5 +1,5 @@
 # 0031 — La Vía Láctea en cualquier punto: el cielo manda, las nubes solo como estadística
-Fecha: 2026-12-11 · Estado: vigente (amplía la 0027)
+Fecha: 2026-12-11 · Estado: vigente (amplía la 0027); la fuente del cielo de un punto la cambia la 0036
 Contexto: Pablo quiere elegir un punto del mapa y saber en lenguaje llano cómo de bien se ve allí la Vía Láctea y
 qué noches son buenas, sin el lío de las apps. Para la foto nocturna, la contaminación lumínica pesa más que la
 previsión.

@@ -50,3 +50,4 @@ Consecuencias: qué implica y qué queda descartado.
 - [0033](0033-rediseno-030.md) — Rediseño 030: Noche como sección de Luz, Fauna abre en lista, una escala para todo y tema rojo
 - [0034](0034-comunidad-de-los-lugares-de-fauna.md) — La comunidad de un lugar de fauna es la del spot más cercano; su nivel, el cuartil del mes
 - [0035](0035-push-no-gasta-cupo.md) — Un push a main no lanza previsión si la última es reciente; la web usa la fecha real y avisa si la previsión es vieja
+- [0036](0036-cielo-estimado-por-poblacion.md) — El cielo de un punto cualquiera: estimación propia por población, sin rejilla del atlas ni VIIRS (cambia la fuente de la 0031)
