@@ -209,8 +209,8 @@
     --t-cuerpo: 1rem;
     --t-pequeno: 0.875rem;
     --t-rotulo: 0.8125rem;
-    /* columna de lectura (031d2): con el castellano, 62ch son ~75 caracteres por línea (68ch pasaban de 80) */
-    --medida: 62ch;
+    /* columna de lectura (031d2): 32em son ~70 caracteres por línea en castellano con cualquier fuente (en `ch`, la fuente cambiaba el resultado: 62ch daban 80 en la CI) */
+    --medida: 32em;
     --t-cifra: 1.75rem;
     --t-cifra-grande: 2.75rem;
     --t-cifra-enorme: clamp(3.5rem, 11vw, 5rem);

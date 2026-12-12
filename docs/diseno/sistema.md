@@ -83,7 +83,7 @@ Archivo (eje `wdth`) y IBM Plex Mono para horas, distancias y valores.
 | `--t-cuerpo` | 1 rem / 1,5 | Texto |
 | `--t-pequeno` | 0,875 rem / 1,45 | Metas, notas (`.nota-pie`) y `small` |
 | `--t-rotulo` | 0,8125 rem (13 px) / 1,3 | `.rotulo`, `th`, barra inferior, leyendas; **nada visible por debajo** |
-| `--medida` | 62ch | `max-width` de `p`, `li` sin clase y `.nota-pie`: unos 75 caracteres por línea (68ch pasaban de 80 en castellano) |
+| `--medida` | 32em | `max-width` de `p`, `li` sin clase y `.nota-pie`: unos 70 caracteres por línea con cualquier fuente (en `ch` cambiaba con la fuente: 68ch y 62ch pasaban de 80 en la CI) |
 | `--ancho-cifra-fila` | 6 rem | Columna de la cifra de la fila (031d1): cabe «Excelente» + barras pequeñas |
 | `--t-cifra` | 1,75 / 2,75 rem / `clamp(3.5rem, 11vw, 5rem)`, `wdth` 72, 700 | Cifra: fila, tarjeta, veredicto |
 - Controles (menús, botones, pastillas): interlineado 1,25 y `white-space: nowrap`; `.boton` mide 44 px como mínimo.

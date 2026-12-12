@@ -588,7 +588,7 @@ Puede ir antes que 031a-c: no depende de ellos.
   - [x] Capturas «después» y `mediciones.md` «después» con la tabla vacía, en `docs/diseno/031/despues/d2/`.
 - **Hecho (031d2)**: el medidor (`e2e/util/medidor.ts`) corre en 30 páginas a 1366, 1440, 1920 y Pixel 7 (proyectos
   `escritorio-1440` y `escritorio-1920` en `playwright.config.ts`) con `medidor-excepciones.ts` vacío. Desviaciones:
-  `--medida` es **62ch**, no 68ch (68ch daba 80-84 caracteres por línea en castellano y rompía el propio criterio de 80);
+  `--medida` es **32em**, no 68ch (en `ch` el resultado dependía de la fuente: 68ch daba 80-84 caracteres por línea y 62ch aún 80 en la CI, contra el criterio de 80);
   los `h1` piden interlineado ≥ 1,15 (la spec fija 1,15 y a la vez exige 1,25 a todo texto de dos líneas); el medidor
   no cuenta como «tarjetas» las celdas de tabla, las barras anuales ni las rejillas de días (`.noches-rejilla`, de
   `15-via-lactea.css`, que es de 031c); `li` con `max-width: var(--medida)` solo si no tiene clase (las filas de lista
