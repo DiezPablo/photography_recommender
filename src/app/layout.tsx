@@ -1,4 +1,5 @@
 import RegistrarSW from "@/ui/RegistrarSW";
+import Desliza from "@/ui/Desliza";
 import type { Metadata, Viewport } from "next";
 import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import Link from "next/link";
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <RegistrarSW />
+        <Desliza />
       </body>
     </html>
   );

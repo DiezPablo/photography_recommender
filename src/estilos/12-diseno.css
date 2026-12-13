@@ -1607,3 +1607,37 @@ fieldset.selector-astro label,
 .tarjeta-seccion-txt b {
   line-height: 1.25;
 }
+
+/* Filas que se desplazan en horizontal (spec 032d): el borde con contenido oculto se desvanece y el relleno final
+   deja el último elemento entero. Sin JavaScript la máscara queda fija a la derecha; con él (`ui/Desliza.tsx`)
+   se quita del lado que ya llegó al final. La máscara solo usa la opacidad: vale en tema claro y oscuro. */
+.desliza {
+  --desliza-ini: 0px;
+  --desliza-fin: 32px;
+  overflow-x: auto;
+  padding-inline-end: 32px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black var(--desliza-ini),
+    black calc(100% - var(--desliza-fin)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black var(--desliza-ini),
+    black calc(100% - var(--desliza-fin)),
+    transparent 100%
+  );
+}
+.desliza[data-desliza="medio"] {
+  --desliza-ini: 32px;
+}
+.desliza[data-desliza="fin"] {
+  --desliza-ini: 32px;
+  --desliza-fin: 0px;
+}
+.desliza[data-desliza="ninguno"] {
+  --desliza-fin: 0px;
+}

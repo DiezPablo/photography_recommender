@@ -51,7 +51,7 @@ export default function VistaHabitual({ mes, tipo }: { mes: number; tipo: TipoHa
               </Link>
             ))}
           </nav>
-          <nav className="selector-habitual meses" aria-label="Mes">
+          <nav className="selector-habitual meses desliza" aria-label="Mes">
             {MESES.map((m, i) => (
               <Link key={m} href={rutaHabitual(i, tipo)} aria-current={i === mes ? "page" : undefined}>
                 {m.slice(0, 3)}

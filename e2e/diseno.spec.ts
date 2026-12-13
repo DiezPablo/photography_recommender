@@ -23,8 +23,6 @@ const RUTAS = [
 /** Comprobaciones aún en rojo: `categoria:ruta` → id del hallazgo de la spec 032. */
 const PENDIENTES: Record<string, string> = {
   "decimales:/luz/spot/cala-d-hort-03b9": "T10",
-  "desliza:/": "T4",
-  "desliza:/plan": "T4",
   "migas:/fauna/lugar/zona-donana": "T5",
   "migas:/luz/spot/cala-d-hort-03b9": "T5",
   "solapes:/fauna/lugar/zona-donana": "F6",

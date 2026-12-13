@@ -64,7 +64,7 @@ export default async function DondeIrFauna({ searchParams }: Props) {
       <div className="columna">
         <header className="portada-cabecera">
           <h1>Fauna en {MESES[mes]}</h1>
-          <nav className="cuando" aria-label="¿Cuándo?">
+          <nav className="cuando desliza" aria-label="¿Cuándo?">
             {CUANDO.map((c) => (
               <Link key={c} href={enlace(c)} aria-current={c === cuando ? "page" : undefined}>
                 {TEXTO[c]}

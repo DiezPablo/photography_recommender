@@ -62,7 +62,7 @@ function CeldaSpot({ f, dia }: { f: FilaRanking | null; dia: number }) {
 
 function Resumen({ dias }: { dias: DiaPlan[] }) {
   return (
-    <div className="plan-resumen">
+    <div className="plan-resumen desliza">
       <table>
         <caption className="sr">Resumen del plan: cada día, un sitio por momento</caption>
         <thead>
