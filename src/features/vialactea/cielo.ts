@@ -1,7 +1,6 @@
 // Cómo se ve la Vía Láctea en un sitio (spec 029b): el nivel por la contaminación lumínica, la cúpula de luz hacia
 // donde va el núcleo y el relieve. Puro.
 import { rumboTexto, destino } from "@/features/alinear/calculo";
-import { type DocRejilla, bortleDe } from "@/features/vialactea/rejilla";
 
 export type Nivel = "muy bien" | "bien" | "regular" | "mal";
 const NIVELES: Nivel[] = ["muy bien", "bien", "regular", "mal"];
@@ -26,14 +25,18 @@ export interface Cupula {
   bortle: number;
 }
 
+/** Bortle estimado en un punto (siempre la estimación por población, también si el nivel sale de un spot). */
+export type BortleEn = (lat: number, lon: number) => number;
+
 /** La cúpula más fuerte hacia donde va el núcleo, si hay: `bortle − km/16 ≥ 5,5` y supera en 1 o más al del punto. */
-export function cupula(doc: DocRejilla | null, lat: number, lon: number, bortlePunto: number): Cupula | null {
-  if (!doc) return null;
+export function cupula(bortleEn: BortleEn | null, lat: number, lon: number, bortlePunto?: number): Cupula | null {
+  if (!bortleEn) return null;
+  bortlePunto ??= bortleEn(lat, lon);
   let mejor: (Cupula & { fuerza: number }) | null = null;
   for (const rumbo of RUMBOS_CUPULA)
     for (const km of KM_CUPULA) {
       const p = destino(lat, lon, rumbo, km * 1000);
-      const b = bortleDe(doc, p.lat, p.lon);
+      const b = bortleEn(p.lat, p.lon);
       if (!b) continue;
       const fuerza = b - km / KM_POR_NIVEL;
       if (fuerza >= BORTLE_CUPULA && b - bortlePunto >= 1 && (!mejor || fuerza > mejor.fuerza))
@@ -78,7 +81,8 @@ export interface EntradaCielo {
   origen: string;
   lat: number;
   lon: number;
-  rejilla: DocRejilla | null;
+  /** estimación por población; sin ella, no hay cúpula */
+  bortleEn: BortleEn | null;
   horizonte: Horizonte | null;
   /** hay spot del catálogo (el horizonte se conoce solo con él) */
   conSpot: boolean;
@@ -92,7 +96,7 @@ export function valorar(e: EntradaCielo): Valoracion {
   if (e.bortle) {
     nivel = nivelBortle(e.bortle);
     motivos.push({ signo: signoDe(nivel), texto: `Cielo ≈ Bortle ${e.bortle} ${e.origen}` });
-    const c = cupula(e.rejilla, e.lat, e.lon, e.bortle);
+    const c = cupula(e.bortleEn, e.lat, e.lon);
     if (c) {
       nivel = bajar(nivel);
       motivos.push({ signo: "✗", texto: `Hay ${textoCupula(c)}: baja un nivel` });

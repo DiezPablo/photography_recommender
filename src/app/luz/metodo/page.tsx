@@ -110,6 +110,15 @@ export default function Acerca() {
           Láctea en temporada, o hacia el sur. El Bortle que se muestra es una equivalencia aproximada.
         </li>
         <li>
+          <strong>Cielo de un punto cualquiera</strong> (en{" "}
+          <Link href="/luz/via-lactea">La Vía Láctea desde un punto</Link>
+          ): si hay un spot del catálogo a 15 km o menos, mandan su Bortle y el atlas. Si no, lo estimamos: sumamos la
+          luz de cada pueblo y ciudad de más de 1 000 habitantes según su población y su distancia (ley de Walker, con
+          poblaciones de GeoNames), calibrada con el atlas en los spots. Acierta ±1 clase en el 92 % de ellos y la clase
+          exacta en el 45 %: es una estimación propia, no una medición, y la cúpula de luz hacia el sur sale siempre de
+          ella.
+        </li>
+        <li>
           Suma si el núcleo de la Vía Láctea está alto sin luna; restan las rachas de viento; aviso de rocío si la
           temperatura se acerca al punto de rocío.
         </li>
