@@ -63,7 +63,7 @@ export default async function DondeIrFauna({ searchParams }: Props) {
     <main className="dondeir-fauna pagina-mapa" data-seccion="fauna">
       <div className="columna">
         <header className="portada-cabecera">
-          <h1>Dónde ir · Fauna</h1>
+          <h1>Fauna en {MESES[mes]}</h1>
           <nav className="cuando" aria-label="¿Cuándo?">
             {CUANDO.map((c) => (
               <Link key={c} href={enlace(c)} aria-current={c === cuando ? "page" : undefined}>
@@ -74,7 +74,7 @@ export default async function DondeIrFauna({ searchParams }: Props) {
         </header>
         <FiltroFauna comunidades={todas} cuando={cuando} cerca={!!cerca} zona={zona} />
         <p className="entradilla">
-          Lugares {donde} con más fauna {cuandoTexto}, según lo que se registra cada {MESES[mes]} (GBIF y eBird).
+          Lugares con más fauna {cuandoTexto}, según lo que se registra cada {MESES[mes]} (GBIF y eBird).
           {cuando === "finde" && (
             <>
               {" "}

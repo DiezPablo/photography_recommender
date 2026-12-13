@@ -55,3 +55,4 @@ Consecuencias: qué implica y qué queda descartado.
 - [0038](0038-cielo-estimado-por-poblacion.md) — El cielo de un punto cualquiera: estimación propia por población, sin rejilla del atlas ni VIIRS (cambia la fuente de la 0031)
 - [0039](0039-poblaciones-geonames.md) — Poblaciones del cielo estimado: GeoNames y no el nomenclátor del IGN (spec 029c)
 - [0040](0040-sin-guiones-automaticos-fuera-de-la-prosa.md) — Sin guiones automáticos fuera de la prosa; motivo llano en tarjetas y filas (spec 032b)
+- [0041](0041-tu-zona-por-provincia-cerca-en-cabecera.md) — «Tu zona» solo por provincia; «Cerca de mí» solo en la cabecera (modifica la 0036, spec 032c)

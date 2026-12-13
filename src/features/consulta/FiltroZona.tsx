@@ -7,7 +7,9 @@ import { RADIOS_CERCA, useFiltroCerca } from "@/features/spots/filtro";
 import { useHidratado } from "@/lib/almacen";
 import { COOKIE_CCAA } from "@/lib/zona";
 import { useUbicacion } from "@/lib/ubicacion";
-import CercaDeMi from "@/ui/CercaDeMi";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Sep from "@/ui/Sep";
 
 export default function FiltroZona({
   comunidades,
@@ -28,6 +30,7 @@ export default function FiltroZona({
   /** sin la parte de «Cerca de mí» con JavaScript (la página trae la suya) */
   sinCerca?: boolean;
 }) {
+  const ruta = usePathname();
   const js = useHidratado();
   const ubic = useUbicacion();
   const { radio, cambiarRadio, ccaa, guardarCcaa, orden, guardarOrden } = useFiltroCerca();
@@ -37,7 +40,7 @@ export default function FiltroZona({
     onCambiaZona?.(c);
   }
 
-  const resumen = js && ubic ? `A menos de ${radio} km de ti` : js && ccaa ? `En ${ccaa}` : "En toda España";
+  const resumen = js && ubic ? "Distancia y comunidad" : js && ccaa ? `Comunidad: ${ccaa}` : "Filtrar por comunidad";
   if (comunidades.length < 2 && !js) return null;
 
   return (
@@ -47,13 +50,16 @@ export default function FiltroZona({
           <div className="linea-zona-texto" aria-live="polite">
             {ubic ? (
               <>
-                <b>⌖ Cerca de ti</b> · a menos de {radio} km ·{" "}
+                <b>⌖ Cerca de ti</b>
+                <Sep />a menos de {radio} km
+                <Sep />
                 {orden === "distancia" ? "ordenado por cercanía" : "ordenado por nota"}
               </>
             ) : (
               <>
-                <b>{ccaa ? `En ${ccaa}` : "En toda España"}</b> ·{" "}
-                <CercaDeMi comunidades={comunidades} variante="linea" />
+                <b>{ccaa ? `En ${ccaa}` : "En toda España"}</b>
+                <Sep />
+                <Link href={`/zona?volver=${encodeURIComponent(ruta)}`}>Cambiar zona</Link>
               </>
             )}
           </div>

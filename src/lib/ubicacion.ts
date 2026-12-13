@@ -56,7 +56,9 @@ export function distanciaKm(a: Ubicacion, b: Ubicacion): number {
 
 /** Pide la ubicación al navegador. Si tarda o falla la precisa, reintenta con la aproximada (antena/wifi).
  * Devuelve la ubicación o un texto que explica qué pasa y cómo arreglarlo. */
-export function pedirUbicacion(): Promise<{ ok: true; ubic: Ubicacion } | { ok: false; error: string }> {
+export function pedirUbicacion(): Promise<
+  { ok: true; ubic: Ubicacion } | { ok: false; error: string; denegada?: boolean }
+> {
   return new Promise((resolver) => {
     if (!window.isSecureContext || !navigator.geolocation)
       return resolver({ ok: false, error: "Este navegador no permite pedir la ubicación en esta página." });
@@ -67,11 +69,7 @@ export function pedirUbicacion(): Promise<{ ok: true; ubic: Ubicacion } | { ok: 
     };
     const fallo = (e: GeolocationPositionError, reintento: boolean) => {
       if (e.code === e.PERMISSION_DENIED)
-        return resolver({
-          ok: false,
-          error:
-            "Has bloqueado la ubicación para esta web. Actívala en los ajustes del navegador (en iPhone: Ajustes › Privacidad › Localización › Safari) y vuelve a pulsar.",
-        });
+        return resolver({ ok: false, error: "Ubicación bloqueada. Elige tu provincia.", denegada: true });
       if (reintento)
         return navigator.geolocation.getCurrentPosition(exito, (e2) => fallo(e2, false), {
           enableHighAccuracy: false,

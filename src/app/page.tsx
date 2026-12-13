@@ -21,7 +21,6 @@ import { rutaDia } from "@/features/spots/componentes/VistaDia";
 import { cargar, NOMBRE_CORTO } from "@/features/spots/datos";
 import { COOKIE_CCAA, COOKIE_CERCA, leerCerca } from "@/lib/zona";
 import { MESES } from "@/lib/fechas";
-import CercaDeMi from "@/ui/CercaDeMi";
 import Cifra from "@/ui/Cifra";
 import Escala from "@/ui/Escala";
 import { IconoAmanecer, IconoCalendario, IconoNocheSeccion, IconoPajaro, IconoCamara } from "@/ui/Iconos";
@@ -77,21 +76,21 @@ export default async function Portada({ searchParams }: Props) {
               <Sep />
               lo mejor a menos de {KM_CERCA} km
               <Sep />
-              ordenado por cercanía <Link href="/zona?volver=/">Cambiar</Link>
+              ordenado por cercanía
+              <Sep />
+              <Link href="/zona?volver=/">Cambiar zona</Link>
             </>
           ) : zona ? (
             <>
               <b>En {zona}</b>
               <Sep />
-              <Link href="/zona?volver=/">Cambiar</Link>
+              <Link href="/zona?volver=/">Cambiar zona</Link>
             </>
           ) : (
             <>
               <b>En toda España</b>
               <Sep />
-              <CercaDeMi comunidades={comunidades()} variante="linea" />
-              <Sep />
-              <Link href="/zona?volver=/">Elige tu zona</Link>
+              <Link href="/zona?volver=/">Cambiar zona</Link>
             </>
           )}
         </div>
