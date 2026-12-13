@@ -15,8 +15,8 @@ export default function PaginaAlertas() {
     <main className="calendario alertas">
       <header className="titular">
         <p className="rotulo">Avisos · gratis y sin cuenta</p>
-        <h1>Los mejores momentos, en tu calendario</h1>
-        <p className="entradilla">Elige tu zona y suscríbete desde el móvil o el ordenador.</p>
+        <h1>Avisos en tu calendario</h1>
+        <p className="entradilla">Suscríbete desde el móvil o el ordenador a los mejores momentos de tu zona.</p>
       </header>
 
       <section className="seccion">

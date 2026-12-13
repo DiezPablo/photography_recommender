@@ -148,7 +148,7 @@ export default async function PaginaLugar({ params }: Props) {
             className="boton"
             href={`/fauna/aqui?lat=${l.lat.toFixed(3)}&lon=${l.lon.toFixed(3)}&radio=${l.r <= 5 ? 5 : l.r <= 10 ? 10 : 20}&lugar=${encodeURIComponent(l.n)}`}
           >
-            Qué veo aquí un día concreto, con luz y tiempo →
+            Qué veo aquí un día →
           </Link>{" "}
           <span className="enlaces-secundarios">
             <a

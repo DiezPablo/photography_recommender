@@ -1,4 +1,4 @@
-// La Vía Láctea aquí (spec 029b): el cálculo (funciones puras, astronomía real) y la página sin JavaScript.
+// Vía Láctea desde aquí (spec 029b): el cálculo (funciones puras, astronomía real) y la página sin JavaScript.
 import { expect, test } from "@playwright/test";
 import { Body, Illumination } from "astronomy-engine";
 import { posicion } from "../src/features/alinear/calculo";
@@ -234,7 +234,7 @@ test.describe("sin JavaScript", () => {
     await page.goto("/luz/noche");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Noche");
     await expect(page.locator(".entradilla")).toContainText(/Luna al \d+ %/);
-    await expect(page.getByRole("link", { name: /La Vía Láctea aquí/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Vía Láctea desde aquí/ })).toBeVisible();
     await expect(page.locator("main").getByRole("link", { name: /Sobre un objeto/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Próximas noches señaladas" })).toBeVisible();
   });
@@ -365,7 +365,7 @@ test("la ficha de un spot y la vista Noche enlazan a la página con el punto", a
   await page.goto("/luz/dia/0/astro");
   const spot = await page.locator('#contenido a[href^="/luz/spot/"]').first().getAttribute("href");
   await page.goto(spot!);
-  const enlace = page.getByRole("link", { name: "La Vía Láctea aquí", exact: true });
+  const enlace = page.getByRole("link", { name: "Vía Láctea desde aquí", exact: true });
   await expect(enlace).toHaveAttribute("href", /^\/luz\/via-lactea\?punto=-?[\d.]+,-?[\d.]+&spot=/);
   await enlace.click();
   await expect(page.getByRole("heading", { name: "Cómo se ve aquí" })).toBeVisible();

@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { denegarUbicacion } from "./ayudas";
 import { CATEGORIAS, medirDiseno } from "./util/diseno";
@@ -23,8 +25,6 @@ const RUTAS = [
 /** Comprobaciones aún en rojo: `categoria:ruta` → id del hallazgo de la spec 032. */
 const PENDIENTES: Record<string, string> = {
   "decimales:/luz/spot/cala-d-hort-03b9": "T10",
-  "migas:/fauna/lugar/zona-donana": "T5",
-  "migas:/luz/spot/cala-d-hort-03b9": "T5",
 };
 
 for (const [nombre, ruta] of RUTAS) {
@@ -87,4 +87,54 @@ test("táctil: cabecera, pie y barra inferior miden al menos 44 px", async ({ pa
     );
     expect(pequenos, ruta).toEqual([]);
   }
+});
+
+test("una sola navegación: con migas no hay pestañas", async ({ page }) => {
+  for (const ruta of ["/luz/spot/cala-d-hort-03b9", "/fauna/lugar/zona-donana", "/plan", "/fuentes", "/zona"]) {
+    await page.goto(ruta);
+    const migas = await page.locator(".migas").count();
+    const pestanas = await page.locator("nav.subpestanas").count();
+    expect(migas > 0 && pestanas > 0, `${ruta}: migas ${migas}, pestañas ${pestanas}`).toBe(false);
+  }
+});
+
+test("/plan cuelga de Más (migas y barra)", async ({ page }) => {
+  await page.goto("/plan");
+  await expect(page.locator(".migas")).toContainText("Más");
+  await expect(page.locator(".barra-inferior [aria-current=page]")).toHaveText("Más");
+});
+
+test("glosario: las variantes descartadas no están en los textos visibles de src", ({}, info) => {
+  test.skip(info.project.name !== "diseno-iphone", "es una comprobación de ficheros: basta con una vez");
+  const descartadas = [
+    "Ver lo cercano",
+    'Fauna cerca"',
+    "Elige tu zona",
+    "Cambiar mi zona",
+    "Elegir provincia",
+    "Ir a su capital",
+    "Ver mi comunidad",
+    "Cómo se calcula",
+    "Calendario del cielo",
+    "Recíbelo en tu calendario",
+    "Noche y Vía Láctea",
+    "La Vía Láctea desde un punto",
+    "Qué veo en un lugar y un día",
+    "Qué veo aquí un día concreto",
+    "llegar en coche ↗",
+    "Ruta en OpenStreetMap ↗",
+  ];
+  const hallados: string[] = [];
+  const recorrer = (dir: string) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const ruta = join(dir, e.name);
+      if (e.isDirectory()) recorrer(ruta);
+      else if (/\.tsx?$/.test(e.name) && !/(via-lactea|metodo)/.test(ruta)) {
+        const txt = readFileSync(ruta, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+        for (const d of descartadas) if (txt.includes(d)) hallados.push(`${ruta}: ${d}`);
+      }
+    }
+  };
+  recorrer(join(__dirname, "..", "src"));
+  expect(hallados).toEqual([]);
 });

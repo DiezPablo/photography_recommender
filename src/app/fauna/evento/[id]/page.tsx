@@ -141,7 +141,7 @@ export default async function PaginaFenomeno({ params }: Props) {
                 {e.descripcion} {e.consejo}
               </p>
               <p className="fiabilidad">
-                <b>Fiabilidad:</b> {fiabilidad}.
+                <b>Datos:</b> {fiabilidad}.
               </p>
             </li>
           ))}

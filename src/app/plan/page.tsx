@@ -187,7 +187,7 @@ export default async function PaginaPlan({ searchParams }: Props) {
           ))}
         </>
       ) : (
-        <p className="vacio">Ningún spot con ese plan. Prueba con más distancia o en toda España.</p>
+        <p className="vacio">Ningún spot con ese plan. Prueba con más distancia o con toda España.</p>
       )}
 
       {r.temporada.length > 0 && (
@@ -235,7 +235,7 @@ export default async function PaginaPlan({ searchParams }: Props) {
           </ul>
           <p className="nota-pie enlaces-en-linea">
             <Link href={rutaHabitual(r.mes, "noche")}>Dónde suele estar despejado de noche en {MESES[r.mes]}</Link>
-            <Link href={rutaCalendario("paisaje", r.mes)}>Calendario del cielo</Link>
+            <Link href={rutaCalendario("paisaje", r.mes)}>Calendario de luz</Link>
           </p>
         </section>
       )}
@@ -244,7 +244,7 @@ export default async function PaginaPlan({ searchParams }: Props) {
         {r.conPrevision
           ? "Los días dentro de la previsión (cinco) salen del ranking de ese día, con amaneceres y noches solo si su nota es al menos regular; los demás, de lo habitual del mes."
           : "Sin previsión: atardeceres y amaneceres que suelen salir bien ese mes (clima de diez años y cómo es cada sitio). Vuelve unos días antes para verlo con previsión."}{" "}
-        <Link href="/luz/metodo">Cómo se calcula</Link>
+        <Link href="/luz/metodo">Cómo se puntúa</Link>
       </p>
     </main>
   );

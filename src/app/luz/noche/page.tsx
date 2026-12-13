@@ -26,7 +26,7 @@ export default function Noche() {
       <h1>Noche</h1>
       <p className="entradilla">{resumenNoche(hoy)}</p>
       <div className="lista-tarjetas">
-        <TarjetaSeccion href="/luz/via-lactea" icono={<IconoNocheSeccion />} titulo="La Vía Láctea aquí">
+        <TarjetaSeccion href="/luz/via-lactea" icono={<IconoNocheSeccion />} titulo="Vía Láctea desde aquí">
           Elige un punto y te decimos cómo se ve y qué noches.
         </TarjetaSeccion>
         <TarjetaSeccion href="/luz/alinear" icono={<IconoLunaLlena />} titulo="Sobre un objeto">

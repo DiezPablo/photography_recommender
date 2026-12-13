@@ -36,8 +36,8 @@ const MOMENTO_BUSCAR: Partial<Record<Filtro, string>> = {
 
 /** Solo se avisa cuando la previsión no es fiable (a 4-5 días); hoy y mañana no hace falta decirlo. */
 const AVISO_FIABILIDAD = {
-  media: "Fiabilidad media: revísalo la víspera.",
-  baja: "Fiabilidad baja: a más de 3 días las nubes cambian.",
+  media: "Previsión dudosa: revísalo la víspera.",
+  baja: "Previsión dudosa: a más de 3 días las nubes cambian.",
 };
 
 /** Momento de «lo habitual» que corresponde al de la pantalla (niebla, luna y todos van al atardecer). */

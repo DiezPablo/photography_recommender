@@ -155,7 +155,7 @@ test.describe("sin JavaScript", () => {
 
   test("el formulario de /zona lista las 52 capitales", async ({ page }: { page: Page }) => {
     await page.goto("/zona?volver=/");
-    await expect(page.locator("select[name=provincia] option")).toHaveCount(53); // + «Elige una provincia»
+    await expect(page.locator("select[name=provincia] option")).toHaveCount(53); // + «Tu provincia»
     await expect(page.locator("main a.cerca-boton, .cabecera a.cerca-boton")).toHaveCount(1);
   });
 });

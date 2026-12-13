@@ -42,7 +42,7 @@ export default function AccesoSpot({
           Cómo llegar ↗
         </a>
         <a href={osmRuta} target="_blank" rel="noopener">
-          Ruta en OpenStreetMap ↗
+          Cómo llegar (OpenStreetMap) ↗
         </a>
         {fotosGoogle && (
           <a href={gmapsVer} target="_blank" rel="noopener">

@@ -21,7 +21,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       { name: "Luz de hoy", url: "/luz" },
-      { name: "Fauna cerca de mí", url: "/fauna/aqui" },
+      { name: "Qué veo aquí un día", url: "/fauna/aqui" },
       { name: "Este finde", url: "/fauna?cuando=finde" },
     ],
   };

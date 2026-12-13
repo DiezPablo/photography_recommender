@@ -23,7 +23,7 @@ test("ficha de un sitio de noche sin previsión: bloque, lista ✓/~/✗, enlace
   await expect(lista.locator("li")).toHaveCount(3);
   for (const f of ["Cielo", "Horizonte sur", "Acceso"]) await expect(lista).toContainText(f);
   await expect(lista).toContainText("aparcamiento a 350 m");
-  await expect(bloque.getByRole("link", { name: "La Vía Láctea aquí" })).toHaveAttribute(
+  await expect(bloque.getByRole("link", { name: "Vía Láctea desde aquí" })).toHaveAttribute(
     "href",
     /^\/luz\/via-lactea\?punto=28\.3500%2C\+-16\.9000&spot=prueba-noche-01$/,
   );
@@ -39,8 +39,8 @@ test("ficha de un sitio de noche sin previsión: bloque, lista ✓/~/✗, enlace
   for (const ausente of ["Lo habitual", "Previsión día a día", "Para las nubes", "nubes", "Nubes"])
     expect(texto).not.toContain(ausente);
   expect((await page.locator("main a").allInnerTexts()).filter((t) => /nubes/i.test(t))).toEqual([]);
-  // «La Vía Láctea aquí» responde 200
-  const hrefVia = (await bloque.getByRole("link", { name: "La Vía Láctea aquí" }).getAttribute("href")) ?? "";
+  // «Vía Láctea desde aquí» responde 200
+  const hrefVia = (await bloque.getByRole("link", { name: "Vía Láctea desde aquí" }).getAttribute("href")) ?? "";
   expect((await page.request.get(hrefVia)).status()).toBe(200);
   // «Sobre un objeto» abre el formulario relleno, sin error por la falta de altura
   await bloque.getByRole("link", { name: "Sobre un objeto" }).click();

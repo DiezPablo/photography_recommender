@@ -1,5 +1,5 @@
 // «Noche en este sitio» (spec 028c, sobre el diseño de la 030): la nota fija del sitio con la lista «Por qué esta
-// nota» y los enlaces a «La Vía Láctea aquí» y «Sobre un objeto». Sin meteo de ningún tipo (ni previsión ni
+// nota» y los enlaces a «Vía Láctea desde aquí» y «Sobre un objeto». Sin meteo de ningún tipo (ni previsión ni
 // climatología) ni enlaces a otro spot para ver las nubes. `sinPrevision`: el sitio no tiene previsión del tiempo.
 import Link from "next/link";
 import type { NotaNoche } from "@/features/lugares/datos";
@@ -66,7 +66,7 @@ export default function NocheEnSitio({
         </p>
       )}
       <p className="enlaces">
-        <Link href={urlVia({ lat, lon, spot: id })}>La Vía Láctea aquí</Link>
+        <Link href={urlVia({ lat, lon, spot: id })}>Vía Láctea desde aquí</Link>
         <Link href={`/luz/alinear?${alinear.toString()}`}>Sobre un objeto</Link>
       </p>
     </section>

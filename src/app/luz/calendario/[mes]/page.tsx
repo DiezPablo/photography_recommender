@@ -31,7 +31,7 @@ export default async function PaginaMes({ params }: Props) {
         <p className="rotulo">Calendario</p>
         <h1>Qué fotografiar en {MESES[mes]}</h1>
         <p className="aviso-suscripcion">
-          <Link href="/luz/alertas">Recíbelo en tu calendario →</Link> con los mejores momentos previstos en tu zona.
+          <Link href="/luz/alertas">Avisos en tu calendario →</Link> con los mejores momentos previstos en tu zona.
         </p>
       </header>
       {eventos ? (

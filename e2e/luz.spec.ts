@@ -116,10 +116,9 @@ test("ficha de un spot: notas con desglose, sol, luna, Vía Láctea, fotos y có
     "Contaminación lumínica",
   ])
     await expect(hoy.getByText(t, { exact: true }).first()).toBeVisible();
-  await expect(page.locator(".acceso-ficha .enlaces").getByRole("link", { name: "Cómo llegar" })).toHaveAttribute(
-    "href",
-    /google\.com\/maps\/dir/,
-  );
+  await expect(
+    page.locator(".acceso-ficha .enlaces").getByRole("link", { name: "Cómo llegar ↗", exact: true }),
+  ).toHaveAttribute("href", /google\.com\/maps\/dir/);
   await mapaListo(page);
   await expect(page.locator(".leaflet-overlay-pane path").first()).toBeVisible(); // líneas de azimut
   const fotos = page.locator(".galeria figure");
@@ -134,8 +133,13 @@ test("funciona sin JavaScript: ranking y filtros son enlaces", async ({ browser,
   const page = await ctx.newPage();
   await page.goto("/luz");
   await expect(page.locator(".ranking .fila").first()).toBeVisible();
+  await expect(page.locator(".selector-momento").getByRole("link", { name: "Noche" })).toHaveAttribute(
+    "href",
+    "/luz/via-lactea",
+  );
   await page.locator("#contenido").getByRole("link", { name: "Noche" }).first().click();
-  await expect(page).toHaveURL(/\/luz\/dia\/\d\/astro$/); // el día de /luz es el de hoy, con el informe de ayer es el 1
+  await expect(page).toHaveURL(/\/luz\/via-lactea$/); // «Noche» lleva a la sección Noche, como la barra
+  await page.goto("/luz/dia/0/amanecer");
   await page
     .locator(".ranking .fila")
     .first()

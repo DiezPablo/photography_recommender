@@ -20,7 +20,7 @@ export default function FaunaCerca({ id, lat, lon }: { id: string; lat: number; 
   return (
     <section className="seccion fauna-cerca" aria-labelledby="fauna-cerca">
       <h2 className="rotulo" id="fauna-cerca">
-        Fauna cerca
+        Fauna a menos de 15 km
       </h2>
       <ul className="lista-cerca-catalogo">
         {lugares.map((c) => {

@@ -19,7 +19,7 @@ export default function PaginaCalendario() {
         <p className="rotulo">Calendario · {MESES[mes]}</p>
         <h1>Qué fotografiar este mes</h1>
         <p className="aviso-suscripcion">
-          <Link href="/luz/alertas">Recíbelo en tu calendario →</Link> con los mejores momentos previstos en tu zona.
+          <Link href="/luz/alertas">Avisos en tu calendario →</Link> con los mejores momentos previstos en tu zona.
         </p>
       </header>
       {eventos ? <VistaMes eventos={eventos} mes={mes} mesHoy={mes} /> : <p>El calendario aún no está disponible.</p>}

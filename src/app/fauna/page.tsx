@@ -114,14 +114,13 @@ export default async function DondeIrFauna({ searchParams }: Props) {
             </ol>
           ) : (
             <p className="nota-pie">
-              No hay lugares con datos {donde}. <Link href="/fauna">Prueba con toda España</Link>.
+              No hay lugares con datos {donde}. <Link href="/fauna">Ver toda España</Link>.
             </p>
           )}
         </section>
 
         <p className="nota-pie">
-          <Link href="/fauna/carta">Por especie →</Link> ·{" "}
-          <Link href="/fauna/aqui">Qué veo en un lugar y un día →</Link>
+          <Link href="/fauna/carta">Por especie →</Link> · <Link href="/fauna/aqui">Qué veo aquí un día →</Link>
         </p>
       </div>
       <MapaPlegable>

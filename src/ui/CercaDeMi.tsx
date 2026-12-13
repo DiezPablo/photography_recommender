@@ -77,7 +77,7 @@ export function FormularioZona({ volver }: { volver: string }) {
         <label>
           <span>Provincia</span>
           <select name="provincia" className="boton" defaultValue="" required>
-            <option value="">Elige una provincia</option>
+            <option value="">Tu provincia</option>
             {PROVINCIAS.map((p) => (
               <option key={p.nombre} value={p.nombre}>
                 {p.nombre}
@@ -154,12 +154,12 @@ export default function CercaDeMi() {
           </summary>
           <div className="cerca-lista" onClick={() => menu.current?.removeAttribute("open")}>
             <button type="button" onClick={() => aplicar.cerca(ruta, ubic)}>
-              Ver lo cercano
+              Cerca de mí
             </button>
             <button type="button" onClick={() => pedir()}>
               Actualizar mi ubicación
             </button>
-            <Link href={`/zona?volver=${encodeURIComponent(ruta)}`}>Elegir provincia</Link>
+            <Link href={`/zona?volver=${encodeURIComponent(ruta)}`}>Cambiar zona</Link>
             <button type="button" onClick={() => aplicar.olvidar(ruta)}>
               Olvidar ubicación
             </button>

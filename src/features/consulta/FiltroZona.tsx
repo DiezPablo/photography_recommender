@@ -114,7 +114,7 @@ export default function FiltroZona({
             )}
             {!js && (
               <button type="submit" className="boton">
-                Ver mi comunidad
+                Usar esta zona
               </button>
             )}
           </form>

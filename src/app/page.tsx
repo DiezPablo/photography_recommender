@@ -23,7 +23,7 @@ import { COOKIE_CCAA, COOKIE_CERCA, leerCerca } from "@/lib/zona";
 import { MESES } from "@/lib/fechas";
 import Cifra from "@/ui/Cifra";
 import Escala from "@/ui/Escala";
-import { IconoAmanecer, IconoCalendario, IconoNocheSeccion, IconoPajaro, IconoCamara } from "@/ui/Iconos";
+import { IconoCalendario, IconoCamara, IconoRuta } from "@/ui/Iconos";
 import TarjetaSeccion from "@/ui/TarjetaSeccion";
 import Sep from "@/ui/Sep";
 
@@ -53,7 +53,6 @@ export default async function Portada({ searchParams }: Props) {
     ...fenomenosEnMarcha(hoy, "paisaje", zona).slice(0, 2),
     ...fenomenosEnMarcha(hoy, "fauna", zona),
   ].slice(0, 3);
-  const donde = cerca ? "cerca de ti" : plan.enZona && zona ? zona : "toda España";
   const cuando = finde ? "este finde" : "hoy";
   return (
     <main className="portada-rasante">
@@ -147,7 +146,7 @@ export default async function Portada({ searchParams }: Props) {
 
         <section className="inicio-fauna" aria-labelledby="inicio-fauna">
           <h2 className="rotulo" id="inicio-fauna">
-            Fauna · {donde}
+            Fauna · este mes
           </h2>
           {fauna.lugar ? (
             <Link href={`/fauna/lugar/${fauna.lugar.l.id}`} className="tarjeta-plan tarjeta-fauna">
@@ -174,30 +173,28 @@ export default async function Portada({ searchParams }: Props) {
             <p className="nota-pie">Nada destacado en fauna estos días.</p>
           )}
           <p className="inicio-zona">
-            <Link href="/fauna">→ Dónde ir en fauna</Link>
+            <Link href="/fauna">Dónde ir en fauna →</Link>
           </p>
         </section>
 
         <nav className="ir-directo" aria-label="Ir directo">
           <h2 className="rotulo">Ir directo</h2>
           <div className="ir-directo-rejilla">
-            <TarjetaSeccion href="/luz" icono={<IconoAmanecer size={22} />} titulo="Atardecer y amanecer" />
-            <TarjetaSeccion
-              href="/luz/via-lactea"
-              icono={<IconoNocheSeccion size={22} />}
-              titulo="La Vía Láctea desde un punto"
-            />
             <TarjetaSeccion href="/luz/alinear" icono={<IconoCamara size={22} />} titulo="Sobre un objeto" />
-            <TarjetaSeccion href="/fauna" icono={<IconoPajaro size={22} />} titulo="Fauna cerca" />
             <TarjetaSeccion href="/luz/calendario" icono={<IconoCalendario size={22} />} titulo="Calendario de luz" />
-            <TarjetaSeccion href="/fauna/calendario" icono={<IconoCalendario size={22} />} titulo="Berrea, grullas…" />
+            <TarjetaSeccion
+              href="/fauna/calendario"
+              icono={<IconoCalendario size={22} />}
+              titulo="Calendario de fauna"
+            />
+            <TarjetaSeccion href="/plan" icono={<IconoRuta size={22} />} titulo="Plan de varios días" />
           </div>
         </nav>
 
         {noche && (
           <p className="inicio-noche">
             <span className="rotulo">Esta noche</span> Luna al {noche.luna} % · {noche.texto}{" "}
-            <Link href="/luz/via-lactea">→ Vía Láctea</Link>
+            <Link href="/luz/via-lactea">Vía Láctea →</Link>
           </p>
         )}
 

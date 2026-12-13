@@ -3,7 +3,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GuardarSinConexion from "@/ui/GuardarSinConexion";
-import IrASitio from "@/ui/IrASitio";
 import OlvidarZona from "@/ui/OlvidarZona";
 import { GRUPOS_MAS } from "@/ui/grupos-mas";
 import TarjetaSeccion from "@/ui/TarjetaSeccion";
@@ -45,9 +44,6 @@ export default function Mas() {
   return (
     <main className="prosa mas">
       <h1>Más</h1>
-      <div className="ir-sitio-movil">
-        <IrASitio id="ir-sitio-mas" />
-      </div>
       {GRUPOS_MAS.map((g) => (
         <section
           key={g.id}
@@ -67,7 +63,7 @@ export default function Mas() {
             {g.id === "general" && (
               <>
                 <TarjetaSeccion href="/zona" icono={<IconoUbicacion />} titulo="Tu zona">
-                  Provincia o comunidad, sin darnos tu ubicación.
+                  Elige tu provincia, sin darnos tu ubicación.
                 </TarjetaSeccion>
               </>
             )}
@@ -80,7 +76,7 @@ export default function Mas() {
               </p>
               <p className="nota-pie">
                 El tema (claro, oscuro, rojo) se elige con el icono de la cabecera.{" "}
-                <Link href="/zona">Cambiar mi zona</Link>
+                <Link href="/zona">Cambiar zona</Link>
               </p>
             </>
           )}
