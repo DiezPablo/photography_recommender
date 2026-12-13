@@ -52,6 +52,51 @@ for (const tema of ["claro", "oscuro", "rojo"]) {
   });
 }
 
+// Spec 032e (T7): el texto del pico de la barra anual sobre cada categoría y el chip de foto sobre su velo, en los tres temas.
+for (const tema of ["claro", "oscuro", "rojo"]) {
+  test(`contraste del pico y del chip de foto en el tema ${tema}`, async ({ page }) => {
+    await page.goto("/fuentes");
+    const medidas = await page.evaluate((tema) => {
+      document.documentElement.dataset.tema = tema;
+      // rgb(r g b / a) o color(srgb r g b / a), con canales de 0 a 1 (los de color-mix)
+      const num = (v: string) => {
+        const n = (v.match(/[\d.]+/g) ?? []).map(Number);
+        return v.startsWith("color(") ? [n[0] * 255, n[1] * 255, n[2] * 255, n[3] ?? 1] : n;
+      };
+      const picos: Record<string, number[][]> = {};
+      for (const cat of ["flora", "otono", "fauna", "paisaje", "agua", "nieve"]) {
+        const caja = document.createElement("div");
+        caja.className = `cat-${cat}`;
+        caja.innerHTML = '<div class="barra-anual"><span class="pico">D</span></div>';
+        document.body.append(caja);
+        const cs = getComputedStyle(caja.querySelector(".pico")!);
+        picos[cat] = [num(cs.color), num(cs.backgroundColor)];
+        caja.remove();
+      }
+      const chip = document.createElement("span");
+      chip.className = "credito";
+      document.body.append(chip);
+      const cs = getComputedStyle(chip);
+      const resultado = { picos, chip: [num(cs.color), num(cs.backgroundColor)] };
+      chip.remove();
+      return resultado;
+    }, tema);
+    const fallos: string[] = [];
+    for (const [cat, [texto, fondo]] of Object.entries(medidas.picos)) {
+      const c = contraste(texto.slice(0, 3), fondo.slice(0, 3));
+      if (c < 4.5) fallos.push(`pico ${cat}: ${c.toFixed(2)} < 4.5`);
+    }
+    const [texto, velo] = medidas.chip;
+    const alfa = velo[3] ?? 1;
+    for (const base of [255, 0]) {
+      const fondo = velo.slice(0, 3).map((v) => v * alfa + base * (1 - alfa));
+      const c = contraste(texto.slice(0, 3), fondo);
+      if (c < 4.5) fallos.push(`chip sobre ${base === 255 ? "blanco" : "negro"}: ${c.toFixed(2)} < 4.5`);
+    }
+    expect(fallos).toEqual([]);
+  });
+}
+
 // Spec 030k: la poda. Sin colores sueltos fuera de los tokens, sin alias viejos y sin variables sin definir.
 test("poda: los estilos solo usan tokens definidos y ningún color suelto", async () => {
   const { readdirSync, readFileSync } = await import("node:fs");

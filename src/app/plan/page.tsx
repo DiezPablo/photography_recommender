@@ -233,8 +233,8 @@ export default async function PaginaPlan({ searchParams }: Props) {
               </li>
             ))}
           </ul>
-          <p className="nota-pie">
-            <Link href={rutaHabitual(r.mes, "noche")}>Dónde suele estar despejado de noche en {MESES[r.mes]}</Link> ·{" "}
+          <p className="nota-pie enlaces-en-linea">
+            <Link href={rutaHabitual(r.mes, "noche")}>Dónde suele estar despejado de noche en {MESES[r.mes]}</Link>
             <Link href={rutaCalendario("paisaje", r.mes)}>Calendario del cielo</Link>
           </p>
         </section>

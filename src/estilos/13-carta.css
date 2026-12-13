@@ -109,6 +109,13 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 2px;
 }
+@media (max-width: 599px) {
+  /* 12 botones de 44 px no caben en una fila: dos filas de seis */
+  .carta-meses {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+}
 .carta-meses legend {
   margin-bottom: 6px;
 }

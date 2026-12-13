@@ -1641,3 +1641,81 @@ fieldset.selector-astro label,
 .desliza[data-desliza="ninguno"] {
   --desliza-fin: 0px;
 }
+
+/* ---- Objetivos táctiles (spec 032e, T6): todo control mide al menos 44 × 44 px sin cambiar el tamaño de letra.
+   Donde el control está dentro de una línea (migas), el relleno se compensa con margen negativo: el diseño no se
+   mueve y el área de toque crece. Los enlaces dentro de una frase no se tocan (≥ 24 px de línea, ≥ 8 px entre ellos). */
+.marca {
+  min-height: 44px;
+  min-inline-size: 44px;
+  align-items: center;
+}
+.menu a,
+.menu-mas summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-height: 44px;
+}
+.pie nav a {
+  min-inline-size: 44px;
+  justify-content: center;
+}
+.migas {
+  gap: 12px 0;
+}
+.migas a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-inline-size: 44px;
+  padding-inline: 12px;
+  margin-block: -6px;
+  margin-inline: -12px;
+}
+.meses a,
+.pestanas a,
+.indice-provincias a,
+th > a,
+.momentos-mas a,
+.enlaces-secundarios a,
+.veredicto-foto figcaption a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-inline-size: 44px;
+}
+.momentos-mas a {
+  line-height: 1.25;
+}
+button.quitar {
+  min-height: 44px;
+  min-inline-size: 44px;
+}
+summary {
+  min-block-size: 44px;
+}
+.plegable > summary,
+.ver-puntos > summary {
+  padding-block: 10px;
+}
+input:not([type="hidden"], [type="checkbox"], [type="radio"], [type="range"]),
+select,
+textarea {
+  min-height: 44px;
+}
+/* Título-enlace de una fila de fenómenos: en su propia línea, sin pisar la fecha ni «ahora» (F6) */
+.fenomenos li > b {
+  display: block;
+}
+.fenomenos li small {
+  margin-left: 0;
+}
+/* Dos enlaces largos seguidos: cada uno en su línea, para que el de dos líneas no pise al otro */
+.enlaces-en-linea a {
+  display: block;
+  padding-block: 8px;
+}
