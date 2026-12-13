@@ -1303,12 +1303,14 @@ html[data-mes="12"] [data-m="12"] {
 .cerca-lista a:hover {
   background: var(--superficie-2);
 }
+/* El panel va en el flujo, debajo de la cabecera, con los márgenes de las tarjetas (032i) */
+.cerca-zona {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 12px var(--e-4) 0;
+}
 .cerca-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 1100;
-  width: min(360px, calc(100vw - 24px));
+  position: relative;
   display: grid;
   gap: 8px;
   padding: 12px;
@@ -1316,8 +1318,22 @@ html[data-mes="12"] [data-m="12"] {
   border: 1px solid var(--borde-control);
   border-radius: var(--radio-m);
 }
+.cerca-cerrar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--texto);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
 .cerca-panel .estado-ubic {
-  margin: 0;
+  margin: 0 40px 0 0;
 }
 .cerca-ayuda {
   font-size: 0.85rem;
@@ -1336,7 +1352,6 @@ html[data-mes="12"] [data-m="12"] {
   .cerca {
     position: static;
   }
-  .cerca-panel,
   .cerca-lista {
     position: fixed;
     inset-inline: 12px;

@@ -5,9 +5,10 @@
 // estás. Si se deniega, abre el formulario de zona. También lleva «Olvidar ubicación».
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { RADIO_DEFECTO, useFiltroCerca } from "@/features/spots/filtro";
 import { useHidratado } from "@/lib/almacen";
+import { abrirPanel, cerrarPanel, panelAbierto, usePanelUbicacion } from "@/lib/panelUbicacion";
 import { PROVINCIAS, buscarProvincia } from "@/lib/provincias";
 import {
   guardarUbicacion,
@@ -66,6 +67,7 @@ export function FormularioZona({ volver }: { volver: string }) {
     const p = buscarProvincia(valor);
     if (!p) return;
     guardarUbicacion({ lat: p.lat, lon: p.lon });
+    cerrarPanel();
     if (volver.split("?")[0].startsWith("/luz") || ["/", "/fauna"].includes(volver.split("?")[0]))
       aplicar.cerca(volver, p);
     else router.push(volver);
@@ -93,16 +95,82 @@ export function FormularioZona({ volver }: { volver: string }) {
   );
 }
 
+/** El panel de zona, en el flujo de la página (debajo de la cabecera, con los márgenes del contenido): solo existe si se
+ *  abrió con «Cerca de mí». Se cierra al navegar, al elegir provincia, con Escape, con su botón y al pulsar fuera. */
+export function PanelUbicacion() {
+  const ruta = usePathname();
+  const { estado, formulario, denegada } = usePanelUbicacion();
+  const caja = useRef<HTMLDivElement>(null);
+  const abierto = panelAbierto({ estado, formulario, denegada });
+
+  // al navegar no queda nada abierto
+  useEffect(() => cerrarPanel(), [ruta]);
+
+  // al abrir con formulario, el foco va al selector
+  useEffect(() => {
+    if (formulario) caja.current?.querySelector<HTMLElement>("select")?.focus();
+  }, [formulario]);
+
+  useEffect(() => {
+    if (!abierto) return;
+    const volverAlBoton = () => document.querySelector<HTMLElement>(".cabecera .cerca-boton")?.focus();
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      cerrarPanel();
+      volverAlBoton();
+    };
+    const fuera = (e: Event) => {
+      const t = e.target as Element | null;
+      if (t?.closest(".cerca-panel, .cerca-boton")) return;
+      cerrarPanel();
+    };
+    document.addEventListener("keydown", tecla);
+    document.addEventListener("pointerdown", fuera);
+    return () => {
+      document.removeEventListener("keydown", tecla);
+      document.removeEventListener("pointerdown", fuera);
+    };
+  }, [abierto]);
+
+  if (!abierto) return null;
+  return (
+    <div className="cerca-zona">
+      <div className="cerca-panel" ref={caja} role="region" aria-label="Tu zona">
+        <button
+          type="button"
+          className="cerca-cerrar"
+          aria-label="Cerrar"
+          onClick={() => {
+            cerrarPanel();
+            document.querySelector<HTMLElement>(".cabecera .cerca-boton")?.focus();
+          }}
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+        {estado && (
+          <p role="status" className="estado-ubic">
+            {estado}
+          </p>
+        )}
+        {formulario && <FormularioZona volver={ruta} />}
+        {denegada && (
+          <details className="cerca-ayuda">
+            <summary>¿Cómo activarla?</summary>
+            <p>Permite la ubicación para esta web en los ajustes del navegador o del móvil y vuelve a pulsar.</p>
+          </details>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function CercaDeMi() {
   const ruta = usePathname();
   const js = useHidratado();
   const ubic = useUbicacion();
   const aplicar = useAplicar();
-  const [estado, setEstado] = useState("");
-  const [formulario, setFormulario] = useState(false);
-  const [denegada, setDenegada] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
-  // tras navegar, el menú «Cerca de ti» se cierra; también al elegir una de sus opciones (la ruta puede no cambiar)
+  // tras navegar, el menú «Cerca de mí» se cierra; también al elegir una de sus opciones (la ruta puede no cambiar)
   useEffect(() => menu.current?.removeAttribute("open"), [ruta]);
 
   // la provincia elegida sin JavaScript llega como cookie: se pasa también al navegador (distancias de Luz)
@@ -114,47 +182,27 @@ export default function CercaDeMi() {
 
   async function pedir(e?: React.MouseEvent) {
     e?.preventDefault();
-    setFormulario(false);
-    setEstado("Buscando tu ubicación…");
+    abrirPanel({ estado: "Buscando tu ubicación…" });
     const r = await pedirUbicacion();
     if (!r.ok) {
-      setEstado(r.error);
-      setDenegada(!!r.denegada);
-      setFormulario(true);
+      abrirPanel({ estado: r.error, formulario: true, denegada: !!r.denegada });
       return;
     }
-    setEstado("");
+    cerrarPanel();
     aplicar.cerca(ruta, r.ubic);
   }
 
-  const panel = (estado || formulario) && (
-    <div className="cerca-panel">
-      {estado && (
-        <p role="status" className="estado-ubic">
-          {estado}
-        </p>
-      )}
-      {formulario && <FormularioZona volver={ruta} />}
-      {denegada && (
-        <details className="cerca-ayuda">
-          <summary>¿Cómo activarla?</summary>
-          <p>Permite la ubicación para esta web en los ajustes del navegador o del móvil y vuelve a pulsar.</p>
-        </details>
-      )}
-    </div>
-  );
-
   if (js && ubic) {
     return (
-      <div className={`cerca cerca-cabecera`}>
+      <div className="cerca cerca-cabecera">
         <details ref={menu} className="cerca-menu">
           <summary className="boton cerca-boton">
             <IconoUbicacion size={18} />
-            <span>Cerca de ti</span>
+            <span>Cerca de mí</span>
           </summary>
           <div className="cerca-lista" onClick={() => menu.current?.removeAttribute("open")}>
             <button type="button" onClick={() => aplicar.cerca(ruta, ubic)}>
-              Cerca de mí
+              Ver lo de mi zona
             </button>
             <button type="button" onClick={() => pedir()}>
               Actualizar mi ubicación
@@ -165,12 +213,11 @@ export default function CercaDeMi() {
             </button>
           </div>
         </details>
-        {panel}
       </div>
     );
   }
   return (
-    <div className={`cerca cerca-cabecera`}>
+    <div className="cerca cerca-cabecera">
       <Link
         href={`/zona?volver=${encodeURIComponent(ruta)}`}
         className="boton cerca-boton"
@@ -179,12 +226,11 @@ export default function CercaDeMi() {
         <IconoUbicacion size={18} />
         <span>Cerca de mí</span>
       </Link>
-      {panel}
     </div>
   );
 }
 
-/** «Cerca de ti» en un formulario de consulta o de plan, solo si hay ubicación guardada (032c): pone `lat` y `lon` (1 decimal, ~11 km) y lo envía. */
+/** «Cerca de mí» en un formulario de consulta o de plan, solo si hay ubicación guardada (032c): pone `lat` y `lon` (1 decimal, ~11 km) y lo envía. */
 export function CercaEnFormulario() {
   const hidratado = useHidratado();
   const ubic = useUbicacion();
@@ -213,7 +259,7 @@ export function CercaEnFormulario() {
   return (
     <>
       <button type="button" className="boton" onClick={(e) => buscar(e.currentTarget)}>
-        Cerca de ti
+        Cerca de mí
       </button>
     </>
   );

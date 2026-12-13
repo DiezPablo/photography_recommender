@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SITIO } from "@/lib/sitio";
 import { Logo } from "@/ui/Iconos";
 import Tema, { SCRIPT_TEMA } from "@/ui/Tema";
-import CercaDeMi from "@/ui/CercaDeMi";
+import CercaDeMi, { PanelUbicacion } from "@/ui/CercaDeMi";
 import IrASitio from "@/ui/IrASitio";
 import { IconoLupa } from "@/ui/Iconos";
 import { BarraInferior, MenuPrincipal, SubNavegacion } from "@/ui/Navegacion";
@@ -64,6 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <SubNavegacion />
+        <PanelUbicacion />
         <div id="contenido">{children}</div>
         <BarraInferior />
         <footer className="pie">

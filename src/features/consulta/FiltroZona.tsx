@@ -1,7 +1,7 @@
 "use client";
 // Filtro de zona de las listas (specs 030d y 031a): «En toda España ▾». Sin JavaScript, un formulario GET por comunidad
 // hacia /buscar (el proxy recuerda la elección en la cookie `rasante_ccaa`); con JavaScript, la comunidad se aplica
-// al cambiarla. Encima, siempre visible, la línea que dice qué pasa («Cerca de ti · a menos de 100 km · ordenado por
+// al cambiarla. Encima, siempre visible, la línea que dice qué pasa («Cerca de mí · a menos de 100 km · ordenado por
 // cercanía») con las pastillas «Por cercanía | Por nota» y la distancia (25 · 50 · 100 km).
 import { RADIOS_CERCA, useFiltroCerca } from "@/features/spots/filtro";
 import { useHidratado } from "@/lib/almacen";
@@ -50,7 +50,7 @@ export default function FiltroZona({
           <div className="linea-zona-texto" aria-live="polite">
             {ubic ? (
               <>
-                <b>⌖ Cerca de ti</b>
+                <b>⌖ Cerca de mí</b>
                 <Sep />a menos de {radio} km
                 <Sep />
                 {orden === "distancia" ? "ordenado por cercanía" : "ordenado por nota"}
