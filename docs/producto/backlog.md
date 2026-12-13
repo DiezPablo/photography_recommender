@@ -34,7 +34,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
   - [x] 027b — Cerca de mí a 25/50/100 km con el mapa siguiendo al filtro; comunidad sin JS vía `/buscar`
 - [ ] 028 — El catálogo: sitios de cuatro mapas de fotógrafos y un generador de sitios para nocturna, sin gastar
   Open-Meteo ni meteo alguna en los nocturnos (`docs/specs/028-catalogo.md`, decisión 0032), en cinco PR por este orden:
-  - [ ] 028a — Importar los mapas a `recursos/sitios_mapas.csv`, `sitios unir`, previsión sin los sitios añadidos, ficha mínima y línea en `/fuentes`
+  - [x] 028a — Importar los mapas a `recursos/sitios_mapas.csv`, `sitios unir`, previsión sin los sitios añadidos, ficha mínima y línea en `/fuentes`
   - [x] 028c — Nota fija de noche (cielo + sur + acceso), «Noche en este sitio» con enlace a `/luz/via-lactea` y «Sitios para la noche» en `/luz/dia/<d>/astro`
   - [x] 028d — Aviso de espacio protegido en los sitios nocturnos
   - [x] 028b — Generador nocturno en Actions (OSM + Wikidata, Bortle ≤ 4, sur ≤ 10°, aparcamiento ≤ 2 km, Commons nocturno; 6 por provincia, 300 en total)
