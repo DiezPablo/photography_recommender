@@ -443,3 +443,5 @@ Pendiente anotado: el texto del pipeline (`rasante/notas/luz.py`, `noche.py`, `n
 cambia porque `tests/fixtures/notas_027c.json` (los textos grabados) no se pudo regenerar en esta sesión; la web ya los
 muestra con coma. También pendientes: F5 (leyenda de frecuencia con la marca de la fila; no hay un hallazgo concreto que
 medir) y el formato único de fecha de S9 («Hoy · Domingo 13 Dic» frente a «13 dic»).
+Deliberado (S4): en la ficha de Luz se quita el enlace de ruta al aparcamiento de la línea «Acceso» (`LineaAcceso`
+con `enlace={false}`); queda un solo «Cómo llegar ↗» y «o en OpenStreetMap ↗» en la misma línea.

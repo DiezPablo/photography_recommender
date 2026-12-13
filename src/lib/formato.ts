@@ -17,5 +17,6 @@ export function mayuscula(texto: string): string {
 
 /** Texto de un dato publicado con punto decimal («AOD 0.05», «0.9 %») pasado a coma, solo para mostrarlo (T10). */
 export function comaTexto(texto: string): string {
-  return texto.replace(/(\d)\.(\d)/g, "$1,$2");
+  // no toca millares («4.000»: tres cifras tras el punto) ni versiones («1.2.3»)
+  return texto.replace(/(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])/g, "$1,$2");
 }

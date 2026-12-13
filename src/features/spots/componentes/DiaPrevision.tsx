@@ -12,6 +12,7 @@ import {
   rumbo,
   type Spot,
   TEXTO_AVISO,
+  TEXTO_SIN_LUNA,
   tramoTexto,
 } from "@/features/spots/datos";
 
@@ -202,7 +203,7 @@ function BloqueNoche({ dia, spot }: { dia: Dia; spot: Spot }) {
 
 /** La luna sin salida ni puesta en el crepúsculo no es una nota: una línea, no una tarjeta (S8). */
 const sinEvento = (m: string, n: { desglose: { texto: string }[] }) =>
-  m === "luna" && n.desglose[0]?.texto.startsWith("Sin salida ni puesta de luna");
+  m === "luna" && n.desglose[0]?.texto === TEXTO_SIN_LUNA;
 
 export default function DiaPrevision({ dia, indice, spot }: { dia: Dia; indice: number; spot: Spot }) {
   const et = etiquetaDia(dia.fecha);
@@ -243,9 +244,7 @@ export default function DiaPrevision({ dia, indice, spot }: { dia: Dia; indice: 
             ) : null;
           })}
         </div>
-        {dia.notas.luna && sinEvento("luna", dia.notas.luna) && (
-          <p className="nota-pie sin-luna">Sin salida ni puesta de luna en el crepúsculo.</p>
-        )}
+        {dia.notas.luna && sinEvento("luna", dia.notas.luna) && <p className="nota-pie sin-luna">{TEXTO_SIN_LUNA}.</p>}
         <details className="plegable mas-dia">
           <summary>Más datos de este día</summary>
           <div className="datos-grid">

@@ -291,5 +291,6 @@ test("la miniatura del veredicto es decorativa y lleva su crédito de Commons vi
   test.skip((await foto.count()) === 0, "el primer spot del ranking no trae foto de Commons");
   await expect(foto.locator("img")).toHaveAttribute("alt", "");
   await expect(page.locator(".veredicto-credito")).toContainText("Foto:");
+  await expect(page.locator(".veredicto-credito a")).toHaveAttribute("href", /^https?:\/\//);
   await expect(page.locator(".veredicto-credito")).toBeVisible();
 });

@@ -248,6 +248,9 @@ export function horaDe(dia: Dia, momento: Momento): string {
   }
 }
 
+/** Texto de la nota de luna sin evento; lo escribe `rasante/notas/luna.py` (lo vigila `tests/test_notas_luna_texto.py`). */
+export const TEXTO_SIN_LUNA = "Sin salida ni puesta de luna en el crepúsculo";
+
 /** Los factores que más pesan (en valor absoluto), sin la base. */
 export function motivos(n: NotaMomento, cuantos = 2): Factor[] {
   return [...n.desglose.slice(1)]
