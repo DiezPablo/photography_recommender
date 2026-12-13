@@ -13,6 +13,12 @@
   align-items: center;
 }
 
+/* La barra inferior (64 px) no tapa lo que se desplaza a la vista ni el foco (WCAG 2.4.11) */
+@media (max-width: 999.98px) {
+  html {
+    scroll-padding-bottom: 72px;
+  }
+}
 .barra-inferior {
   position: fixed;
   left: 0;

@@ -64,7 +64,11 @@ test.describe("sin JavaScript", () => {
     await page.getByLabel("Altura del objeto (m)").fill("249");
     await page.getByLabel("Su base, más alta que tú (m)").fill("96");
     await page.getByLabel("Desde").fill("2026-12-01");
-    await page.getByRole("button", { name: "Buscar fechas" }).click();
+    // el botón queda bajo el pliegue del móvil: se espera a que acabe el desplazamiento suave antes de pulsar
+    const buscar = page.getByRole("button", { name: "Buscar fechas" });
+    await expect(buscar).toBeInViewport({ ratio: 1 });
+    await page.waitForTimeout(500);
+    await buscar.click();
     await expect(page).toHaveURL(/\/luz\/alinear\?.*punto=40\.4773/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("La luna sobre las Cuatro Torres");
     const nochebuena = page.getByRole("article").filter({ hasText: /24 de diciembre de 2026.*la luna sale/ });

@@ -375,7 +375,7 @@
 }
 .fila-lugar {
   display: grid;
-  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--e-3);
   padding: var(--e-3);
@@ -386,6 +386,7 @@
 .fila-lugar-n {
   font-family: var(--f-datos);
   color: var(--texto-3);
+  white-space: nowrap;
 }
 .fila-lugar-enlace {
   display: grid;

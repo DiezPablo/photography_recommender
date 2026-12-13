@@ -303,3 +303,12 @@ a.noche-celda:focus-visible {
 .via-mas {
   margin: 8px 0 0;
 }
+
+/* El titular va en su sitio del DOM, el primero: `.titular { order: 1 }` (04-portada.css) lo mandaba detrás de todo lo
+   que no tiene orden (la respuesta de la Vía Láctea, el formulario de alinear, los resultados de /buscar y /plan). */
+main.via-lactea > .titular,
+main.alinear > .titular,
+main.buscar > .titular,
+main.plan > .titular {
+  order: 0;
+}
