@@ -59,8 +59,21 @@ def hizo_trabajo(trabajos: list[dict]) -> bool:
     return any(t.get("name") != "cuando" and t.get("conclusion") == "success" for t in trabajos)
 
 
-def buenas(workflow: str, cuantas: int = 50, desde: datetime | None = None) -> list[datetime]:
-    """Las últimas ejecuciones que hicieron el trabajo, de la más reciente a la más antigua (hasta `desde`)."""
+def larga(r: dict, minimo: float = 120) -> bool:
+    """Si una ejecución duró lo bastante para haber hecho el trabajo: un «no toca» dura menos de un minuto y una
+    previsión o unos recientes, varios. Filtra sin pedir los trabajos de cada ejecución."""
+    try:
+        a = datetime.fromisoformat(r["startedAt"].replace("Z", "+00:00"))
+        b = datetime.fromisoformat(r["updatedAt"].replace("Z", "+00:00"))
+    except (KeyError, ValueError, AttributeError):
+        return True  # sin tiempos, que lo decida la consulta de sus trabajos
+    return (b - a).total_seconds() >= minimo
+
+
+def buenas(workflow: str, cuantas: int = 400, desde: datetime | None = None) -> list[datetime]:
+    """Las ejecuciones que hicieron el trabajo, de la más reciente a la más antigua (hasta `desde`). Con varios
+    intentos por hora (decisión 0024) hay muchas ejecuciones de segundos: se descartan por duración con una sola
+    consulta y solo las largas se confirman mirando sus trabajos."""
     previas = _gh(
         "run",
         "list",
@@ -71,14 +84,14 @@ def buenas(workflow: str, cuantas: int = 50, desde: datetime | None = None) -> l
         "--limit",
         str(cuantas),
         "--json",
-        "databaseId,createdAt",
+        "databaseId,createdAt,startedAt,updatedAt",
     )
     fechas = []
     for r in previas:
         t = datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00"))
         if desde and t < desde:
             break
-        if hizo_trabajo(_gh("run", "view", str(r["databaseId"]), "--json", "jobs")["jobs"]):
+        if larga(r) and hizo_trabajo(_gh("run", "view", str(r["databaseId"]), "--json", "jobs")["jobs"]):
             fechas.append(t)
     return fechas
 

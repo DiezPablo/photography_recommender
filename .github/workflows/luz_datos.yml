@@ -9,7 +9,7 @@ name: Luz · previsión
 
 on:
   schedule:
-    - cron: "47 * * * *" # cada hora; «cuando» decide
+    - cron: "7,22,37,52 * * * *" # cuatro intentos por hora: GitHub se salta muchos; «cuando» decide (0024)
   workflow_dispatch:
     inputs:
       forzar:

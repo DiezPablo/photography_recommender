@@ -4,7 +4,7 @@ name: Fauna · recientes
 
 on:
   schedule:
-    - cron: "23 * * * *" # cada hora; «cuando» decide (GitHub retrasa los cron horas, decisión 0024)
+    - cron: "3,18,33,48 * * * *" # cuatro intentos por hora; «cuando» decide (GitHub retrasa y se salta cron, decisión 0024)
   workflow_dispatch:
 
 permissions:
