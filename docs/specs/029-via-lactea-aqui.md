@@ -1,6 +1,6 @@
 # 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches
 
-Estado: en curso (029b hecha; 029a se retira con la 029c; faltan 029c y 029d). Enmendada el 12-12-2026 (decisión 0038):
+Estado: en curso (029b y 029c hechas; falta 029d; la 029a se retiró con la 029c). Enmendada el 12-12-2026 (decisión 0038):
 el cielo de un punto cualquiera es una estimación propia a partir de la población, sin rejilla del atlas ni VIIRS.
 Modo: Luz
 Situación del fotógrafo: un finde | un viaje (también la víspera de una noche concreta)
@@ -158,19 +158,19 @@ rejilla (del atlas, de VIIRS o precalculada de la estimación), corregir la esti
 - [x] `make check` y la e2e en verde.
 
 ### 029c
-- [ ] Test sin red de la fórmula con poblaciones sintéticas: sin núcleos → Bortle 1 con `F = 0`; un punto dentro de
+- [x] Test sin red de la fórmula con poblaciones sintéticas: sin núcleos → Bortle 1 con `F = 0`; un punto dentro de
       una ciudad de 3 M → 9; Bortle no baja al acercarse a una ciudad ni al subir su población (monótono); con un
       núcleo a 151 km, igual que sin él.
-- [ ] Test sin red de la calibración: con spots sintéticos generados con `K` y `F` conocidos, recupera `log10 K` a
+- [x] Test sin red de la calibración: con spots sintéticos generados con `K` y `F` conocidos, recupera `log10 K` a
       ±0,1 y `F` a ±0,04.
-- [ ] Fichero de casos compartido `tests/fixtures/cielo_estimacion_casos.json` (poblaciones, `modelo` y puntos con
+- [x] Fichero de casos compartido `tests/fixtures/cielo_estimacion_casos.json` (poblaciones, `modelo` y puntos con
       su Bortle esperado) que pasan igual el test de Python y el de TypeScript de la 029d.
-- [ ] Test del esquema: `cielo_poblaciones.json` lleva `fuente`, `licencia`, `atribucion` y `modelo` completo, sin
-      NaN, y con datos reales (en el job) pesa menos de 150 KB comprimido.
-- [ ] En el diff: sin `rejilla.py`, sin la orden `cielo-rejilla`, sin su test; `luz_cielo.yml` sin teselas de Lorenz.
-- [ ] En el resumen de una ejecución a mano: ±1 clase en ≥ 80 % de los spots y 3 o más clases en ≤ 3 %, con la
+- [x] Test del esquema: `cielo_poblaciones.json` lleva `fuente`, `licencia`, `atribucion` y `modelo` completo, sin
+      NaN, y con datos reales (en el job) pesa menos de 150 KB comprimido (el job lo comprueba).
+- [x] En el diff: sin `rejilla.py`, sin la orden `cielo-rejilla`, sin su test; `luz_cielo.yml` sin teselas de Lorenz.
+- [ ] En el resumen de una ejecución a mano (pendiente: la ejecuta el coordinador en Actions): ±1 clase en ≥ 80 % de los spots y 3 o más clases en ≤ 3 %, con la
       matriz y la comparación con el spot más cercano a ≤ 15 km. Si no se llega, el job falla sin publicar.
-- [ ] `make check` en verde.
+- [x] `make check` en verde.
 
 ### 029d
 - [ ] Test (puro): pasa los casos de `cielo_estimacion_casos.json`; con un `modelo` sintético, una ciudad que da

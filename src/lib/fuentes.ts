@@ -67,7 +67,14 @@ export const FUENTES: Fuente[] = [
     nombre: "World Atlas of Artificial Night Sky Brightness 2025, D. Lorenz",
     url: "https://djlorenz.github.io/astronomy/lp/",
     licencia:
-      "Sin licencia publicada; el «≈ Bortle» es una aproximación nuestra, no del autor. «La Vía Láctea aquí» usará, si se publica, una rejilla derivada (clases de Bortle a ~2 km)",
+      "Sin licencia publicada; el «≈ Bortle» es una aproximación nuestra, no del autor. Solo usamos el «≈ Bortle» de cada spot",
+    modos: ["luz"],
+  },
+  {
+    uso: "Cielo estimado de un punto (población)",
+    nombre: "GeoNames (núcleos de población de 1 000 habitantes o más)",
+    url: "https://www.geonames.org/",
+    licencia: "CC BY 4.0, © GeoNames",
     modos: ["luz"],
   },
   {

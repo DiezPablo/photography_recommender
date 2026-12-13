@@ -15,9 +15,9 @@ ORDENES = {
     "auditar": ("rasante.lugares.auditoria", "Auditoría de lugares.json: cobertura, vacíos y duplicados → informe .md"),
     "clima": ("rasante.clima.cli", "Climatología fotográfica por mes (ERA5) → clima.json"),
     "acceso": ("rasante.acceso.cli", "Aparcamiento más cercano y minutos andando (OSM) → acceso.json"),
-    "cielo-rejilla": (
-        "rasante.cielo.rejilla",
-        "Rejilla de clases de Bortle de España (atlas de Lorenz) → cielo_rejilla.json",
+    "cielo-poblaciones": (
+        "rasante.cielo.poblacion",
+        "Núcleos de población y calibración del cielo estimado → cielo_poblaciones.json",
     ),
     "dron": ("rasante.dron.cli", "¿Se puede volar un dron en cada spot? (ENAIRE y espacios protegidos) → dron.json"),
     "verificar": ("rasante.verificacion.cli", "Lo previsto frente a lo observado (METAR) → verificacion.json"),
