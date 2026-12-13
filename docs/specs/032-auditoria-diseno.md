@@ -435,3 +435,13 @@ fichas sin pestañas (`FICHAS` en `Navegacion.tsx`); `/plan` cuelga solo de Más
 PL1, PL4, B1, M1, N1. `diseno.spec.ts` gana tres pruebas (migas sin pestañas, `/plan` bajo Más, grep del glosario).
 **Pendiente**: T11 (huecos entre migas y rótulo) no se midió ni se tocó; «Esta noche» (pestaña y portada) se mantiene como
 expresión de tiempo, no como nombre de sección; no se ha revisado el formato de fechas del glosario.
+
+## Estado de 032g
+Hecha en la web; ids cerrados: T10 (en la web), L6, S3, S4, S5, S6, S7, S8, S9 (rótulo; el formato de fecha no), F3, F4, FA3.
+`lib/formato.ts` (`dec`, `coma`, `comaTexto`, `mayuscula`): coma decimal solo al mostrar; el JSON sigue con punto.
+Pendiente anotado: el texto del pipeline (`rasante/notas/luz.py`, `noche.py`, `niebla.py`: `:.1f`/`:.2f` → `num()`) no se
+cambia porque `tests/fixtures/notas_027c.json` (los textos grabados) no se pudo regenerar en esta sesión; la web ya los
+muestra con coma. También pendientes: F5 (leyenda de frecuencia con la marca de la fila; no hay un hallazgo concreto que
+medir) y el formato único de fecha de S9 («Hoy · Domingo 13 Dic» frente a «13 dic»).
+Deliberado (S4): en la ficha de Luz se quita el enlace de ruta al aparcamiento de la línea «Acceso» (`LineaAcceso`
+con `enlace={false}`); queda un solo «Cómo llegar ↗» y «o en OpenStreetMap ↗» en la misma línea.

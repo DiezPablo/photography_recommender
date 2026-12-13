@@ -2,6 +2,7 @@
 // mejor momento y tres motivos. Sin foto de fondo: la foto, si hay, va en miniatura al lado del nombre.
 // Los elementos `data-v` los cambia AbrirFragmento al entrar por #d<d>-<m> (con JavaScript).
 import type { ReactNode } from "react";
+import { mayuscula } from "@/lib/formato";
 import Cifra from "@/ui/Cifra";
 
 export default function Veredicto({
@@ -38,23 +39,23 @@ export default function Veredicto({
     <header className="veredicto">
       <p className="rotulo">{rotulo}</p>
       <div className="veredicto-nombre">
-        <h1>{nombre}</h1>
+        <h1>{mayuscula(nombre)}</h1>
         {miniatura && (
           <figure className="veredicto-foto">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={miniatura.src} alt="" width={72} height={72} fetchPriority="high" />
-            {miniatura.credito && (
-              <figcaption>
-                ©{" "}
-                <a href={miniatura.credito.enlace} target="_blank" rel="noopener">
-                  {miniatura.credito.autor}
-                </a>{" "}
-                · {miniatura.credito.licencia || "ver licencia"}
-              </figcaption>
-            )}
           </figure>
         )}
       </div>
+      {miniatura?.credito && (
+        <p className="veredicto-credito">
+          Foto:{" "}
+          <a href={miniatura.credito.enlace} target="_blank" rel="noopener">
+            {miniatura.credito.autor}
+          </a>{" "}
+          · {miniatura.credito.licencia || "ver licencia"}
+        </p>
+      )}
       {nota !== undefined && titulo ? (
         <div className="veredicto-caja" data-veredicto>
           <span data-v="cifra">

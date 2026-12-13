@@ -7,6 +7,7 @@ import {
   type NotaMomento,
   TEXTO_CONFIANZA,
 } from "@/features/spots/modelo";
+import { comaTexto, dec } from "@/lib/formato";
 import Cifra from "@/ui/Cifra";
 import ListaPorQue from "@/features/spots/componentes/PorQue";
 
@@ -41,11 +42,11 @@ export default function Desglose({
         const clase = i === 0 ? "base" : f.puntos > 0 ? "mas" : f.puntos < 0 ? "menos" : "base";
         return (
           <li key={i} className={clase}>
-            <span>{f.texto}</span>
+            <span>{comaTexto(f.texto)}</span>
             <span className="pts">
               {i === 0
-                ? f.puntos.toFixed(1)
-                : `${f.puntos > 0 ? "+" : f.puntos < 0 ? "−" : "±"}${Math.abs(f.puntos).toFixed(1)}`}
+                ? dec(f.puntos, 1)
+                : `${f.puntos > 0 ? "+" : f.puntos < 0 ? "−" : "±"}${dec(Math.abs(f.puntos), 1)}`}
             </span>
             {i > 0 && f.puntos !== 0 && (
               <span className="barra" aria-hidden="true">
@@ -57,7 +58,7 @@ export default function Desglose({
       })}
       <li className="total">
         <span>Nota{suma > 10 || suma < 0 ? " (se recorta a 0-10)" : ""}</span>
-        <span className="pts">{n.nota.toFixed(1)}</span>
+        <span className="pts">{dec(n.nota, 1)}</span>
       </li>
     </ul>
   );
@@ -70,7 +71,7 @@ export default function Desglose({
       data-v-hora={mejor ? `${mejor.ini}–${mejor.fin}` : undefined}
       data-v-prevision={prevision ?? undefined}
       data-v-motivos={motivos(n, 3)
-        .map((f) => f.texto)
+        .map((f) => comaTexto(f.texto))
         .join("|")}
     >
       <p className="nota-dia rotulo">{dia}</p>

@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import VeredictoFauna from "@/features/fauna/VeredictoFauna";
-import { nivelDe } from "@/features/fauna/lista";
+import { ccaaDeLugar, nivelDe } from "@/features/fauna/lista";
 import { escalaCuartil } from "@/features/escala";
 import MapaEventos from "@/ui/mapa/MapaEventos";
 import CalendarioPorGrupo from "@/features/fauna/CalendarioPorGrupo";
@@ -98,7 +98,7 @@ export default async function PaginaLugar({ params }: Props) {
     <main className="calendario espana">
       <Migas items={[{ texto: "Fauna", href: "/fauna" }, { texto: "Dónde ir", href: "/fauna" }, { texto: l.n }]} />
       <VeredictoFauna
-        rotulo={<>{l.t}</>}
+        rotulo={<>{[l.t, ccaaDeLugar(l)].filter(Boolean).join(" · ")}</>}
         nombre={l.n}
         peldano={peldano}
         kicker={`Ahora · ${MESES[mesHoy]}`}

@@ -1,5 +1,6 @@
 // Tipos del informe y utilidades puras: se pueden usar tanto en el servidor como en el navegador.
 import type { Mar } from "@/features/spots/mar";
+import { comaTexto } from "@/lib/formato";
 
 export type Momento = "amanecer" | "atardecer" | "astro" | "niebla" | "luna";
 export const MOMENTOS: Momento[] = ["amanecer", "atardecer", "astro", "niebla", "luna"];
@@ -247,9 +248,15 @@ export function horaDe(dia: Dia, momento: Momento): string {
   }
 }
 
+/** Texto de la nota de luna sin evento; lo escribe `rasante/notas/luna.py` (lo vigila `tests/test_notas_luna_texto.py`). */
+export const TEXTO_SIN_LUNA = "Sin salida ni puesta de luna en el crepúsculo";
+
 /** Los factores que más pesan (en valor absoluto), sin la base. */
 export function motivos(n: NotaMomento, cuantos = 2): Factor[] {
-  return [...n.desglose.slice(1)].sort((a, b) => Math.abs(b.puntos) - Math.abs(a.puntos)).slice(0, cuantos);
+  return [...n.desglose.slice(1)]
+    .sort((a, b) => Math.abs(b.puntos) - Math.abs(a.puntos))
+    .slice(0, cuantos)
+    .map((f) => ({ ...f, texto: comaTexto(f.texto) })); // el dato lleva punto; el texto que se ve, coma (T10)
 }
 
 export function calificacion(nota: number): { texto: string; clase: string } {

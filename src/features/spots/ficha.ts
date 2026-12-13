@@ -1,5 +1,6 @@
 // Lógica de la tarjeta de cada momento en la ficha (spec 027d): mejor momento, previsión y estado de cada factor.
 import { horaLocal, horaSol, zonaHoraria } from "@/lib/sol";
+import { comaTexto } from "@/lib/formato";
 import { type Dia, type Factor, type Momento, MESES, type NotaMomento } from "@/features/spots/modelo";
 
 export type Estado = "bien" | "regular" | "mal";
@@ -107,7 +108,7 @@ export function filasPorQue(n: NotaMomento): FilaPorQue[] {
   return listaPorQue(n).map(({ factor: f, estado }) => ({
     estado,
     textoEstado: TEXTO_ESTADO[estado],
-    nombre: f.nombre ?? f.texto,
+    nombre: comaTexto(f.nombre ?? f.texto),
     valor: f.nombre && f.valor ? f.valor : null,
   }));
 }

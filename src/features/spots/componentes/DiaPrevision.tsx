@@ -1,6 +1,6 @@
 // Previsión de un día en la ficha (spec 030h): la tarjeta de cada momento y, plegados en «Más datos de este día»,
 // los paneles de sol, luna y Vía Láctea.
-import Cifra from "@/ui/Cifra";
+import { coma, dec } from "@/lib/formato";
 import Desglose from "@/features/spots/componentes/Desglose";
 import { mejorMomento, textoPrevision } from "@/features/spots/ficha";
 import { textoMarea } from "@/features/spots/mar";
@@ -9,10 +9,10 @@ import {
   type Dia,
   etiquetaDia,
   MOMENTOS,
-  NOMBRE_CORTO,
   rumbo,
   type Spot,
   TEXTO_AVISO,
+  TEXTO_SIN_LUNA,
   tramoTexto,
 } from "@/features/spots/datos";
 
@@ -75,7 +75,7 @@ function BloqueLuz({ dia, momento }: { dia: Dia; momento: "amanecer" | "atardece
         {m && (
           <>
             <dt>Visibilidad</dt>
-            <dd>{m.visibilidad_km} km</dd>
+            <dd>{coma(m.visibilidad_km)} km</dd>
             <dt>Prob. de lluvia</dt>
             <dd>{m.lluvia} %</dd>
             <dt>Viento · temperatura</dt>
@@ -121,13 +121,13 @@ function BloqueNoche({ dia, spot }: { dia: Dia; spot: Spot }) {
           <dt>Noche sin luna</dt>
           <dd>
             {n.luna.sin_luna.length ? n.luna.sin_luna.map((t) => tramoTexto(t)).join(", ") : "ninguna"}
-            {n.luna.horas_sin_luna ? ` (${n.luna.horas_sin_luna} h)` : ""}
+            {n.luna.horas_sin_luna ? ` (${coma(n.luna.horas_sin_luna)} h)` : ""}
           </dd>
           {lp && (
             <>
               <dt>Contaminación lumínica</dt>
               <dd>
-                ≈ Bortle {lp.bortle} · {lp.sqm.toFixed(2)} mag/″² · {lp.descripcion}
+                ≈ Bortle {lp.bortle} · {dec(lp.sqm, 2)} mag/″² · {lp.descripcion}
               </dd>
             </>
           )}
@@ -156,7 +156,7 @@ function BloqueNoche({ dia, spot }: { dia: Dia; spot: Spot }) {
                 {vl.altura_max}° a las {vl.hora_max} ({rumbo(vl.azimut_max)})
               </dd>
               <dt>Fotografiable sin luna</dt>
-              <dd>{vl.horas_sin_luna ? `${vl.horas_sin_luna} h` : "no"}</dd>
+              <dd>{vl.horas_sin_luna ? `${coma(vl.horas_sin_luna)} h` : "no"}</dd>
             </>
           )}
           {mn && (
@@ -176,13 +176,13 @@ function BloqueNoche({ dia, spot }: { dia: Dia; spot: Spot }) {
               {mn.vapor_mm != null && (
                 <>
                   <dt>Vapor de agua (columna)</dt>
-                  <dd>{mn.vapor_mm} mm</dd>
+                  <dd>{coma(mn.vapor_mm)} mm</dd>
                 </>
               )}
               {mn.aod != null && (
                 <>
                   <dt>Aerosoles (AOD)</dt>
-                  <dd>{mn.aod}</dd>
+                  <dd>{coma(mn.aod)}</dd>
                 </>
               )}
               {mn.cupula && (
@@ -201,6 +201,10 @@ function BloqueNoche({ dia, spot }: { dia: Dia; spot: Spot }) {
   );
 }
 
+/** La luna sin salida ni puesta en el crepúsculo no es una nota: una línea, no una tarjeta (S8). */
+const sinEvento = (m: string, n: { desglose: { texto: string }[] }) =>
+  m === "luna" && n.desglose[0]?.texto === TEXTO_SIN_LUNA;
+
 export default function DiaPrevision({ dia, indice, spot }: { dia: Dia; indice: number; spot: Spot }) {
   const et = etiquetaDia(dia.fecha);
   const cuando = et.corto === "Hoy" ? "de hoy" : et.corto === "Mañana" ? "de mañana" : `del ${et.largo.split(" ")[0]}`;
@@ -209,16 +213,6 @@ export default function DiaPrevision({ dia, indice, spot }: { dia: Dia; indice: 
     <details className="dia" open={indice === 0} id={`dia-${indice}`}>
       <summary>
         <h2>{et.corto === et.largo.slice(0, 3) ? et.largo : `${et.corto} · ${et.largo}`}</h2>
-        <span className="mini-notas">
-          {MOMENTOS.map((m) => {
-            const n = dia.notas[m];
-            return n ? (
-              <span key={m} title={`${NOMBRE_CORTO[m]}: ${n.nota}`}>
-                <small>{NOMBRE_CORTO[m]}</small> <Cifra nota={n.nota} />
-              </span>
-            ) : null;
-          })}
-        </span>
         {dia.fiabilidad !== "alta" && (
           <span className={`fiabilidad ${dia.fiabilidad}`}>fiabilidad {dia.fiabilidad}</span>
         )}
@@ -236,7 +230,7 @@ export default function DiaPrevision({ dia, indice, spot }: { dia: Dia; indice: 
         <div className="notas-grid">
           {MOMENTOS.map((m) => {
             const n = dia.notas[m];
-            return n ? (
+            return n && !sinEvento(m, n) ? (
               <Desglose
                 key={m}
                 momento={m}
@@ -250,6 +244,7 @@ export default function DiaPrevision({ dia, indice, spot }: { dia: Dia; indice: 
             ) : null;
           })}
         </div>
+        {dia.notas.luna && sinEvento("luna", dia.notas.luna) && <p className="nota-pie sin-luna">{TEXTO_SIN_LUNA}.</p>}
         <details className="plegable mas-dia">
           <summary>Más datos de este día</summary>
           <div className="datos-grid">

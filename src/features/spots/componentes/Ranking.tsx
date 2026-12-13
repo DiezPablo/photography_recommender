@@ -10,6 +10,7 @@ import { filtrar, ordenar, POR_PAGINA, useFiltroCerca } from "@/features/spots/f
 import { useHidratado } from "@/lib/almacen";
 import { useUbicacion } from "@/lib/ubicacion";
 import Cifra from "@/ui/Cifra";
+import { mayuscula } from "@/lib/formato";
 import { IconoAviso } from "@/ui/Iconos";
 import type { FilaRanking } from "@/features/spots/tipos";
 import type { Foto } from "@/features/spots/modelo";
@@ -113,7 +114,7 @@ export default function Ranking({
                   <span className="pos">{String(i + 1).padStart(2, "0")}</span>
                   {f.cifra ? <Cifra habitual={Math.round(f.nota * 10)} /> : <Cifra nota={f.nota} />}
                   <div className="fila-txt">
-                    <h3>{f.nombre}</h3>
+                    <h3>{mayuscula(f.nombre)}</h3>
                     <p className="meta">
                       {mostrarMomento && <span>{NOMBRE_CORTO[f.momento]}</span>}
                       {f.hora && <span>{f.hora}</span>}
