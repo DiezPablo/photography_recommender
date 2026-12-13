@@ -412,3 +412,14 @@ queda la máscara fija a la derecha. Ids cerrados: T4, P4, H3, PL3, VL1. **Pendi
 misma columna en escritorio): cada página tiene su propia columna de contenido (x = 79 a 323 con las pestañas a 83), no
 hay una sola x a la que alinearlas sin tocar los `main`; se deja para decidir con 032e/032h. El medidor ya cubría el
 desplazable sin `.desliza`. Captura: `032-capturas/despues/portada-iphone14-oscuro.png`.
+
+## Estado de 032e
+Hecha: todos los controles de la nota de táctiles a ≥ 44 × 44 px (`12-diseno.css`, bloque «Objetivos táctiles»): marca, menú
+y «Más», pie, migas (relleno con margen negativo: el diseño no se mueve), `.meses`, `.pestanas`, índice de provincias,
+`th > a`, `button.quitar`, `summary`, campos y enlaces de bloque; los de la carta de meses pasan a dos filas de seis en
+< 600 px. Los enlaces en línea no se tocan. T7: el pico de la barra anual mezcla `--c-cat` con `--texto` (62 %) y la letra
+usa `--superficie`; `--velo` del tema rojo sube a 88 %. F6: el título del fenómeno va en su línea; en `/plan` los dos
+enlaces de la nota van en bloque. `contraste.spec.ts` mide el pico en cada categoría y el chip sobre blanco y negro en
+los tres temas; `diseno.spec.ts` añade el táctil de cabecera, pie y barra inferior. Ids cerrados: T6, T7, F6, VL2, ME1,
+O1 (índice), O2, O3, O4, O5 (contraste); fuera de `PENDIENTES` los `tactiles:*` y `solapes:*`. **Pendiente**: T13
+(sin cambios: no hay una x común sin tocar los `main`).

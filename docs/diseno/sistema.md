@@ -54,7 +54,7 @@ Papel y tinta; el color se reserva para el dato. Tres temas con los mismos token
 | `--aviso` | `#8a5a00` | `#f0b75a` | `#ff4a36` | Borde e icono de avisos |
 | `--foco` | `#1f5fbf` | `#8fb8ff` | `#ff4a36` | Anillo de foco |
 | `--sol-texto` | `#7a4410` | `#f6c58e` | `#ff4a36` | Texto del sol en la carta |
-| `--velo` / `--sobre-foto` | `rgb(0 0 0 / 55%)` / `#fff` | igual | `rgb(0 0 0 / 80%)` / `#ff4a36` | Chip sobre una foto |
+| `--velo` / `--sobre-foto` | `rgb(0 0 0 / 55%)` / `#fff` | igual | `rgb(0 0 0 / 88%)` / `#ff4a36` | Chip sobre una foto |
 | `--dron-no` … `--dron-libre` | rojo, naranja, ocre, verde | igual | tres rojos y uno apagado | Estado del dron (solo borde y tinte, con su palabra) |
 
 - La escala es una sola tinta en cuatro luminosidades: se lee con cualquier daltonismo y además va con forma y

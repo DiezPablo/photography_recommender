@@ -246,7 +246,8 @@
   color: var(--texto);
 }
 .barra-anual .pico {
-  background: var(--c-cat);
+  /* el color de la categoría, empujado hacia el color del texto: la letra (--superficie) pasa AA en los tres temas */
+  background: color-mix(in srgb, var(--c-cat) 62%, var(--texto));
   color: var(--superficie);
 }
 .barra-anual .actual {

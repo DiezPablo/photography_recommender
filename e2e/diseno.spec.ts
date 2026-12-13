@@ -25,14 +25,6 @@ const PENDIENTES: Record<string, string> = {
   "decimales:/luz/spot/cala-d-hort-03b9": "T10",
   "migas:/fauna/lugar/zona-donana": "T5",
   "migas:/luz/spot/cala-d-hort-03b9": "T5",
-  "solapes:/fauna/lugar/zona-donana": "F6",
-  "solapes:/plan": "T6",
-  "tactiles:/": "T6",
-  "tactiles:/fauna": "T6",
-  "tactiles:/fauna/lugar/zona-donana": "T6",
-  "tactiles:/luz": "T6",
-  "tactiles:/luz/spot/cala-d-hort-03b9": "T6",
-  "tactiles:/plan": "T6",
 };
 
 for (const [nombre, ruta] of RUTAS) {
@@ -81,4 +73,18 @@ test("ubicación denegada: el panel cabe en la ventana y es corto", async ({ pag
   if (/iPhone/.test(texto)) fallos.push("habla de iPhone sin ser iOS");
   if (/comunidad/i.test(texto)) fallos.push("ofrece elegir comunidad");
   expect(fallos).toEqual([]);
+});
+
+test("táctil: cabecera, pie y barra inferior miden al menos 44 px", async ({ page }) => {
+  for (const ruta of ["/", "/luz", "/fauna", "/plan"]) {
+    await page.goto(ruta);
+    const pequenos = await page.evaluate(() =>
+      [...document.querySelectorAll("header a, header button, header summary, footer a, nav.barra-inferior a, nav a")]
+        .filter((e) => (e as HTMLElement).offsetParent !== null)
+        .map((e) => ({ r: e.getBoundingClientRect(), t: (e.textContent ?? "").trim().slice(0, 20) }))
+        .filter(({ r }) => r.width < 43.5 || r.height < 43.5)
+        .map(({ r, t }) => `«${t}» ${Math.round(r.width)} × ${Math.round(r.height)}`),
+    );
+    expect(pequenos, ruta).toEqual([]);
+  }
 });
