@@ -129,3 +129,11 @@ def test_push_solo_con_la_ultima_buena_vieja():
     ]
     # el tope diario sigue mandando sobre un push con la última vieja
     assert not toca.decidir("push", hora, VENTANAS, vieja, hoy=2, maximo=2, push_vencida=20)[0]
+
+
+def test_larga_descarta_los_no_toca_por_duracion():
+    # medidos en Actions (13-12-2026): un «no toca» dura 11-23 s; una previsión, 8-60 min; unos recientes, 10-15 min
+    assert not toca.larga({"startedAt": "2026-12-13T08:06:00Z", "updatedAt": "2026-12-13T08:06:12Z"})
+    assert toca.larga({"startedAt": "2026-12-13T13:54:00Z", "updatedAt": "2026-12-13T14:21:47Z"})
+    # sin tiempos no se descarta: la decide la consulta de sus trabajos
+    assert toca.larga({})
