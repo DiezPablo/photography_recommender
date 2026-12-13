@@ -18,7 +18,9 @@ const host = proxy ? ipLocal : "localhost";
 const base = process.env.BASE_URL ?? `http://${host}:3100`;
 // Segundo servidor (spec 028c): la build `npm run build:prueba`, con sitios de noche de prueba añadidos a los datos
 const basePrueba = `http://${host}:3101`;
-const NOCHE = /(noche|paisaje)-sitios\.spec\.ts/;
+const NOCHE = /((noche|paisaje)-sitios|diseno-estados)\.spec\.ts/;
+// 032a: la medición de diseño corre en sus propios proyectos (iPhone 14 con Chromium, Pixel 7, 1366 y 1920)
+const DISENO = /diseno\.spec\.ts/;
 // 031d2: el medidor de escritorio corre en un proyecto por ancho (movil y escritorio son los de 412 y 1366)
 const ANCHOS = /escritorio\.spec\.ts/;
 
@@ -50,16 +52,27 @@ export default defineConfig({
     ...(proxy ? { proxy: { server: proxy, bypass: ipLocal } } : {}),
   },
   projects: [
-    { name: "movil", testIgnore: NOCHE, use: { ...devices["Pixel 7"] } },
+    { name: "movil", testIgnore: [NOCHE, DISENO], use: { ...devices["Pixel 7"] } },
     {
       name: "escritorio",
-      testIgnore: NOCHE,
+      testIgnore: [NOCHE, DISENO],
       use: { ...devices["Desktop Chrome"], viewport: { width: 1366, height: 860 } },
     },
     ...[1440, 1920].map((ancho) => ({
       name: `escritorio-${ancho}`,
       testMatch: ANCHOS,
       use: { ...devices["Desktop Chrome"], viewport: { width: ancho, height: ancho === 1920 ? 1080 : 900 } },
+    })),
+    {
+      name: "diseno-iphone",
+      testMatch: DISENO,
+      use: { ...devices["iPhone 14"], defaultBrowserType: "chromium" as const },
+    },
+    { name: "diseno-pixel", testMatch: DISENO, use: { ...devices["Pixel 7"] } },
+    ...[1366, 1920].map((ancho) => ({
+      name: `diseno-${ancho}`,
+      testMatch: DISENO,
+      use: { ...devices["Desktop Chrome"], viewport: { width: ancho, height: ancho === 1920 ? 1080 : 768 } },
     })),
     // con los sitios de noche de prueba (solo en local o en CI: en producción no existen)
     ...(process.env.BASE_URL
@@ -88,7 +101,7 @@ export default defineConfig({
         {
           command: "npx next start -H 0.0.0.0 -p 3101 --keepAliveTimeout 60000",
           url: basePrueba,
-          env: { NEXT_DIST_DIR: ".next-prueba", RASANTE_PRUEBA_NOCHE: "1" },
+          env: { NEXT_DIST_DIR: ".next-prueba", RASANTE_PRUEBA_NOCHE: "1", RASANTE_PRUEBA_PREVISION_VIEJA: "1" },
           reuseExistingServer: true,
           timeout: 60_000,
         },
