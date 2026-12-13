@@ -10,7 +10,7 @@ export interface Peldano {
 
 const NOTA: Record<Nivel, string> = { 4: "Excelente", 3: "Buena", 2: "Regular", 1: "Floja" };
 const CIELO: Record<Nivel, string> = { 4: "Muy bien", 3: "Bien", 2: "Regular", 1: "Mal" };
-const FAUNA: Record<Nivel, string> = { 4: "Mucha", 3: "Bastante", 2: "Poca", 1: "Muy poca" };
+const FAUNA: Record<Nivel, string> = { 4: "Mucha fauna", 3: "Bastante fauna", 2: "Poca fauna", 1: "Muy poca fauna" };
 const DIAS: Record<Nivel, string> = { 4: "Mucho", 3: "Bastante", 2: "Poco", 1: "Nada" };
 
 /** Nota de luz (0-10) y nota fija de noche: ≥ 8, ≥ 6,5, ≥ 4,5. */

@@ -138,3 +138,15 @@ test("glosario: las variantes descartadas no están en los textos visibles de sr
   recorrer(join(__dirname, "..", "src"));
   expect(hallados).toEqual([]);
 });
+
+// Spec 032j: la barra de fauna dice qué mide, y los nombres empiezan por mayúscula.
+test("portada y Fauna: la escala de fauna lleva su sustantivo y los nombres, mayúscula inicial", async ({ page }) => {
+  for (const ruta of ["/", "/fauna"]) {
+    await page.goto(ruta);
+    const palabras = await page.locator(".tarjeta-fauna .escala-palabra, .fila-lugar .escala-palabra").allInnerTexts();
+    for (const p of palabras) expect(p.trim(), ruta).toMatch(/ fauna$/);
+    const nombres = await page.locator(".tarjeta-plan b, .fila-lugar-enlace b").allInnerTexts();
+    for (const n of nombres)
+      expect(n.trim().charAt(0), `${ruta}: «${n}»`).toBe(n.trim().charAt(0).toLocaleUpperCase("es-ES"));
+  }
+});

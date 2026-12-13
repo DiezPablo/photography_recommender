@@ -4,6 +4,7 @@ import Link from "next/link";
 import { cercaDe } from "@/features/lugares/datos";
 import { lugarPorId } from "@/features/fauna/datos";
 import { distanciaKm } from "@/lib/fechas";
+import { mayuscula } from "@/lib/formato";
 
 const TIPO: Record<string, string> = {
   espacio_protegido: "Espacio protegido",
@@ -29,7 +30,7 @@ export default function FaunaCerca({ id, lat, lon }: { id: string; lat: number; 
             <li key={c.id}>
               <span className="punto-cat cat-fauna" aria-hidden />
               <span>
-                <Link href={`/fauna/lugar/${encodeURIComponent(c.id)}`}>{c.nombre}</Link>
+                <Link href={`/fauna/lugar/${encodeURIComponent(c.id)}`}>{mayuscula(c.nombre)}</Link>
                 <small>
                   {TIPO[c.tipo] ?? "Lugar de fauna"} · a {km < 10 ? km.toFixed(1) : Math.round(km)} km
                 </small>

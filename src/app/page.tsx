@@ -19,13 +19,15 @@ import {
 import { fechaCorta, rutaEvento } from "@/features/eventos/datos";
 import { rutaDia } from "@/features/spots/componentes/VistaDia";
 import { cargar, NOMBRE_CORTO } from "@/features/spots/datos";
+import { calificacion } from "@/features/spots/modelo";
 import { COOKIE_CCAA, COOKIE_CERCA, leerCerca } from "@/lib/zona";
 import { MESES } from "@/lib/fechas";
-import Cifra from "@/ui/Cifra";
+import Cifra, { notaTexto } from "@/ui/Cifra";
 import Escala from "@/ui/Escala";
 import { IconoCalendario, IconoCamara, IconoRuta } from "@/ui/Iconos";
 import TarjetaSeccion from "@/ui/TarjetaSeccion";
 import Sep from "@/ui/Sep";
+import { mayuscula } from "@/lib/formato";
 
 export const metadata: Metadata = {
   title: { absolute: "Rasante · dónde ir a fotografiar naturaleza en España" },
@@ -47,6 +49,7 @@ export default async function Portada({ searchParams }: Props) {
   const hoy = informe?.fechas?.[0] ?? new Date().toISOString().slice(0, 10);
   const plan = planDeLuz(finde ? "finde" : "hoy", zona, cerca);
   const f = plan.fila;
+  const floja = !!f && !plan.habitual && calificacion(f.nota).clase === "n-1";
   const fauna = respuestaFauna(plan, zona, hoy, cerca);
   const noche = estaNoche(hoy);
   const temporada = [
@@ -102,6 +105,12 @@ export default async function Portada({ searchParams }: Props) {
           </h2>
           {f ? (
             <>
+              {floja && (
+                <p className="nota-pie" id="luz-floja">
+                  {finde ? "Este finde" : "Hoy"} no hay buena luz {zona || cerca ? "en tu zona" : "en España"}; lo
+                  mejor, {notaTexto(f.nota)} en {mayuscula(f.nombre)}.
+                </p>
+              )}
               <Link href={`/luz/spot/${f.id}`} className="tarjeta-plan">
                 {plan.habitual ? (
                   <Cifra habitual={Math.round(f.nota * 10)} variante="tarjeta" />
@@ -109,7 +118,7 @@ export default async function Portada({ searchParams }: Props) {
                   <Cifra nota={f.nota} variante="tarjeta" />
                 )}
                 <span className="tarjeta-plan-txt">
-                  <b>{f.nombre}</b>
+                  <b>{mayuscula(f.nombre)}</b>
                   <small>
                     {plan.habitual
                       ? `Atardecer\u00a0· lo habitual en ${MESES[plan.mes]}`
@@ -152,7 +161,7 @@ export default async function Portada({ searchParams }: Props) {
             <Link href={`/fauna/lugar/${fauna.lugar.l.id}`} className="tarjeta-plan tarjeta-fauna">
               <Escala peldano={escalaCuartil(fauna.lugar.nivel)} />
               <span className="tarjeta-plan-txt">
-                <b>{fauna.lugar.l.n}</b>
+                <b>{mayuscula(fauna.lugar.l.n)}</b>
                 <small>
                   {fauna.lugar.l.especies} especies este mes
                   {fauna.lugar.l.destacadas.length ? `\u00a0· ${fauna.lugar.l.destacadas.slice(0, 3).join(", ")}` : ""}

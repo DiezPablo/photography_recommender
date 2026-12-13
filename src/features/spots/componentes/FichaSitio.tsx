@@ -12,6 +12,7 @@ import Veredicto from "@/ui/Veredicto";
 import { cargarEventos, starlightDe } from "@/features/eventos/datos";
 import MapaSpot from "@/features/spots/componentes/MapaSpot";
 import type { SitioSinPrevision } from "@/features/spots/modelo";
+import { mayuscula } from "@/lib/formato";
 
 const TIPO: Record<string, string> = {
   monumento: "Monumento",
@@ -45,9 +46,9 @@ export default function FichaSitio({ sitio }: { sitio: SitioSinPrevision }) {
             ? [
                 { texto: "Noche", href: "/luz/via-lactea" },
                 { texto: "Esta noche", href: "/luz/noche" },
-                { texto: sitio.nombre },
+                { texto: mayuscula(sitio.nombre) },
               ]
-            : [{ texto: "Luz", href: "/luz" }, { texto: "Hoy", href: "/luz" }, { texto: sitio.nombre }]
+            : [{ texto: "Luz", href: "/luz" }, { texto: "Hoy", href: "/luz" }, { texto: mayuscula(sitio.nombre) }]
         }
       />
       <Veredicto
