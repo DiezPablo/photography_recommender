@@ -46,7 +46,7 @@ test.describe("con ubicación simulada", () => {
     await page.locator(CERCA).click();
     await expect(page).toHaveURL(/\/fauna\?cerca=40\.4,-3\.7$/);
     await expect(page.locator(".filtro-fauna .linea-zona")).toContainText(
-      "Cerca de ti · a menos de 100 km · Cambiar zona",
+      "Cerca de ti · a menos de 100 km, del más cercano al más lejano · Cambiar zona",
     );
   });
 
