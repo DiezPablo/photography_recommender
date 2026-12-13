@@ -52,3 +52,4 @@ Consecuencias: qué implica y qué queda descartado.
 - [0035](0035-push-no-gasta-cupo.md) — Un push a main no lanza previsión si la última es reciente; la web usa la fecha real y avisa si la previsión es vieja
 - [0036](0036-navegacion-comun-y-cerca-de-mi.md) — Una navegación común para toda la web y «Cerca de mí» con cookie redondeada (modifica la 0033)
 - [0037](0037-un-solo-mapa.md) — Un solo mapa en toda la web: OpenStreetMap, sin el topográfico del IGN
+- [0038](0038-cielo-estimado-por-poblacion.md) — El cielo de un punto cualquiera: estimación propia por población, sin rejilla del atlas ni VIIRS (cambia la fuente de la 0031)
