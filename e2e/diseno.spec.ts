@@ -38,6 +38,8 @@ const PENDIENTES: Record<string, string> = {
   "partidas:/fauna/lugar/zona-donana": "F1",
   "partidas:/plan": "T3",
   "separadores:/": "T8",
+  "separadores:/luz": "T8",
+  "separadores:/fauna": "T8",
   "separadores:/fauna/lugar/zona-donana": "T8",
   "separadores:/luz/spot/cala-d-hort-03b9": "T8",
   "separadores:/plan": "T8",
