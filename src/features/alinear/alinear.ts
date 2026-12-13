@@ -40,6 +40,9 @@ export function leerPunto(texto: string): { lat: number; lon: number } | null {
   return { lat: nums[0], lon: nums[1] };
 }
 
+/** Altura que sale rellena si llegas con un punto y sin altura (un faro, una torre pequeña): editable, dentro de 5–1000 m. */
+export const ALTURA_POR_DEFECTO = 10;
+
 export const enEspana = (lat: number, lon: number) => lat > 27 && lat < 44.5 && lon > -19 && lon < 5;
 
 export function leerAlinear(q: Params, hoy = new Date()): ConsultaAlinear {
