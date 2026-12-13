@@ -134,7 +134,7 @@ select.boton,
   background: var(--superficie-2);
   border-radius: var(--radio-s);
 }
-/* La fila 01 lleva la foto a ancho completo encima (16:9, 200 px como mucho) y el crédito debajo */
+/* La fila 01 lleva la foto a ancho completo encima (16:9, 200 px como mucho; 160 en móvil) y el crédito debajo */
 .foto-portada {
   margin: var(--e-3) 0 0;
   display: grid;
@@ -149,6 +149,12 @@ select.boton,
   object-fit: cover;
   background: var(--superficie-2);
   border-radius: var(--radio);
+}
+/* en el móvil la fila 01 tiene que caber en la primera pantalla (030f): la foto, algo más baja (032l) */
+@media (max-width: 480px) {
+  .foto-portada img {
+    max-height: 160px;
+  }
 }
 .foto-portada figcaption {
   font-size: var(--t-rotulo);

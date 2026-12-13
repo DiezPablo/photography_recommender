@@ -160,5 +160,113 @@ test("portada y Fauna: la escala de fauna dice «especies» y los nombres, mayú
     const nombres = await page.locator(".tarjeta-plan b, .fila-lugar-enlace b").allInnerTexts();
     for (const n of nombres)
       expect(n.trim().charAt(0), `${ruta}: «${n}»`).toBe(n.trim().charAt(0).toLocaleUpperCase("es-ES"));
+
+// Spec 032i: el panel de ubicación bloqueada va en el flujo, no tapa nada, nace cerrado y se cierra de tres formas.
+/** React ya ha enganchado el botón de la cabecera (antes, pulsarlo navega a /zona). */
+const hidratada = (page: import("@playwright/test").Page) =>
+  page.waitForSelector("html[data-js]", { state: "attached" });
+
+async function abrirPanel(page: import("@playwright/test").Page, ruta = "/", scroll = 0) {
+  await denegarUbicacion(page);
+  await page.goto(ruta);
+  await hidratada(page);
+  if (scroll) await page.evaluate((y) => window.scrollTo(0, y), scroll);
+  await page.locator(".cabecera .cerca-boton").click();
+  const panel = page.locator(".cerca-panel");
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+for (const tema of ["light", "dark"] as const) {
+  test.describe(`panel de ubicación · ${tema}`, () => {
+    test.use({ colorScheme: tema });
+
+    test("no tapa ningún título ni se sale de los márgenes del contenido", async ({ page }) => {
+      const panel = await abrirPanel(page);
+      const caja = (await panel.boundingBox())!;
+      const ancho = page.viewportSize()!.width;
+      expect(caja.x, "margen izquierdo").toBeGreaterThanOrEqual(12);
+      expect(caja.x + caja.width, "margen derecho").toBeLessThanOrEqual(ancho - 12 + 0.5);
+      // el panel no va superpuesto: es estático (en el flujo) y todo el contenido empieza por debajo de él
+      expect(await panel.evaluate((e) => getComputedStyle(e).position)).not.toBe("fixed");
+      const debajo = await page.evaluate(() => {
+        const p = document.querySelector(".cerca-panel")!.getBoundingClientRect();
+        return [...document.querySelectorAll("#contenido h1, #contenido h2, #contenido h3")]
+          .map((h) => ({ t: (h.textContent ?? "").slice(0, 30), r: h.getBoundingClientRect() }))
+          .filter(
+            ({ r }) => r.width > 0 && r.height > 0 && r.top < p.bottom - 1 && r.bottom > p.top + 1 && r.left < p.right,
+          )
+          .map(({ t }) => t);
+      });
+      expect(debajo, "títulos tapados por el panel").toEqual([]);
+      // mismos márgenes que las tarjetas: no más ancho que el contenido de la página
+      const contenido = await page.evaluate(() => {
+        const r = document.querySelector("#contenido main")!.getBoundingClientRect();
+        return { x: r.x, w: r.width };
+      });
+      expect(caja.width).toBeLessThanOrEqual(contenido.w + 0.5);
+    });
+
+    test("con la página desplazada, el panel se abre a la vista y con el foco dentro", async ({ page }) => {
+      const panel = await abrirPanel(page, "/", 600);
+      const caja = (await panel.boundingBox())!;
+      const alto = page.viewportSize()!.height;
+      expect(caja.y, "panel por encima de la ventana").toBeGreaterThanOrEqual(0);
+      expect(caja.y + Math.min(caja.height, 100), "panel por debajo de la ventana").toBeLessThanOrEqual(alto);
+      expect(await panel.evaluate((e) => e.contains(document.activeElement))).toBe(true);
+      await expect(page.locator(".cabecera .cerca-boton")).toHaveAttribute("aria-expanded", "true");
+    });
+
+    test("nace cerrado y no sobrevive a navegar", async ({ page }) => {
+      await denegarUbicacion(page);
+      await page.goto("/");
+      await hidratada(page);
+      await expect(page.locator(".cerca-panel")).toHaveCount(0);
+      await abrirPanel(page);
+      for (const destino of ["Luz", "Fauna"]) {
+        await page.locator(".cerca-panel").waitFor();
+        await page.locator(".barra-inferior, header").getByRole("link", { name: destino, exact: true }).first().click();
+        await page.waitForURL(new RegExp(destino === "Luz" ? "/luz" : "/fauna"));
+        await expect(page.locator(".cerca-panel")).toHaveCount(0);
+        await page.goto("/");
+        await hidratada(page);
+        await page.locator(".cabecera .cerca-boton").click();
+      }
+    });
+
+    test("se cierra con Escape, con su botón, al pulsar fuera y al elegir provincia", async ({ page }) => {
+      const panel = await abrirPanel(page);
+      await expect(panel.locator("select")).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(panel).toHaveCount(0);
+      await expect(page.locator(".cabecera .cerca-boton")).toBeFocused();
+
+      await page.locator(".cabecera .cerca-boton").click();
+      const cerrar = page.locator(".cerca-cerrar");
+      const c = (await cerrar.boundingBox())!;
+      expect(c.width, "ancho del botón de cerrar").toBeGreaterThanOrEqual(44);
+      expect(c.height, "alto del botón de cerrar").toBeGreaterThanOrEqual(44);
+      await cerrar.click();
+      await expect(page.locator(".cerca-panel")).toHaveCount(0);
+
+      await page.locator(".cabecera .cerca-boton").click();
+      await expect(page.locator(".cerca-panel")).toBeVisible();
+      await page.locator("#contenido h1").click({ position: { x: 4, y: 4 } });
+      await expect(page.locator(".cerca-panel")).toHaveCount(0);
+
+      await page.locator(".cabecera .cerca-boton").click();
+      await page.locator(".cerca-panel select").selectOption({ index: 1 });
+      await page.locator(".cerca-panel").getByRole("button", { name: "Usar esta zona" }).click();
+      await expect(page.locator(".cerca-panel")).toHaveCount(0);
+    });
+  });
+}
+
+test("una sola variante: «Cerca de mí», nunca «Cerca de ti»", async ({ page }) => {
+  for (const ruta of ["/", "/luz", "/fauna", "/plan", "/luz/via-lactea"]) {
+    await page.goto(ruta);
+    await hidratada(page);
+    await expect(page.getByText("Cerca de ti"), ruta).toHaveCount(0);
+    expect((await medirDiseno(page)).cerca, ruta).toEqual([]);
   }
 });

@@ -17,12 +17,12 @@ test.describe("con ubicación simulada", () => {
     await expect(page.locator(".portada-cabecera .linea-zona")).toContainText("En toda España");
     await page.locator(CERCA).click();
     await expect(page.locator(".portada-cabecera .linea-zona")).toContainText(
-      "Cerca de ti · lo mejor a menos de 100 km · ordenado por cercanía",
+      "Cerca de mí · lo mejor a menos de 100 km · ordenado por cercanía",
     );
     expect(decodeURIComponent((await cookie(context, "rasante_cerca")) ?? "")).toBe("40.4,-3.7");
     const guardada = await page.evaluate(() => JSON.parse(localStorage.getItem("ubicacion") ?? "null"));
     expect(guardada).toEqual({ lat: 40.417, lon: -3.704 });
-    await expect(page.locator(CERCA)).toContainText("Cerca de ti");
+    await expect(page.locator(CERCA)).toContainText("Cerca de mí");
   });
 
   test("Luz: la línea dice que ordena por cercanía, con pastillas, y las filas llevan la distancia", async ({
@@ -32,7 +32,7 @@ test.describe("con ubicación simulada", () => {
     await expect(page).toHaveURL(/\/luz\/dia\//);
     await page.locator(CERCA).click();
     const linea = page.locator(".linea-zona-luz");
-    await expect(linea).toContainText("Cerca de ti · a menos de 100 km · ordenado por cercanía");
+    await expect(linea).toContainText("Cerca de mí · a menos de 100 km · ordenado por cercanía");
     await expect(linea.getByRole("button", { name: "Por cercanía" })).toHaveAttribute("aria-pressed", "true");
     await linea.getByRole("button", { name: "Por nota" }).click();
     await expect(linea).toContainText("ordenado por nota");
@@ -46,7 +46,7 @@ test.describe("con ubicación simulada", () => {
     await page.locator(CERCA).click();
     await expect(page).toHaveURL(/\/fauna\?cerca=40\.4,-3\.7$/);
     await expect(page.locator(".filtro-fauna .linea-zona")).toContainText(
-      "Cerca de ti · a menos de 100 km, del más cercano al más lejano · Cambiar zona",
+      "Cerca de mí · a menos de 100 km, del más cercano al más lejano · Cambiar zona",
     );
   });
 
@@ -54,13 +54,13 @@ test.describe("con ubicación simulada", () => {
     await page.goto("/fauna/hides");
     await page.locator(CERCA).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.locator(".portada-cabecera .linea-zona")).toContainText("Cerca de ti");
+    await expect(page.locator(".portada-cabecera .linea-zona")).toContainText("Cerca de mí");
   });
 
   test("«Olvidar ubicación» borra localStorage y las dos cookies", async ({ page, context, baseURL }) => {
     await page.goto("/");
     await page.locator(CERCA).click();
-    await expect(page.locator(CERCA)).toContainText("Cerca de ti");
+    await expect(page.locator(CERCA)).toContainText("Cerca de mí");
     await context.addCookies([{ name: "rasante_ccaa", value: "Asturias", url: baseURL! }]);
     await page.locator(CERCA).click(); // el summary abre el menú
     await page.getByRole("button", { name: "Olvidar ubicación" }).click();
@@ -75,7 +75,7 @@ test.describe("con ubicación simulada", () => {
     page.on("request", (r) => urls.push(r.url()));
     await page.goto("/");
     await page.locator(CERCA).click();
-    await expect(page.locator(CERCA)).toContainText("Cerca de ti");
+    await expect(page.locator(CERCA)).toContainText("Cerca de mí");
     for (const ruta of ["/fauna", "/luz"]) {
       await page.goto(ruta);
       await page.waitForLoadState("networkidle");
@@ -109,7 +109,7 @@ test.describe("sin JavaScript", () => {
     await page.goto("/zona?provincia=Zamora&volver=/fauna");
     await expect(page).toHaveURL(/\/fauna$/);
     expect(await cookie(context, "rasante_cerca")).toBe("41.5,-5.7");
-    await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("Cerca de ti");
+    await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("Cerca de mí");
   });
 
   test("volver a otro sitio se ignora", async ({ page, baseURL }) => {

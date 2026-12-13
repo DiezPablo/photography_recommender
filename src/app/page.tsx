@@ -74,7 +74,7 @@ export default async function Portada({ searchParams }: Props) {
         <div className="linea-zona" aria-live="polite">
           {cerca ? (
             <>
-              <b>⌖ Cerca de ti</b>
+              <b>⌖ Cerca de mí</b>
               <Sep />
               lo mejor a menos de {KM_CERCA} km
               <Sep />

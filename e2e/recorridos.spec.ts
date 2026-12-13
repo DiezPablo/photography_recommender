@@ -26,7 +26,7 @@ test.describe("R1: dónde voy hoy cerca de mí", () => {
       await page.locator(CERCA).click(); // toque 1
       await expect(page).toHaveURL(/\/$/);
       await expect(page.locator(".portada-cabecera .linea-zona")).toContainText(
-        "Cerca de ti · lo mejor a menos de 100 km",
+        "Cerca de mí · lo mejor a menos de 100 km",
       );
     });
   }
@@ -108,7 +108,7 @@ test.describe("R5: fauna este finde cerca", () => {
     await page.goto("/");
     await page.getByRole("navigation", { name: "¿Cuándo?" }).getByRole("link", { name: "Este finde" }).click();
     await expect(page).toHaveURL(/cuando=finde/);
-    await expect(page.locator(".linea-zona")).toContainText("Cerca de ti");
+    await expect(page.locator(".linea-zona")).toContainText("Cerca de mí");
     await expect(page.locator(".inicio-fauna")).toBeVisible();
   });
   for (const origen of ["/", "/fauna/hides"]) {
