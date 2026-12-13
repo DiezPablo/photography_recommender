@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { RADIO_DEFECTO, useFiltroCerca } from "@/features/spots/filtro";
 import { useHidratado } from "@/lib/almacen";
-import { abrirPanel, cerrarPanel, panelAbierto, usePanelUbicacion } from "@/lib/panelUbicacion";
+import { abrirPanel, cerrarPanel, panelAbierto, usePanelUbicacion, versionPanel } from "@/lib/panelUbicacion";
 import { PROVINCIAS, buscarProvincia } from "@/lib/provincias";
 import {
   guardarUbicacion,
@@ -68,6 +68,7 @@ export function FormularioZona({ volver }: { volver: string }) {
     if (!p) return;
     guardarUbicacion({ lat: p.lat, lon: p.lon });
     cerrarPanel();
+    document.querySelector<HTMLElement>(".cabecera .cerca-boton")?.focus();
     if (volver.split("?")[0].startsWith("/luz") || ["/", "/fauna"].includes(volver.split("?")[0]))
       aplicar.cerca(volver, p);
     else router.push(volver);
@@ -102,27 +103,35 @@ export function PanelUbicacion() {
   const { estado, formulario, denegada } = usePanelUbicacion();
   const caja = useRef<HTMLDivElement>(null);
   const abierto = panelAbierto({ estado, formulario, denegada });
+  const enZona = ruta === "/zona"; // la página ya es el formulario: no se duplica
 
-  // al navegar no queda nada abierto
-  useEffect(() => cerrarPanel(), [ruta]);
-
-  // al abrir con formulario, el foco va al selector
+  // al navegar no queda nada abierto; el foco vuelve al botón solo si estaba dentro del panel
   useEffect(() => {
-    if (formulario) caja.current?.querySelector<HTMLElement>("select")?.focus();
-  }, [formulario]);
+    if (caja.current?.contains(document.activeElement)) botonCabecera()?.focus();
+    cerrarPanel();
+  }, [ruta]);
+
+  // al abrir o cambiar de contenido: se muestra (la cabecera es fija y el panel va en el flujo) y recibe el foco, el
+  // selector si hay formulario y el propio panel en «Buscando…», en el error y en «¿Cómo activarla?»
+  useEffect(() => {
+    if (!abierto || enZona || !caja.current) return;
+    caja.current.scrollIntoView({ block: "start", behavior: "instant" }); // sin el scroll suave de la página
+    (caja.current.querySelector<HTMLElement>("select") ?? caja.current).focus({ preventScroll: true });
+  }, [abierto, enZona, estado, formulario, denegada]);
 
   useEffect(() => {
     if (!abierto) return;
-    const volverAlBoton = () => document.querySelector<HTMLElement>(".cabecera .cerca-boton")?.focus();
     const tecla = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       cerrarPanel();
-      volverAlBoton();
+      botonCabecera()?.focus();
     };
     const fuera = (e: Event) => {
       const t = e.target as Element | null;
       if (t?.closest(".cerca-panel, .cerca-boton")) return;
       cerrarPanel();
+      // el foco vuelve al botón salvo que el clic fuera ya lleve a otro control
+      if (!t?.closest("a,button,input,select,summary,textarea")) botonCabecera()?.focus();
     };
     document.addEventListener("keydown", tecla);
     document.addEventListener("pointerdown", fuera);
@@ -132,17 +141,19 @@ export function PanelUbicacion() {
     };
   }, [abierto]);
 
-  if (!abierto) return null;
+  if (!abierto || enZona) return null;
+  // solo se pinta tras pulsar el botón (en el navegador): la ruta con su query
+  const volver = window.location.pathname + window.location.search;
   return (
     <div className="cerca-zona">
-      <div className="cerca-panel" ref={caja} role="region" aria-label="Tu zona">
+      <div className="cerca-panel" id="panel-ubicacion" ref={caja} tabIndex={-1} role="region" aria-label="Tu zona">
         <button
           type="button"
           className="cerca-cerrar"
           aria-label="Cerrar"
           onClick={() => {
             cerrarPanel();
-            document.querySelector<HTMLElement>(".cabecera .cerca-boton")?.focus();
+            botonCabecera()?.focus();
           }}
         >
           <span aria-hidden="true">✕</span>
@@ -152,7 +163,7 @@ export function PanelUbicacion() {
             {estado}
           </p>
         )}
-        {formulario && <FormularioZona volver={ruta} />}
+        {formulario && <FormularioZona volver={volver} />}
         {denegada && (
           <details className="cerca-ayuda">
             <summary>¿Cómo activarla?</summary>
@@ -164,12 +175,19 @@ export function PanelUbicacion() {
   );
 }
 
+const botonCabecera = () => document.querySelector<HTMLElement>(".cabecera .cerca-boton");
+
 export default function CercaDeMi() {
   const ruta = usePathname();
   const js = useHidratado();
   const ubic = useUbicacion();
   const aplicar = useAplicar();
   const menu = useRef<HTMLDetailsElement>(null);
+  const { estado, formulario } = usePanelUbicacion();
+  // marca que la página ya está hidratada (las pruebas esperan a esto antes de pulsar)
+  useEffect(() => {
+    document.documentElement.dataset.js = "1";
+  }, []);
   // tras navegar, el menú «Cerca de mí» se cierra; también al elegir una de sus opciones (la ruta puede no cambiar)
   useEffect(() => menu.current?.removeAttribute("open"), [ruta]);
 
@@ -182,8 +200,9 @@ export default function CercaDeMi() {
 
   async function pedir(e?: React.MouseEvent) {
     e?.preventDefault();
-    abrirPanel({ estado: "Buscando tu ubicación…" });
+    const v = abrirPanel({ estado: "Buscando tu ubicación…" });
     const r = await pedirUbicacion();
+    if (versionPanel() !== v) return; // se cerró o se cambió de página mientras tanto
     if (!r.ok) {
       abrirPanel({ estado: r.error, formulario: true, denegada: !!r.denegada });
       return;
@@ -221,7 +240,9 @@ export default function CercaDeMi() {
       <Link
         href={`/zona?volver=${encodeURIComponent(ruta)}`}
         className="boton cerca-boton"
-        onClick={js ? pedir : undefined}
+        onClick={js && ruta !== "/zona" ? pedir : undefined}
+        aria-expanded={!!(estado || formulario)}
+        aria-controls="panel-ubicacion"
       >
         <IconoUbicacion size={18} />
         <span>Cerca de mí</span>

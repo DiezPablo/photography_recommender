@@ -142,15 +142,13 @@ test("glosario: las variantes descartadas no están en los textos visibles de sr
 // Spec 032i: el panel de ubicación bloqueada va en el flujo, no tapa nada, nace cerrado y se cierra de tres formas.
 /** React ya ha enganchado el botón de la cabecera (antes, pulsarlo navega a /zona). */
 const hidratada = (page: import("@playwright/test").Page) =>
-  page.waitForFunction(() => {
-    const b = document.querySelector(".cabecera .cerca-boton");
-    return !!b && Object.keys(b).some((k) => k.startsWith("__reactProps"));
-  });
+  page.waitForSelector("html[data-js]", { state: "attached" });
 
-async function abrirPanel(page: import("@playwright/test").Page, ruta = "/") {
+async function abrirPanel(page: import("@playwright/test").Page, ruta = "/", scroll = 0) {
   await denegarUbicacion(page);
   await page.goto(ruta);
   await hidratada(page);
+  if (scroll) await page.evaluate((y) => window.scrollTo(0, y), scroll);
   await page.locator(".cabecera .cerca-boton").click();
   const panel = page.locator(".cerca-panel");
   await expect(panel).toBeVisible();
@@ -185,6 +183,16 @@ for (const tema of ["light", "dark"] as const) {
         return { x: r.x, w: r.width };
       });
       expect(caja.width).toBeLessThanOrEqual(contenido.w + 0.5);
+    });
+
+    test("con la página desplazada, el panel se abre a la vista y con el foco dentro", async ({ page }) => {
+      const panel = await abrirPanel(page, "/", 600);
+      const caja = (await panel.boundingBox())!;
+      const alto = page.viewportSize()!.height;
+      expect(caja.y, "panel por encima de la ventana").toBeGreaterThanOrEqual(0);
+      expect(caja.y + Math.min(caja.height, 100), "panel por debajo de la ventana").toBeLessThanOrEqual(alto);
+      expect(await panel.evaluate((e) => e.contains(document.activeElement))).toBe(true);
+      await expect(page.locator(".cabecera .cerca-boton")).toHaveAttribute("aria-expanded", "true");
     });
 
     test("nace cerrado y no sobrevive a navegar", async ({ page }) => {

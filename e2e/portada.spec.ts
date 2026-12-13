@@ -70,7 +70,7 @@ test("con la cookie rasante_cerca (1 decimal) la portada va por cercanía", asyn
   const page = await ctx.newPage();
   await page.goto("/");
   await expect(page.locator(".portada-cabecera .linea-zona")).toContainText(
-    "Cerca de ti · lo mejor a menos de 100 km · ordenado por cercanía",
+    "Cerca de mí · lo mejor a menos de 100 km · ordenado por cercanía",
   );
   await expect(page.locator(".inicio-fauna")).toContainText("Fauna · este mes");
   // el bloque de fauna da un lugar o un fenómeno de temporada, o dice que no hay nada

@@ -9,12 +9,20 @@ const CERRADO: EstadoPanel = { estado: "", formulario: false, denegada: false };
 let actual = CERRADO;
 const oyentes = new Set<() => void>();
 
+/** Cambia con cada apertura o cierre: una petición de ubicación que tarda sabe así si el panel ya no es el suyo. */
+let version = 0;
+export const versionPanel = () => version;
+
 function poner(e: EstadoPanel) {
   actual = e;
+  version++;
   oyentes.forEach((o) => o());
 }
 
-export const abrirPanel = (e: Partial<EstadoPanel>) => poner({ ...CERRADO, ...e });
+export const abrirPanel = (e: Partial<EstadoPanel>): number => {
+  poner({ ...CERRADO, ...e });
+  return version;
+};
 export const cerrarPanel = () => {
   if (actual !== CERRADO) poner(CERRADO);
 };

@@ -1310,6 +1310,7 @@ html[data-mes="12"] [data-m="12"] {
   padding: 12px var(--e-4) 0;
 }
 .cerca-panel {
+  scroll-margin-top: 76px; /* bajo la cabecera fija */
   position: relative;
   display: grid;
   gap: 8px;
