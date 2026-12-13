@@ -133,6 +133,10 @@ test("funciona sin JavaScript: ranking y filtros son enlaces", async ({ browser,
   const page = await ctx.newPage();
   await page.goto("/luz");
   await expect(page.locator(".ranking .fila").first()).toBeVisible();
+  await expect(page.locator(".selector-momento").getByRole("link", { name: "Noche" })).toHaveAttribute(
+    "href",
+    "/luz/via-lactea",
+  );
   await page.locator("#contenido").getByRole("link", { name: "Noche" }).first().click();
   await expect(page).toHaveURL(/\/luz\/via-lactea$/); // «Noche» lleva a la sección Noche, como la barra
   await page.goto("/luz/dia/0/amanecer");

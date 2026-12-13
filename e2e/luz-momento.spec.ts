@@ -53,9 +53,19 @@ test("sin JavaScript: /luz redirige, el selector cambia de momento y la cookie l
   await page.goto("/luz/dia/0/atardecer");
   const titularAntes = await page.locator("h1").innerText();
   const primeroAntes = await page.locator(".ranking .fila h3").first().innerText();
+  await expect(page.locator(".selector-momento").getByRole("link", { name: "Noche" })).toHaveAttribute(
+    "href",
+    "/luz/via-lactea",
+  );
   await page.locator(".selector-momento").getByRole("link", { name: "Noche" }).click();
   await expect(page).toHaveURL(/\/luz\/via-lactea$/); // mismo destino que «Noche» de la barra
   await page.goto("/luz/dia/0/astro");
+  expect((await ctx.cookies()).find((c) => c.name === "rasante_momento")?.value).toBe("astro"); // visita directa
+  // «Noche» lleva a otra página: no es la actual
+  await expect(page.locator(".selector-momento").getByRole("link", { name: "Noche" })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
   expect(await page.locator("h1").innerText()).not.toBe(titularAntes);
   await expect(page.locator("h1")).toContainText("Noche");
   expect(await page.locator(".ranking .fila h3").first().innerText()).not.toBe("");

@@ -362,6 +362,7 @@ test("buscar: con consulta el formulario va plegado tras «Cambiar»; sin consul
   await page.goto("/buscar?cuando=hoy&que=luz&ccaa=Principado+de+Asturias");
   const d = page.locator("details.cambiar");
   await expect(d).not.toHaveAttribute("open", "");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Luz · ");
   await expect(d.locator("summary")).toContainText("Principado de Asturias");
   await d.locator("summary").click();
   await expect(d.locator("select[name=ccaa]")).toBeVisible();

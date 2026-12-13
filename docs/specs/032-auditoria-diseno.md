@@ -369,6 +369,7 @@ Cada PR quita los `test.fixme` de 032a que arregla y añade sus capturas «despu
 Capturas «después», `docs/producto/backlog.md` y estado de la spec en «hecha».
 
 ## Notas de implementación
+- 032f: «Noche» del selector lleva a `/luz/via-lactea`; el ranking nocturno de un día N>0 (`/luz/dia/N/astro`) ya solo se alcanza por la tira de días.
 - Riesgo principal: 032c cambia la cookie que usa cada formulario; `?ccaa=` y `rasante_ccaa` se siguen leyendo.
 - `hyphens: manual` puede desbordar columnas en Safari con palabras largas: por eso 032b reparte columnas antes de
   quitar los guiones, y la E2E mide desbordes (`scrollWidth`) en los mismos selectores.

@@ -33,6 +33,7 @@ test("con la cookie rasante_ccaa el plan es de esa comunidad", async ({ browser,
   // con spots de Asturias en la previsión, la fila es de ahí; si no los hay, lo dice
   if ((await page.locator(".inicio-luz .inicio-zona").innerText()).includes("Sin previsión")) return ctx.close();
   await expect(tarjeta.locator("small").first()).toContainText("Asturias");
+  await expect(page.locator(".inicio-fauna a.tarjeta-fauna, .inicio-fauna .nota-pie")).toHaveCount(1);
   await ctx.close();
 });
 
@@ -72,5 +73,7 @@ test("con la cookie rasante_cerca (1 decimal) la portada va por cercanía", asyn
     "Cerca de ti · lo mejor a menos de 100 km · ordenado por cercanía",
   );
   await expect(page.locator(".inicio-fauna")).toContainText("Fauna · este mes");
+  // el bloque de fauna da un lugar o un fenómeno de temporada, o dice que no hay nada
+  await expect(page.locator(".inicio-fauna a.tarjeta-fauna, .inicio-fauna .nota-pie")).toHaveCount(1);
   await ctx.close();
 });

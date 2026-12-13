@@ -104,7 +104,8 @@ test("/plan cuelga de Más (migas y barra)", async ({ page }) => {
   await expect(page.locator(".barra-inferior [aria-current=page]")).toHaveText("Más");
 });
 
-test("glosario: las variantes descartadas no están en los textos visibles de src", () => {
+test("glosario: las variantes descartadas no están en los textos visibles de src", ({}, info) => {
+  test.skip(info.project.name !== "diseno-iphone", "es una comprobación de ficheros: basta con una vez");
   const descartadas = [
     "Ver lo cercano",
     'Fauna cerca"',
@@ -129,11 +130,11 @@ test("glosario: las variantes descartadas no están en los textos visibles de sr
       const ruta = join(dir, e.name);
       if (e.isDirectory()) recorrer(ruta);
       else if (/\.tsx?$/.test(e.name) && !/(via-lactea|metodo)/.test(ruta)) {
-        const txt = readFileSync(ruta, "utf8");
+        const txt = readFileSync(ruta, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
         for (const d of descartadas) if (txt.includes(d)) hallados.push(`${ruta}: ${d}`);
       }
     }
   };
-  recorrer("src");
+  recorrer(join(__dirname, "..", "src"));
   expect(hallados).toEqual([]);
 });

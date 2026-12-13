@@ -28,7 +28,7 @@ export default function SelectorMomento({
           <li key={m}>
             <Link
               href={m === "astro" ? "/luz/via-lactea" : ruta(d, m)}
-              aria-current={m === filtro ? "page" : undefined}
+              aria-current={m === filtro && m !== "astro" ? "page" : undefined}
             >
               <IconoMomento momento={m} size={18} />
               {NOMBRE_CORTO[m]}
