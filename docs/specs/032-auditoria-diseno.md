@@ -479,3 +479,6 @@ visibles en la portada y no dependen del navegador. Capturas «antes»: `032-cap
   del lugar en su mes; la de especie, «Mucha/Poca actividad» (registros de este mes frente a su mejor mes).
 - **Pendiente para Pablo**: con nota floja no se sugiere mañana ni la noche (harían falta criterios: ¿cuánto mejor tiene
   que ser mañana?).
+- **Cierre de la segunda ronda**: PR 97 (032i), 98 (032j) y 99 (032l: la foto de la fila 01 de Luz a 140 px en móvil; la
+  prueba de la primera pantalla de Luz pasaba 7 px con las fuentes de la CI). Capturas de la portada con ubicación
+  denegada en iPhone 14: `032-capturas/antes2/` (producción antes) y `032-capturas/despues2/` (producción después), claro y oscuro.
