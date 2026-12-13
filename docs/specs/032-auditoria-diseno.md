@@ -1,6 +1,6 @@
 # 032 — Auditoría del diseño: un solo «Cerca de mí», nada partido con guion, nada cortado sin pista
 
-Estado: en curso (032a y 032b hechas)
+Estado: en curso (032a, 032b, 032c y 032d hechas)
 Modo: ambos (plataforma)
 Situación del fotógrafo: —
 
@@ -403,3 +403,12 @@ comunidad: `provincias.ts` no trae la comunidad); mensaje corto y «¿Cómo acti
 pantalla en móvil; `h1` de Fauna «Fauna en <mes>». Los formularios de `/plan` y `/buscar` ofrecen «Cerca de ti» solo con
 ubicación guardada. El filtro por comunidad de las listas se mantiene como filtro. Ids cerrados: T1, T2, P1, L1, L4, H2,
 FA1, FA2, PL2, B2, Z1, E3, E4. Captura: `032-capturas/despues/portada-denegada-iphone14-oscuro.png`.
+
+## Estado de 032d
+Hecha: clase común `.desliza` (`12-diseno.css`: máscara que desvanece el borde derecho y relleno final de 32 px) en
+`.cuando` (portada y Fauna), `nav.subpestanas`, `.selector-habitual.meses` y `.plan-resumen`; la isla `ui/Desliza.tsx`
+(montada en el `layout`) lleva el activo a la vista al cargar y quita la máscara del lado que ya llegó al final; sin JS
+queda la máscara fija a la derecha. Ids cerrados: T4, P4, H3, PL3, VL1. **Pendiente**: T13 (pestañas y contenido en la
+misma columna en escritorio): cada página tiene su propia columna de contenido (x = 79 a 323 con las pestañas a 83), no
+hay una sola x a la que alinearlas sin tocar los `main`; se deja para decidir con 032e/032h. El medidor ya cubría el
+desplazable sin `.desliza`. Captura: `032-capturas/despues/portada-iphone14-oscuro.png`.

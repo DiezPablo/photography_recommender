@@ -59,7 +59,7 @@ export default async function Portada({ searchParams }: Props) {
     <main className="portada-rasante">
       <header className="portada-cabecera">
         <h1>¿Cuándo tienes tiempo?</h1>
-        <nav className="cuando" aria-label="¿Cuándo?">
+        <nav className="cuando desliza" aria-label="¿Cuándo?">
           <Link href="/" aria-current={finde ? undefined : "page"}>
             Hoy
           </Link>

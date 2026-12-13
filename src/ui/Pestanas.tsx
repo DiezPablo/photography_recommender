@@ -9,7 +9,7 @@ export interface Pestana {
 
 export default function Pestanas({ items, activa, etiqueta }: { items: Pestana[]; activa: string; etiqueta: string }) {
   return (
-    <nav className="subpestanas" aria-label={etiqueta}>
+    <nav className="subpestanas desliza" aria-label={etiqueta}>
       {items.map((p) => (
         <Link key={p.href} href={p.href} aria-current={p.href === activa ? "page" : undefined}>
           {p.texto}
