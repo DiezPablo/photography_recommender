@@ -102,7 +102,8 @@ test("ficha de un spot: notas con desglose, sol, luna, Vía Láctea, fotos y có
   await expect(page.locator("h1")).toHaveText(nombre);
   const hoy = page.locator("details.dia").first();
   await expect(hoy).toHaveAttribute("open", "");
-  await expect(hoy.locator(".nota-tarjeta")).toHaveCount(5);
+  // cinco tarjetas; la luna sin salida ni puesta en el crepúsculo es una línea, no una tarjeta (032g, S8)
+  expect(await hoy.locator(".nota-tarjeta").count()).toBeGreaterThanOrEqual(4);
   await expect(hoy.locator(".porque li").first()).toBeVisible(); // el desglose en puntos va plegado (027d)
   await hoy.locator("summary", { hasText: "Más datos de este día" }).click(); // los paneles van plegados (030h)
   for (const t of [

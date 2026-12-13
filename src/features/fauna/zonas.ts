@@ -5,13 +5,15 @@ export interface ZonaEspana {
   lat: number;
   lon: number;
   radioKm: number;
+  /** qué es, para el rótulo («Parque Nacional») */
+  tipo: string;
 }
 
 export const ZONAS_ESPANA: ZonaEspana[] = [
-  { id: "donana", nombre: "Doñana", lat: 37.0, lon: -6.45, radioKm: 20 },
-  { id: "gredos", nombre: "Sierra de Gredos", lat: 40.26, lon: -5.2, radioKm: 15 },
-  { id: "picos", nombre: "Picos de Europa", lat: 43.2, lon: -4.85, radioKm: 20 },
-  { id: "gallocanta", nombre: "Laguna de Gallocanta", lat: 40.98, lon: -1.5, radioKm: 10 },
+  { id: "donana", nombre: "Doñana", lat: 37.0, lon: -6.45, radioKm: 20, tipo: "Parque Nacional" },
+  { id: "gredos", nombre: "Sierra de Gredos", lat: 40.26, lon: -5.2, radioKm: 15, tipo: "Parque Regional" },
+  { id: "picos", nombre: "Picos de Europa", lat: 43.2, lon: -4.85, radioKm: 20, tipo: "Parque Nacional" },
+  { id: "gallocanta", nombre: "Laguna de Gallocanta", lat: 40.98, lon: -1.5, radioKm: 10, tipo: "Humedal Ramsar" },
 ];
 
 /** Lo que devuelve /fauna/datos/[bloque]: las celdas de un bloque de 100 km y los nombres de sus especies. */

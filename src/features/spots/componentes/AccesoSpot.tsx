@@ -34,7 +34,7 @@ export default function AccesoSpot({
             <dd>{elevacion} m</dd>
           </div>
         )}
-        <LineaAcceso catalogo="luz" id={id} />
+        <LineaAcceso catalogo="luz" id={id} enlace={false} />
         <SelloDron id={id} />
       </dl>
       <p className="enlaces">
@@ -42,7 +42,7 @@ export default function AccesoSpot({
           Cómo llegar ↗
         </a>
         <a href={osmRuta} target="_blank" rel="noopener">
-          Cómo llegar (OpenStreetMap) ↗
+          o en OpenStreetMap ↗
         </a>
         {fotosGoogle && (
           <a href={gmapsVer} target="_blank" rel="noopener">

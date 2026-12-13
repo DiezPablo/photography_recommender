@@ -3,6 +3,7 @@
 // Hueco de 028c: «Noche en este sitio» (nota fija de noche) sustituirá a esta sección en los sitios nocturnos.
 import Link from "next/link";
 import { type Dia, rumbo, type Spot, tramoTexto } from "@/features/spots/modelo";
+import { dec } from "@/lib/formato";
 import type { ZonaStarlight } from "@/features/eventos/modelo";
 
 type Cielo = Spot["contaminacion"];
@@ -33,7 +34,7 @@ export default function NocheAqui({
           <div>
             <dt>Cielo</dt>
             <dd>
-              Bortle ≈{cielo.bortle} · {cielo.sqm.toFixed(2)}
+              Bortle ≈{cielo.bortle} · {dec(cielo.sqm, 2)} mag/″²
               <small className="nota-dato">
                 Zona {cielo.zona} del atlas de D. Lorenz (brillo en el cénit); Bortle es una equivalencia aproximada.
               </small>

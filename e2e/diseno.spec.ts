@@ -23,9 +23,7 @@ const RUTAS = [
 ] as const;
 
 /** Comprobaciones aún en rojo: `categoria:ruta` → id del hallazgo de la spec 032. */
-const PENDIENTES: Record<string, string> = {
-  "decimales:/luz/spot/cala-d-hort-03b9": "T10",
-};
+const PENDIENTES: Record<string, string> = {};
 
 for (const [nombre, ruta] of RUTAS) {
   test(`${nombre}: sin solapes, cortes ni repeticiones`, async ({ page }) => {

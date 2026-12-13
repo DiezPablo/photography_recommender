@@ -18,6 +18,7 @@ import { azimutVista } from "@/features/spots/vista";
 import { filasRanking, TOP_HTML } from "@/features/spots/ranking";
 import { cargarEventos, starlightDe } from "@/features/eventos/datos";
 import FichaSitio from "@/features/spots/componentes/FichaSitio";
+import { comaTexto, mayuscula } from "@/lib/formato";
 import Migas from "@/ui/Migas";
 import { cargar, getSitio, getSpot, horaDe, miniatura, motivos, notaDe, NOMBRE_CORTO } from "@/features/spots/datos";
 
@@ -77,9 +78,9 @@ export default async function PaginaSpot({ params }: Props) {
             ? [
                 { texto: "Noche", href: "/luz/via-lactea" },
                 { texto: "Esta noche", href: "/luz/noche" },
-                { texto: spot.nombre },
+                { texto: mayuscula(spot.nombre) },
               ]
-            : [{ texto: "Luz", href: "/luz" }, { texto: "Hoy", href: "/luz" }, { texto: spot.nombre }]
+            : [{ texto: "Luz", href: "/luz" }, { texto: "Hoy", href: "/luz" }, { texto: mayuscula(spot.nombre) }]
         }
       />
       <Veredicto
@@ -94,11 +95,11 @@ export default async function PaginaSpot({ params }: Props) {
             : null
         }
         nota={mejorHoy?.nota.nota}
-        titulo={mejorHoy ? `${NOMBRE_CORTO[mejorHoy.momento]} de hoy` : undefined}
+        titulo={mejorHoy ? NOMBRE_CORTO[mejorHoy.momento] : undefined}
         hora={mejor ? `${mejor.ini}–${mejor.fin}` : mejorHoy ? horaDe(hoy, mejorHoy.momento) : null}
         etiquetaHora={mejor ? "Mejor momento" : "Hora"}
         prevision={prevision}
-        motivos={mejorHoy ? motivos(mejorHoy.nota, 3).map((f) => f.texto) : []}
+        motivos={mejorHoy ? motivos(mejorHoy.nota, 3).map((f) => comaTexto(f.texto)) : []}
         vacio={
           <>
             Sin previsión para hoy: mira <a href="#f-fotos">las fotos</a> y los meses más fotografiados más abajo.
@@ -133,11 +134,11 @@ export default async function PaginaSpot({ params }: Props) {
               sinPrevision={false}
             />
           )}
+          {hoy && <PlanDelDia dia={hoy} />}
           <section className="ficha-bloque dias" aria-labelledby="f-prevision">
             <h2 className="rotulo" id="f-prevision">
               Previsión día a día
             </h2>
-            {hoy && <PlanDelDia dia={hoy} />}
             {spot.dias.map((d, i) => (
               <DiaPrevision key={d.fecha} dia={d} indice={i} spot={spot} />
             ))}

@@ -196,7 +196,7 @@ export function cargarLugares(): LugarFauna[] {
     const zonas: LugarFauna[] = ZONAS_ESPANA.map((z) => ({
       id: `zona-${z.id}`,
       n: z.nombre,
-      t: "Destacado",
+      t: z.tipo,
       lat: z.lat,
       lon: z.lon,
       r: z.radioKm,
