@@ -8,6 +8,7 @@ import { filtrar, useFiltroCerca } from "@/features/spots/filtro";
 import { useUbicacion } from "@/lib/ubicacion";
 import Cifra from "@/ui/Cifra";
 import type { SitioNoche } from "@/features/lugares/datos";
+import { mayuscula } from "@/lib/formato";
 
 export default function SitiosNoche({ sitios }: { sitios: SitioNoche[] }) {
   const ubic = useUbicacion();
@@ -34,7 +35,7 @@ export default function SitiosNoche({ sitios }: { sitios: SitioNoche[] }) {
                   <Cifra nota={f.nota} />
                 </span>
                 <div className="fila-txt">
-                  <h3>{f.nombre}</h3>
+                  <h3>{mayuscula(f.nombre)}</h3>
                   <p className="meta">
                     <span>nota fija</span>
                     {f.km !== null && <span className="dist">{f.km < 10 ? f.km.toFixed(1) : Math.round(f.km)} km</span>}

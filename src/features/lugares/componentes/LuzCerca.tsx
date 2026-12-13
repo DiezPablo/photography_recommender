@@ -5,6 +5,7 @@ import { cercaDe } from "@/features/lugares/datos";
 import { cargar, horaDe, NOMBRE_CORTO, notaDe } from "@/features/spots/datos";
 import { distanciaKm } from "@/lib/fechas";
 import Cifra from "@/ui/Cifra";
+import { mayuscula } from "@/lib/formato";
 
 export default function LuzCerca({ id, lat, lon }: { id: string; lat: number; lon: number }) {
   const spots = new Map(cargar().spots.map((s) => [s.id, s]));
@@ -33,7 +34,7 @@ export default function LuzCerca({ id, lat, lon }: { id: string; lat: number; lo
               </span>
             )}
             <span>
-              <Link href={`/luz/spot/${c.id}`}>{c.nombre}</Link>
+              <Link href={`/luz/spot/${c.id}`}>{mayuscula(c.nombre)}</Link>
               <small>
                 {n ? `${NOMBRE_CORTO[n.momento]} · ${hora} · ` : ""}a {km < 10 ? km.toFixed(1) : Math.round(km)} km
               </small>

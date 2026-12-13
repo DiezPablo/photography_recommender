@@ -459,3 +459,23 @@ T11 (huecos entre migas y rótulo, sin medir), T13 (pestañas y contenido en una
 frecuencia), S9 (formato único de fechas), «Esta noche» (se mantiene como expresión de tiempo), texto del pipeline con
 punto decimal (`rasante/notas/*.py`, pendiente de regenerar `notas_027c.json`), optgroup de provincias en `/zona` y
 foco/Escape del panel de ubicación.
+
+## Segunda ronda (iPhone, Safari, oscuro, ubicación bloqueada)
+Un informe sin verificar dio cinco defectos tras la 032c. Reproducidos en Chromium con iPhone 14 (claro y oscuro) y en
+producción: **1** (panel superpuesto a «Luz · hoy», 8 px más ancho que las tarjetas, sin cerrar, y abierto tras navegar
+sin recargar) y **2** («Cerca de ti» en la cabecera y «Cerca de mí» en otros sitios). Los demás (3-5) son de contenido,
+visibles en la portada y no dependen del navegador. Capturas «antes»: `032-capturas/antes2/`.
+- **032i (PR 97)**: el panel sale de la cabecera y va en el flujo (`PanelUbicacion`, estado en `lib/panelUbicacion.ts`),
+  nace cerrado, se cierra al navegar, al elegir provincia, con Escape, con su botón (44 px) y al pulsar fuera; el foco va
+  al selector al abrir y al botón al cerrar. Una sola palabra, «Cerca de mí» (botón, línea de zona y formularios); el primer
+  ítem del menú con ubicación guardada pasa a «Ver lo de mi zona». Antes el glosario decía «estado: Cerca de ti»; ahora
+  solo hay una variante (decisión de la ronda: una sola palabra en toda ruta medida).
+- **032j**: (3) con nota «Floja» (< 4,5) la portada dice «Hoy no hay buena luz en tu zona; lo mejor, 3,4 en …» y el
+  motivo de la tarjeta y de las filas es el factor que más baja la nota; (4) `mayuscula()` en todos los nombres de sitio y
+  lugar que se muestran; (5) la escala de un lugar dice qué mide, «Muchas especies», «Pocas especies»… (en la ficha de especie, «Mucha actividad…»).
+- E2E en `diseno.spec.ts`: panel que no tapa títulos ni se sale de márgenes, nace cerrado y no sobrevive a navegar,
+  cierre con Escape/botón/fuera/provincia, una sola variante de la palabra; escala de fauna y mayúsculas.
+- **Decidido (Pablo delegó)**: el rótulo de lugar es «Muchas/Pocas especies» porque la barra mide el cuartil de especies
+  del lugar en su mes; la de especie, «Mucha/Poca actividad» (registros de este mes frente a su mejor mes).
+- **Pendiente para Pablo**: con nota floja no se sugiere mañana ni la noche (harían falta criterios: ¿cuánto mejor tiene
+  que ser mañana?).

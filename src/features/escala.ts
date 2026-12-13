@@ -10,12 +10,28 @@ export interface Peldano {
 
 const NOTA: Record<Nivel, string> = { 4: "Excelente", 3: "Buena", 2: "Regular", 1: "Floja" };
 const CIELO: Record<Nivel, string> = { 4: "Muy bien", 3: "Bien", 2: "Regular", 1: "Mal" };
-const FAUNA: Record<Nivel, string> = { 4: "Mucha", 3: "Bastante", 2: "Poca", 1: "Muy poca" };
+// En un lugar la barra mide el cuartil de especies del mes entre los lugares de su mes; en una especie, lo que se registra
+// este mes frente a su mejor mes: no son lo mismo y cada una dice lo suyo.
+const FAUNA: Record<Nivel, string> = {
+  4: "Muchas especies",
+  3: "Bastantes especies",
+  2: "Pocas especies",
+  1: "Muy pocas especies",
+};
+const ACTIVIDAD: Record<Nivel, string> = {
+  4: "Mucha actividad",
+  3: "Bastante actividad",
+  2: "Poca actividad",
+  1: "Muy poca actividad",
+};
+
+/** Por debajo de esta nota (0-10) la luz es «Floja»: una sola cifra para la escala y para `calificacion`. */
+export const NOTA_REGULAR = 4.5;
 const DIAS: Record<Nivel, string> = { 4: "Mucho", 3: "Bastante", 2: "Poco", 1: "Nada" };
 
 /** Nota de luz (0-10) y nota fija de noche: ≥ 8, ≥ 6,5, ≥ 4,5. */
 export function escalaNota(nota: number): Peldano {
-  const nivel: Nivel = nota >= 8 ? 4 : nota >= 6.5 ? 3 : nota >= 4.5 ? 2 : 1;
+  const nivel: Nivel = nota >= 8 ? 4 : nota >= 6.5 ? 3 : nota >= NOTA_REGULAR ? 2 : 1;
   return { nivel, palabra: NOTA[nivel] };
 }
 
@@ -33,6 +49,11 @@ export function escalaCielo(nivel: Nivel): Peldano {
 /** Fauna del mes en un lugar: el cuartil (1-4) del lugar entre los de su mes. */
 export function escalaCuartil(cuartil: Nivel): Peldano {
   return { nivel: cuartil, palabra: FAUNA[cuartil] };
+}
+
+/** Actividad de una especie este mes: el nivel ya calculado frente a su mejor mes. */
+export function escalaActividad(nivel: Nivel): Peldano {
+  return { nivel, palabra: ACTIVIDAD[nivel] };
 }
 
 /** Fila de días: valor respecto al máximo de la fila (> 60 %, > 25 %, > 0, 0). */

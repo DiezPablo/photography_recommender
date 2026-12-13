@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { buscarSitios, MAX_SITIOS } from "@/features/sitios/buscar";
 import IrASitio from "@/ui/IrASitio";
+import { mayuscula } from "@/lib/formato";
 
 export const metadata: Metadata = { title: "Ir a un sitio", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -34,7 +35,7 @@ export default async function Sitios({ searchParams }: Props) {
             {sitios.map((s) => (
               <li key={`${s.modo}-${s.id}`}>
                 <Link href={s.href}>
-                  <b>{s.nombre}</b>
+                  <b>{mayuscula(s.nombre)}</b>
                   <small>
                     {s.modo}
                     {s.donde ? ` · ${s.donde}` : ""}

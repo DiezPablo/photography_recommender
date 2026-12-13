@@ -1,6 +1,7 @@
 // La frase llana de la fila del ranking (spec 031d1): sale del factor que más pesa, con una tabla fija (sin IA).
 // Los porcentajes y demás cifras siguen en «Por qué esta nota» de la ficha.
-import { type Factor, motivos, type NotaMomento } from "@/features/spots/modelo";
+import { comaTexto } from "@/lib/formato";
+import { calificacion, type Factor, motivos, type NotaMomento } from "@/features/spots/modelo";
 
 type Estado = NonNullable<Factor["estado"]>;
 
@@ -100,9 +101,16 @@ function frase(f: Factor): string {
   return textoLlano(f.texto);
 }
 
-/** Frase corta y sin cifras del factor que más pesa de la nota; "" si no hay nada útil que decir. */
+/**
+ * Frase corta y sin cifras del factor que más pesa de la nota; "" si no hay nada útil que decir. En una nota «Floja»
+ * el motivo es el factor que más la baja (no un punto a favor que la deja en 3,4 igualmente; 032j).
+ */
 export function fraseFila(n: NotaMomento): string {
-  const f = motivos(n, 1)[0];
+  let f = motivos(n, 1)[0];
+  if (calificacion(n.nota).clase === "n-1") {
+    const peor = [...n.desglose.slice(1)].sort((a, b) => a.puntos - b.puntos)[0];
+    if (peor && peor.puntos < 0) f = { ...peor, texto: comaTexto(peor.texto) };
+  }
   return f ? frase(f) : "";
 }
 

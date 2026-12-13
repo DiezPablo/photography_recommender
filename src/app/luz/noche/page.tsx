@@ -9,6 +9,7 @@ import { filasRanking } from "@/features/spots/ranking";
 import Cifra from "@/ui/Cifra";
 import { IconoLunaLlena, IconoNocheSeccion } from "@/ui/Iconos";
 import TarjetaSeccion from "@/ui/TarjetaSeccion";
+import { mayuscula } from "@/lib/formato";
 
 export const metadata: Metadata = {
   title: "Noche · Luz y cielo",
@@ -43,7 +44,7 @@ export default function Noche() {
                   <span className="pos">{String(i + 1).padStart(2, "0")}</span>
                   <Cifra nota={f.nota} />
                   <div className="fila-txt">
-                    <h3>{f.nombre}</h3>
+                    <h3>{mayuscula(f.nombre)}</h3>
                     <p className="meta">
                       <span>{NOMBRE_CORTO[f.momento]}</span>
                       {f.hora && <span>{f.hora}</span>}

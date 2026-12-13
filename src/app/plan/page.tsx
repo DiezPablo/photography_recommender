@@ -15,6 +15,7 @@ import Cifra from "@/ui/Cifra";
 import Escala from "@/ui/Escala";
 import { accesoDe, textoAcceso } from "@/features/acceso/datos";
 import Sep from "@/ui/Sep";
+import { mayuscula } from "@/lib/formato";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ function Spot({ f, que, km }: { f: FilaRanking; que: string; km?: number }) {
     <li className="item-plan">
       {f.cifra ? <Cifra habitual={Math.round(f.nota * 10)} /> : <Cifra nota={f.nota} />}
       <span>
-        <b className="que-plan">{que}</b> <Link href={`/luz/spot/${f.id}`}>{f.nombre}</Link>
+        <b className="que-plan">{que}</b> <Link href={`/luz/spot/${f.id}`}>{mayuscula(f.nombre)}</Link>
         <small>
           {f.hora ? `${f.hora}\u00a0· ` : ""}
           {f.provincia ?? ""}
@@ -50,7 +51,7 @@ function CeldaSpot({ f, dia }: { f: FilaRanking | null; dia: number }) {
   if (!f) return <td className="plan-vacio">—</td>;
   return (
     <td>
-      <a href={`#dia-${dia}`}>{f.nombre}</a>
+      <a href={`#dia-${dia}`}>{mayuscula(f.nombre)}</a>
       <Escala
         peldano={f.cifra ? escalaHabitual(Math.round(f.nota * 10)) : escalaNota(f.nota)}
         palabra={false}
