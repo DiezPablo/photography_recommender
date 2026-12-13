@@ -7,7 +7,8 @@ import { cupula, valorar } from "../src/features/vialactea/cielo";
 import { leerVia } from "../src/features/vialactea/consulta";
 import { buscarOscuro } from "../src/features/vialactea/oscuro";
 import { colorDe, detalle, noche, noches } from "../src/features/vialactea/noches";
-import type { DocRejilla } from "../src/features/vialactea/rejilla";
+import { readFileSync } from "node:fs";
+import { type DocPoblaciones, bortleEstimado, brillo, cieloDelPunto } from "../src/features/vialactea/estimacion";
 import { calendario, fraseNubes, fraseVentana, mejoresVentanas } from "../src/features/vialactea/resumen";
 
 const MADRID = { lat: 40.4168, lon: -3.7038 };
@@ -56,46 +57,80 @@ test("los 365 días de un punto se calculan en menos de 3 s (holgura para CI; en
   expect(performance.now() - t).toBeLessThan(3000);
 });
 
-/** una rejilla sintética de 1° (paso grande) con un solo valor y una celda distinta */
-function rejilla(base: number, extra: { lat: number; lon: number; v: number }[] = []): DocRejilla {
-  const paso = 1 / 60;
-  const filas = 60 * 6;
-  const columnas = 60 * 6;
-  const lat_max = 43;
-  const lon_min = -7;
-  const datos = Array.from({ length: filas }, (_, i) => {
-    const v = Array.from({ length: columnas }, (_, j) => {
-      const lat = lat_max - (i + 0.5) * paso;
-      const lon = lon_min + (j + 0.5) * paso;
-      return extra.find((e) => Math.abs(e.lat - lat) < paso && Math.abs(e.lon - lon) < paso)?.v ?? base;
-    });
-    const rle: number[] = [];
-    for (const x of v) {
-      if (rle.length && rle[rle.length - 2] === x) rle[rle.length - 1]++;
-      else rle.push(x, 1);
-    }
-    return rle;
-  });
-  return { paso, cajas: { x: { lat_max, lon_min, filas, columnas, datos } } };
-}
+const MODELO = {
+  exponente: 2.5,
+  km_max: 150,
+  hab_km2: 15000,
+  k: 0.05,
+  fondo: 0,
+  cortes: [0.06, 0.19, 0.33, 1, 3, 5.2, 15.6, 46.8],
+};
+const doc = (puntos: [number, number, number][], modelo = MODELO): DocPoblaciones => ({ modelo, puntos });
+
+test("la estimación da lo mismo que Python en los casos compartidos", () => {
+  const casos = JSON.parse(readFileSync("tests/fixtures/cielo_estimacion_casos.json", "utf-8"));
+  const d = doc(casos.puntos, casos.modelo);
+  expect(casos.casos.length).toBeGreaterThan(0);
+  for (const c of casos.casos) {
+    expect(brillo(d, c.lat, c.lon)).toBeCloseTo(c.s, 4);
+    expect(bortleEstimado(d, c.lat, c.lon)).toBe(c.bortle);
+  }
+});
+
+test("estimación y cúpula de un punto en menos de 50 ms con 6 000 núcleos", () => {
+  const puntos: [number, number, number][] = Array.from({ length: 6000 }, (_, i) => [
+    36 + ((i * 7919) % 800) / 100,
+    -9 + ((i * 104729) % 1300) / 100,
+    1000 + ((i * 31) % 50000),
+  ]);
+  const d = doc(puntos);
+  const t = performance.now();
+  const b = bortleEstimado(d, 40, -4);
+  cupula((la, lo) => bortleEstimado(d, la, lo), 40, -4, b);
+  expect(performance.now() - t).toBeLessThan(50);
+});
 
 test("el nivel sale del Bortle, la cúpula baja uno y el relieve al sur tapa el núcleo", () => {
-  const e = { origen: "", lat: 40, lon: -4, rejilla: null, horizonte: null, conSpot: false };
+  const e = { origen: "", lat: 40, lon: -4, bortleEn: null, horizonte: null, conSpot: false };
   const nivel = (b: number) => valorar({ ...e, bortle: b }).nivel;
   expect([2, 3, 4, 6].map(nivel)).toEqual(["muy bien", "bien", "regular", "mal"]);
-  // Bortle 8 a 20 km al sur (≈ 0,18° de latitud) baja un nivel; a 75 km no
-  const sur = (km: number) => ({ lat: 40 - km / 111.19, lon: -4, v: 8 });
-  const cerca = rejilla(2, [sur(20)]);
-  expect(cupula(cerca, 40, -4, 2)).toMatchObject({ km: 20, bortle: 8 });
-  expect(valorar({ ...e, bortle: 2, rejilla: cerca }).nivel).toBe("bien");
-  const lejos = rejilla(2, [sur(75)]);
-  expect(cupula(lejos, 40, -4, 2)).toBeNull();
-  expect(valorar({ ...e, bortle: 2, rejilla: lejos }).nivel).toBe("muy bien");
+  // una ciudad de ≈ Bortle 8 a 35 km al sur baja un nivel; a 90 km no (la zona sin otros núcleos es Bortle 1-2)
+  const ciudad = (km: number) => doc([[40 - km / 111.195, -4, 3_000_000]], { ...MODELO, k: 0.01, fondo: 0.05 });
+  const cerca = ciudad(35);
+  const bEn = (d: DocPoblaciones) => (la: number, lo: number) => bortleEstimado(d, la, lo);
+  expect(cupula(bEn(cerca), 40, -4)?.bortle).toBeGreaterThanOrEqual(8);
+  expect(valorar({ ...e, bortle: 2, bortleEn: bEn(cerca) }).nivel).toBe("bien");
+  const lejos = ciudad(90);
+  expect(cupula(bEn(lejos), 40, -4)).toBeNull();
+  expect(valorar({ ...e, bortle: 2, bortleEn: bEn(lejos) }).nivel).toBe("muy bien");
   // un horizonte de 25° al sur
   const hz = { angulos: Array.from({ length: 180 }, (_, i) => (i * 2 >= 140 && i * 2 <= 220 ? 250 : 0)) };
   const v = valorar({ ...e, bortle: 2, horizonte: hz, conSpot: true });
   expect(v.nivel).toBe("mal");
   expect(v.motivos.map((m) => m.texto).join(" ")).toContain("el relieve tapa el núcleo");
+});
+
+test("de dónde sale el Bortle: el spot, el spot a ≤ 15 km, la estimación o nada", () => {
+  const d = doc([[40.1, -4, 200_000]]);
+  const est = bortleEstimado(d, 40, -4);
+  const spot = { nombre: "Cumbre", bortle: 2 };
+  const base = { doc: d, lat: 40, lon: -4, spot: null, cercano: null };
+  // el punto es el spot: manda su Bortle aunque la estimación diga otro
+  expect(est).not.toBe(2);
+  expect(cieloDelPunto({ ...base, spot })).toMatchObject({
+    bortle: 2,
+    origen: expect.stringContaining("en este spot"),
+  });
+  // spot a 5 km: manda su Bortle
+  expect(cieloDelPunto({ ...base, cercano: { spot, km: 5 } })).toMatchObject({
+    bortle: 2,
+    origen: expect.stringContaining("a 5 km"),
+  });
+  // sin spot cerca: la estimación
+  expect(cieloDelPunto(base)).toEqual({ bortle: est, origen: expect.stringContaining("no una medición") });
+  // sin fichero ni spot: nada; sin fichero y con spot cercano: el spot
+  expect(cieloDelPunto({ ...base, doc: null }).bortle).toBeNull();
+  expect(cieloDelPunto({ ...base, doc: null, cercano: { spot, km: 9 } }).bortle).toBe(2);
 });
 
 test("cielo más oscuro cerca: el spot de Bortle ≤ 3 más cercano y su rumbo; sin ninguno, nada", () => {
@@ -112,8 +147,8 @@ test("cielo más oscuro cerca: el spot de Bortle ≤ 3 más cercano y su rumbo; 
   expect(buscarOscuro(spots, 37, -5)).toBeNull();
 });
 
-test("sin rejilla de cielo la valoración funciona (sin cúpula) y sin ningún dato dice que no sabe", () => {
-  const e = { origen: "", lat: 40, lon: -4, rejilla: null, horizonte: null, conSpot: false };
+test("sin poblaciones la valoración funciona (sin cúpula) y sin ningún dato dice que no sabe", () => {
+  const e = { origen: "", lat: 40, lon: -4, bortleEn: null, horizonte: null, conSpot: false };
   expect(valorar({ ...e, bortle: 3 }).nivel).toBe("bien");
   const sin = valorar({ ...e, bortle: null });
   expect(sin.nivel).toBeNull();
@@ -264,6 +299,25 @@ test.describe("sin JavaScript", () => {
     const href = await page.getByRole("link", { name: /Sobre un objeto desde aquí/ }).getAttribute("href");
     expect(href).toContain("astro=via");
     expect(href).toContain("punto=");
+  });
+
+  test("el Bortle dice su procedencia: el spot (atlas) o la estimación propia; sin llamadas a Open-Meteo", async ({
+    page,
+  }, info) => {
+    const llamadas: string[] = [];
+    page.on("request", (r) => {
+      if (/open-meteo/i.test(r.url())) llamadas.push(r.url());
+    });
+    // un spot del catálogo: su Bortle del atlas
+    await page.goto("/luz/via-lactea?punto=28.45528,-17.84341");
+    await expect(page.getByText(/Cielo ≈ Bortle \d \(atlas de D\. Lorenz, en este spot\)/)).toBeVisible();
+    // un punto sin spot a ≤ 15 km: la estimación, dicha como tal
+    await page.goto("/luz/via-lactea?punto=41.4,-0.4");
+    await expect(
+      page.getByText(/Cielo ≈ Bortle \d \(estimación propia a partir de la población cercana, no una medición\)/),
+    ).toBeVisible();
+    await page.screenshot({ path: `capturas/via-lactea-estimacion-${info.project.name}.png`, fullPage: true });
+    expect(llamadas).toEqual([]);
   });
 
   test("Madrid contesta aunque su cielo sea «mal» y enlaza al oscuro más cerca", async ({ page }) => {

@@ -1,6 +1,6 @@
 # 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches
 
-Estado: en curso (029b y 029c hechas; falta 029d; la 029a se retiró con la 029c). Enmendada el 12-12-2026 (decisión 0038):
+Estado: hecha (029a retirada; 029b, 029c y 029d hechas). Enmendada el 12-12-2026 (decisión 0038):
 el cielo de un punto cualquiera es una estimación propia a partir de la población, sin rejilla del atlas ni VIIRS.
 Modo: Luz
 Situación del fotógrafo: un finde | un viaje (también la víspera de una noche concreta)
@@ -108,6 +108,9 @@ cada spot en `spots.geojson`, como antes de esta spec.
 - **De dónde sale el Bortle del punto**:
   - Si el punto es un spot del catálogo (`spot=<id>`, o a ≤ 200 m, `spotDe`): el `contaminacion.bortle` del spot
     (atlas), «≈ Bortle 2 (atlas de D. Lorenz, en este spot)».
+  - **Cambiado tras la calibración (pregunta 3, decisión 0038)**: el spot a ≤ 15 km acierta nivel 88,0 % frente a 63,7 %
+    de la estimación, así que manda su Bortle («del spot X, a N km»); la estimación solo si no hay spot a ≤ 15 km.
+    El texto de abajo describe la propuesta original:
   - Si no: la estimación, aunque haya un spot a menos de 15 km: «≈ Bortle 4 (estimación propia a partir de la
     población cercana, no una medición)». Por qué: el Bortle de un spot describe ese sitio y a 5–15 km el cielo
     cambia más que el error de la estimación (un pueblo de 5 000 habitantes a 3 km sube dos clases); la estimación
@@ -173,16 +176,16 @@ rejilla (del atlas, de VIIRS o precalculada de la estimación), corregir la esti
 - [x] `make check` en verde.
 
 ### 029d
-- [ ] Test (puro): pasa los casos de `cielo_estimacion_casos.json`; con un `modelo` sintético, una ciudad que da
+- [x] Test (puro): pasa los casos de `cielo_estimacion_casos.json`; con un `modelo` sintético, una ciudad que da
       ≈ Bortle 8 a 20 km al sur baja un nivel y la misma a 75 km no; un punto con `spot=<id>` usa el Bortle del spot
       aunque la estimación diga otro; un punto a 5 km de un spot usa la estimación; sin fichero, el spot a ≤ 15 km.
-- [ ] Test: estimación y cúpula de un punto en menos de 50 ms con 6 000 núcleos.
-- [ ] E2E sin JavaScript (con captura): un punto fuera del catálogo muestra «estimación propia a partir de la
+- [x] Test: estimación y cúpula de un punto en menos de 50 ms con 6 000 núcleos.
+- [x] E2E sin JavaScript (con captura): un punto fuera del catálogo muestra «estimación propia a partir de la
       población cercana, no una medición»; el ejemplo de Fuencaliente (spot) muestra «atlas de D. Lorenz, en este
       spot».
-- [ ] En el diff: sin `rejilla.ts` ni `cielo_rejilla.json` en `src/`, `scripts/` y `next.config.ts`; `/fuentes` cita
+- [x] En el diff: sin `rejilla.ts` ni `cielo_rejilla.json` en `src/`, `scripts/` y `next.config.ts`; `/fuentes` cita
       la fuente de poblaciones con su licencia; sin cambios en el selector de `/luz`, en la ficha ni en la spec 031.
-- [ ] `make check` y la e2e en verde.
+- [x] `make check` y la e2e en verde.
 
 ## Datos
 - **Contaminación de un punto**: estimación propia (029c), a partir de núcleos de población de 1 000 habitantes o

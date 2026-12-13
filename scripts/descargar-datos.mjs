@@ -26,8 +26,8 @@ const FICHEROS = [
   "fauna_especies_punto.json",
   "fauna_natura.json",
   "fauna_ebird.json",
-  // la rejilla de Bortle (spec 029a): opcional, la página funciona sin ella
-  "cielo_rejilla.json",
+  // las poblaciones del cielo estimado (spec 029c): opcional, la página funciona sin ellas
+  "cielo_poblaciones.json",
 ];
 // los que pide el navegador directamente (hoy, ninguno: todo lo sirve el servidor)
 const PUBLICOS = [];

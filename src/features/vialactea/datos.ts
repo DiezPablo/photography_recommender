@@ -1,8 +1,8 @@
-// Los datos de /luz/via-lactea (spec 029b): spots del catálogo (cielo y horizonte) y la rejilla de Bortle, que puede
-// no estar publicada (spec 029a). Solo servidor. Sin llamadas a ninguna previsión.
+// Los datos de /luz/via-lactea (spec 029b): spots del catálogo (cielo y horizonte) y las poblaciones para estimar el cielo,
+// que pueden no estar publicadas (spec 029d). Solo servidor. Sin llamadas a ninguna previsión.
 import "server-only";
 import type { Horizonte } from "@/features/vialactea/cielo";
-import type { DocRejilla } from "@/features/vialactea/rejilla";
+import type { DocPoblaciones } from "@/features/vialactea/estimacion";
 import { type OscuroCerca, buscarOscuro } from "@/features/vialactea/oscuro";
 import { leerDatos } from "@/lib/datos";
 import { distanciaKm } from "@/lib/fechas";
@@ -40,11 +40,11 @@ function spots(): SpotVia[] {
   return cacheSpots;
 }
 
-let cacheRejilla: DocRejilla | null | undefined;
-/** La rejilla de Bortle, si está publicada. */
-export function cargarRejilla(): DocRejilla | null {
-  if (cacheRejilla === undefined) cacheRejilla = leerDatos<DocRejilla>("cielo_rejilla.json");
-  return cacheRejilla;
+let cachePoblaciones: DocPoblaciones | null | undefined;
+/** Los núcleos de población y el modelo del cielo estimado, si están publicados. */
+export function cargarPoblaciones(): DocPoblaciones | null {
+  if (cachePoblaciones === undefined) cachePoblaciones = leerDatos<DocPoblaciones>("cielo_poblaciones.json");
+  return cachePoblaciones;
 }
 
 /** El spot por id, o el más cercano a menos de `maxKm` (0,2 km por defecto). */
