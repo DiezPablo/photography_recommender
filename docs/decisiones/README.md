@@ -53,3 +53,4 @@ Consecuencias: qué implica y qué queda descartado.
 - [0036](0036-navegacion-comun-y-cerca-de-mi.md) — Una navegación común para toda la web y «Cerca de mí» con cookie redondeada (modifica la 0033)
 - [0037](0037-un-solo-mapa.md) — Un solo mapa en toda la web: OpenStreetMap, sin el topográfico del IGN
 - [0038](0038-cielo-estimado-por-poblacion.md) — El cielo de un punto cualquiera: estimación propia por población, sin rejilla del atlas ni VIIRS (cambia la fuente de la 0031)
+- [0039](0039-poblaciones-geonames.md) — Poblaciones del cielo estimado: GeoNames y no el nomenclátor del IGN (spec 029c)

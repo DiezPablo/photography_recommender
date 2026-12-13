@@ -42,7 +42,7 @@ Lo crea y reordena el subagente `producto`; lo marca como hecho `implementador` 
 - [ ] 029 — La Vía Láctea aquí: cómo se ve en un punto y en qué noches, sin previsión (`docs/specs/029-via-lactea-aqui.md`, decisiones 0031 y 0038):
   - [x] 029a — Rejilla de contaminación lumínica en el pipeline (retirada: se borra en la 029c, decisión 0038)
   - [x] 029b — Página `/luz/via-lactea` y enlaces desde la ficha y la Noche
-  - [ ] 029c — ≈ Bortle estimado por población: `cielo_poblaciones.json`, calibración con los spots (±1 clase en ≥ 80 %) y fuera la rejilla
+  - [x] 029c — ≈ Bortle estimado por población: `cielo_poblaciones.json`, calibración con los spots (±1 clase en ≥ 80 %) y fuera la rejilla
   - [ ] 029d — La estimación en la página: el spot manda solo en el spot, cúpula con la estimación, «no una medición» y fuera `rejilla.ts`
 - [x] 031 — Incidencia: previsión parada por el cupo de Open-Meteo (`docs/specs/031-incidencia-prevision-parada.md`, decisión 0035)
 - [x] 030 — Rediseño de la interfaz (`docs/specs/030-rediseno-ux-ui.md`, decisión 0033), en once PR por este orden:

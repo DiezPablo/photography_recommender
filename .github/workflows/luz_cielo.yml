@@ -1,15 +1,17 @@
-# Rejilla de clases de Bortle de España (spec 029a): muestrea el atlas de D. Lorenz → cielo_rejilla.json.
-# Solo a mano hasta que se resuelva la licencia del atlas (pregunta 1 de la spec 029): sin «publicar», la rejilla
-# queda como artefacto del job y no sale a la release «datos».
-name: Luz · cielo (rejilla de Bortle)
+# Cielo estimado por población (spec 029c, decisión 0038): lee los núcleos de población (GeoNames, CC BY 4.0),
+# calibra la fórmula con el Bortle de los spots y escribe cielo_poblaciones.json. Solo a mano o cada 15 de febrero
+# (tras el padrón; el cron solo comprueba, publicar es siempre a mano). Si la calibración no alcanza ±1 clase en el 80 % de los spots, el job falla y no publica.
+name: Luz · cielo (poblaciones)
 
 on:
   workflow_dispatch:
     inputs:
       publicar:
-        description: Subir la rejilla a la release «datos» (solo con permiso del autor del atlas)
+        description: Subir cielo_poblaciones.json a la release «datos»
         type: boolean
         default: false
+  schedule:
+    - cron: "17 5 15 2 *"
 
 permissions:
   contents: write
@@ -21,7 +23,7 @@ concurrency:
 jobs:
   cielo:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -35,20 +37,19 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install -e .
 
-      - uses: actions/cache@v6
-        with:
-          path: cache/lp
-          key: lp-teselas-2025
-      - name: Rejilla
+      - name: Poblaciones y calibración
         run: |
           .github/scripts/bajar_dato.sh spots.geojson public/datos/spots.geojson
-          python -m rasante cielo-rejilla --salida salida/cielo_rejilla.json --resumen "$GITHUB_STEP_SUMMARY"
+          curl -fsSL -o ES.zip https://download.geonames.org/export/dump/ES.zip
+          python -m rasante cielo-poblaciones --fuente ES.zip --calibrar public/datos/spots.geojson \
+            --salida salida/cielo_poblaciones.json --resumen "$GITHUB_STEP_SUMMARY"
+          gzip -9 -k -c salida/cielo_poblaciones.json | wc -c | awk '{ print "Comprimido: " $1 " B"; if ($1 > 153600) exit 1 }'
 
       - uses: actions/upload-artifact@v7
         with:
-          name: cielo_rejilla
-          path: salida/cielo_rejilla.json
+          name: cielo_poblaciones
+          path: salida/cielo_poblaciones.json
 
       - name: Publicar
         if: inputs.publicar
-        run: .github/scripts/publicar_release.sh "Rejilla de cielo $(date -u +%Y-%m-%d)" salida/cielo_rejilla.json
+        run: .github/scripts/publicar_release.sh "Poblaciones del cielo $(date -u +%Y-%m-%d)" salida/cielo_poblaciones.json
