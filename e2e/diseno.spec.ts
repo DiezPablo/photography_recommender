@@ -160,6 +160,8 @@ test("portada y Fauna: la escala de fauna dice «especies» y los nombres, mayú
     const nombres = await page.locator(".tarjeta-plan b, .fila-lugar-enlace b").allInnerTexts();
     for (const n of nombres)
       expect(n.trim().charAt(0), `${ruta}: «${n}»`).toBe(n.trim().charAt(0).toLocaleUpperCase("es-ES"));
+  }
+});
 
 // Spec 032i: el panel de ubicación bloqueada va en el flujo, no tapa nada, nace cerrado y se cierra de tres formas.
 /** React ya ha enganchado el botón de la cabecera (antes, pulsarlo navega a /zona). */
