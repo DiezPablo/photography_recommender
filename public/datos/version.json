@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13T14:56:11+00:00",
+ "actualizado": "2026-12-13T15:32:34+00:00",
  "ficheros": {
   "safaris_recientes.json": "b5190e9cacfb",
   "safaris.json": "3843840dca83",
@@ -14,7 +14,7 @@
   "espana_rutas.json": "2b036b05911f",
   "espana_rarezas.json": "dc389688c6c6",
   "espana_ebird.json": "366b9d1e529e",
-  "spots.geojson": "d5b5f60ee7ce",
+  "spots.geojson": "2ace29ef6532",
   "clima.json": "7a90a382ad7e",
   "dron.json": "449645a51c11",
   "verificacion.json": "aa2a4fd753fc",
@@ -39,6 +39,7 @@
   "acceso.json": "e1e98269171e",
   "spots.csv": "a214fdfc9a07",
   "fauna_actividad.json": "7097ad99d404",
-  "cielo_poblaciones.json": "604b7f720bc0"
+  "cielo_poblaciones.json": "604b7f720bc0",
+  "sitios_noche.json": "9df003d4f76f"
  }
 }
