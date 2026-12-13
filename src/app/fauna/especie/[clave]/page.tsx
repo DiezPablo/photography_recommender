@@ -2,7 +2,7 @@
 // a qué hora está activa, cómo fotografiarla, hides y salidas, y lo visto estos días. ISR, una vez al día.
 import { esSensible } from "@/features/fauna/sensibles";
 import VeredictoFauna from "@/features/fauna/VeredictoFauna";
-import { escalaCuartil, escalaFilaDias } from "@/features/escala";
+import { escalaActividad, escalaFilaDias } from "@/features/escala";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -64,7 +64,7 @@ export default async function PaginaEspecie({ params }: Props) {
   const lugares = lugaresDe(clave, null, 12);
   // la escala: lo que se registra este mes frente a su mejor mes (mismos cortes que la fila de días)
   const maxCurva = Math.max(0, ...curva.meses.map((v) => v ?? 0));
-  const peldano = maxCurva > 0 ? escalaCuartil(escalaFilaDias(curva.meses[mesHoy] ?? 0, maxCurva).nivel) : undefined;
+  const peldano = maxCurva > 0 ? escalaActividad(escalaFilaDias(curva.meses[mesHoy] ?? 0, maxCurva).nivel) : undefined;
   const foto = fotografiaDe(e.c);
   const act = actividadDe(e.c);
   const hides = hidesDe(e.c);

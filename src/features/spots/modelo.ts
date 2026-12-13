@@ -1,6 +1,7 @@
 // Tipos del informe y utilidades puras: se pueden usar tanto en el servidor como en el navegador.
 import type { Mar } from "@/features/spots/mar";
 import { comaTexto } from "@/lib/formato";
+import { NOTA_REGULAR } from "@/features/escala";
 
 export type Momento = "amanecer" | "atardecer" | "astro" | "niebla" | "luna";
 export const MOMENTOS: Momento[] = ["amanecer", "atardecer", "astro", "niebla", "luna"];
@@ -262,7 +263,7 @@ export function motivos(n: NotaMomento, cuantos = 2): Factor[] {
 export function calificacion(nota: number): { texto: string; clase: string } {
   if (nota >= 8) return { texto: "Excelente", clase: "n-4" };
   if (nota >= 6.5) return { texto: "Buena", clase: "n-3" };
-  if (nota >= 4.5) return { texto: "Regular", clase: "n-2" };
+  if (nota >= NOTA_REGULAR) return { texto: "Regular", clase: "n-2" };
   return { texto: "Floja", clase: "n-1" };
 }
 

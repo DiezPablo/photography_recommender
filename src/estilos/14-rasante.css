@@ -389,10 +389,14 @@
   padding: var(--e-3) 0;
 }
 .fila-lugar > .escala {
-  /* barras sobre la palabra («Mucha fauna»): cabe en la columna de la rejilla y, si no, pasa a dos líneas (032j) */
+  /* barras sobre la palabra («Muy pocas especies»): cabe en la columna de la rejilla y, si no, pasa a dos líneas (032j) */
   flex-direction: column;
   align-items: flex-start;
   gap: var(--e-1);
+  min-width: 0;
+}
+.fila-lugar > .escala .escala-palabra {
+  white-space: normal;
 }
 .fila-lugar-n {
   font: 500 var(--t-pequeno, 0.875rem) var(--f-cuerpo);

@@ -472,9 +472,10 @@ visibles en la portada y no dependen del navegador. Capturas «antes»: `032-cap
   solo hay una variante (decisión de la ronda: una sola palabra en toda ruta medida).
 - **032j**: (3) con nota «Floja» (< 4,5) la portada dice «Hoy no hay buena luz en tu zona; lo mejor, 3,4 en …» y el
   motivo de la tarjeta y de las filas es el factor que más baja la nota; (4) `mayuscula()` en todos los nombres de sitio y
-  lugar que se muestran; (5) la escala de fauna lleva su sustantivo («Mucha fauna», «Poca fauna»…).
+  lugar que se muestran; (5) la escala de un lugar dice qué mide, «Muchas especies», «Pocas especies»… (en la ficha de especie, «Mucha actividad…»).
 - E2E en `diseno.spec.ts`: panel que no tapa títulos ni se sale de márgenes, nace cerrado y no sobrevive a navegar,
   cierre con Escape/botón/fuera/provincia, una sola variante de la palabra; escala de fauna y mayúsculas.
-- **Pendiente para Pablo**: con nota floja no se sugiere mañana ni la noche (haría falta decidir criterios: ¿cuánto
-  mejor tiene que ser mañana?); «Mucha fauna» mide el cuartil de especies del lugar entre los de su mes, no actividad
-  observada: si se prefiere otro rótulo («Mucha riqueza»), es un cambio de una línea en `features/escala.ts`.
+- **Decidido (Pablo delegó)**: el rótulo de lugar es «Muchas/Pocas especies» porque la barra mide el cuartil de especies
+  del lugar en su mes; la de especie, «Mucha/Poca actividad» (registros de este mes frente a su mejor mes).
+- **Pendiente para Pablo**: con nota floja no se sugiere mañana ni la noche (harían falta criterios: ¿cuánto mejor tiene
+  que ser mañana?).
