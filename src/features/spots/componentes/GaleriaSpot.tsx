@@ -1,5 +1,6 @@
 // «Fotos» (spec 030h): lo que fotografía la gente en Wikimedia Commons y en qué meses.
 import { MESES_LARGOS, type Spot } from "@/features/spots/datos";
+import Sep from "@/ui/Sep";
 
 export default function GaleriaSpot({ spot }: { spot: Spot }) {
   const desc = spot.descubierto;
@@ -22,8 +23,9 @@ export default function GaleriaSpot({ spot }: { spot: Spot }) {
                 <a href={f.enlace} target="_blank" rel="noopener">
                   {f.autor}
                 </a>{" "}
-                · {f.licencia || "ver licencia"}
-                {f.fecha ? ` · ${f.fecha.slice(0, 4)}` : ""}
+                <Sep />
+                {f.licencia || "ver licencia"}
+                {f.fecha ? `\u00a0· ${f.fecha.slice(0, 4)}` : ""}
               </figcaption>
             </figure>
           ))}

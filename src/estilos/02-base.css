@@ -56,9 +56,15 @@ small {
 li:not([class]) {
   max-width: var(--medida);
 }
-/* solo se parte lo que no cabe, y con guion si hay `lang` (031d2) */
+/* solo se parte lo que no cabe, y sin guion salvo en prosa larga (decisión 0040) */
 body {
   overflow-wrap: break-word;
+  hyphens: manual;
+}
+main.prosa p,
+main.prosa li,
+.entradilla,
+blockquote p {
   hyphens: auto;
 }
 :focus-visible {

@@ -306,6 +306,46 @@
   object-fit: cover;
   border-radius: var(--radio);
 }
+/* Móvil (032b): cifra y escala en una línea encima del nombre, que ocupa todo el ancho; foto pequeña a la derecha */
+@media (max-width: 599px) {
+  .tarjeta-plan {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    column-gap: var(--e-3);
+    row-gap: var(--e-2);
+  }
+  .tarjeta-plan > .cifra,
+  .tarjeta-plan > .escala {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .tarjeta-plan > .cifra {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: var(--e-3);
+  }
+  .tarjeta-plan .cifra-tarjeta .cifra-num {
+    font-size: 2rem;
+  }
+  .tarjeta-plan .cifra-sub {
+    display: none;
+  }
+  .tarjeta-plan > img {
+    grid-column: 2;
+    grid-row: 1;
+    width: 56px;
+    height: 56px;
+  }
+  .tarjeta-plan-txt {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .tarjeta-plan-txt b {
+    text-wrap: balance;
+  }
+}
 .tarjeta-fauna {
   border-left: 3px solid var(--fauna);
 }

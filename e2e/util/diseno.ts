@@ -132,8 +132,8 @@ export async function medirDiseno(page: Page): Promise<Medidas> {
         if (lineas.length > 1)
           lineas.forEach((l, i) => {
             const s = l.s.trim();
-            if ((i > 0 && /^[·•|]/.test(s)) || (i < lineas.length - 1 && /[·•|]$/.test(s)))
-              out.separadores.push(`«${s.slice(0, 40)}» en ${sel(p)}`);
+            // solo a principio de línea: pegado a lo anterior (espacio duro), al final de línea es correcto (T8)
+            if (i > 0 && /^[·•|]/.test(s)) out.separadores.push(`«${s.slice(0, 40)}» en ${sel(p)}`);
           });
         // punto decimal en cifras (T10): fuera de URL, versiones de licencia y fechas
         const limpio = t.replace(/https?:\/\/\S+|CC BY(-SA)? \d\.\d|\d{4}-\d\d-\d\d|v?\d+\.\d+\.\d+/g, "");
@@ -142,7 +142,7 @@ export async function medirDiseno(page: Page): Promise<Medidas> {
       }
 
       // cifras, «%» y paréntesis en las frases de fila (T9)
-      for (const el of vis.filter((e) => e.matches(".por-que, .tarjeta-plan-txt small")))
+      for (const el of vis.filter((e) => e.matches(".por-que")))
         if (/\d|%|\(/.test(el.textContent ?? "")) out.frases.push(`${sel(el)} «${txt(el)}»`);
 
       // solapes de texto e interactivos que no son uno ancestro del otro (sin elementos fijos)

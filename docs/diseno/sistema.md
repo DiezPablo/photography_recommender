@@ -88,8 +88,13 @@ Archivo (eje `wdth`) y IBM Plex Mono para horas, distancias y valores.
 | `--t-cifra` | 1,75 / 2,75 rem / `clamp(3.5rem, 11vw, 5rem)`, `wdth` 72, 700 | Cifra: fila, tarjeta, veredicto |
 - Controles (menús, botones, pastillas): interlineado 1,25 y `white-space: nowrap`; `.boton` mide 44 px como mínimo.
   Un `font:` abreviado reinicia el interlineado a `normal`: escríbelo siempre con `/ 1,25` o más.
-- `th` y `td` a 1,35. `overflow-wrap: break-word` y `hyphens: auto` (`lang="es"`): solo se parte lo que no cabe;
-  nunca `anywhere`.
+- `th` y `td` a 1,35. `overflow-wrap: break-word` y `hyphens: manual` (decisión 0040): solo se parte lo que no cabe,
+  nunca `anywhere`. `hyphens: auto` solo en prosa larga (`main.prosa p`, `main.prosa li`, `.entradilla`,
+  `blockquote p`). Nombres, escala, horas, cifras, `th`, `h1-h3`, pastillas y botones no se parten con guion.
+- Tarjetas y filas: el motivo es una frase llana de ≤ 45 caracteres, sin cifras ni `line-clamp` (`fraseFila()`; en lo
+  habitual, `fraseLugar()`); los porcentajes, en la ficha. El separador « · » se escribe con `ui/Sep.tsx` (o
+  `\u00a0· `) para que no abra línea. En móvil (< 600 px) la tarjeta de la portada y la fila de fauna reparten la
+  columna: cifra y escala en una línea encima, nombre a todo el ancho, foto de 56 px a la derecha.
 - Cifras con coma decimal («7,8»).
 - Lo vigila `e2e/escritorio.spec.ts` (medidor en `e2e/util/medidor.ts`, sin excepciones) a 1366, 1440, 1920 y Pixel 7:
   scroll horizontal, texto cortado, interlineado < 1,25 (títulos `h1` ≥ 1,15), hermanos con texto cruzados, texto < 13 px,

@@ -62,6 +62,22 @@ export function motivoLugar(i: Idoneidad, tipo: TipoHabitual, mes: number, cielo
     : `el sol se esconde tras un relieve de ${grados(r)}`;
 }
 
+/** Lo que da el sitio, en una frase corta y sin cifras para las filas y tarjetas (032b); "" si no hay nada que decir. */
+export function fraseLugar(i: Idoneidad, tipo: TipoHabitual, mes: number, cieloMag: number | null): string {
+  if (tipo === "noche") {
+    if (cieloMag === null) return "";
+    return cieloMag >= 21.3
+      ? "Cielo muy oscuro"
+      : cieloMag >= 20.5
+        ? "Cielo bastante oscuro"
+        : "Luz de ciudad en el cielo";
+  }
+  const r = i.relieve[tipo][mes];
+  if (r === null || r <= 1) return "Horizonte libre hacia el sol";
+  if (r <= 5) return "Casi sin relieve hacia el sol";
+  return tipo === "amanecer" ? "El sol asoma tras un monte" : "El sol se esconde tras un monte";
+}
+
 /** ¿Están ya publicadas la climatología y la idoneidad? */
 export function hayHabitual(): boolean {
   if (!cargarClima()) return false;
@@ -99,7 +115,7 @@ export function filasHabituales(mes: number, tipo: TipoHabitual): FilaRanking[] 
           motivoClima(pct, tipo, mes),
           `Lugar: ${ido.toLocaleString("es-ES")} de 10, ${motivoLugar(l.idoneidad, tipo, mes, l.cielo_mag)}`,
         ],
-        frase: motivoClima(pct, tipo, mes),
+        frase: fraseLugar(l.idoneidad, tipo, mes, l.cielo_mag),
         autores: s.descubierto?.fotografos ?? 0,
         dudosa: false,
         provincia: s.provincia ?? s.descubierto?.provincia ?? null,

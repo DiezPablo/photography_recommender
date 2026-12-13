@@ -217,7 +217,7 @@
 }
 .plan-lista a {
   display: grid;
-  grid-template-columns: 3.2rem 2.8rem 1fr;
+  grid-template-columns: 3.2rem max-content minmax(0, 1fr);
   gap: 12px;
   align-items: baseline;
   padding: 10px;
