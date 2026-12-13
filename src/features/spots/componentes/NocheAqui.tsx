@@ -74,7 +74,7 @@ export default function NocheAqui({
       </dl>
       {enlaceVia && (
         <p className="enlaces">
-          <Link href={enlaceVia}>La Vía Láctea aquí</Link>
+          <Link href={enlaceVia}>Vía Láctea desde aquí</Link>
         </p>
       )}
     </section>

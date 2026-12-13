@@ -54,7 +54,8 @@ test("sin JavaScript: /luz redirige, el selector cambia de momento y la cookie l
   const titularAntes = await page.locator("h1").innerText();
   const primeroAntes = await page.locator(".ranking .fila h3").first().innerText();
   await page.locator(".selector-momento").getByRole("link", { name: "Noche" }).click();
-  await expect(page).toHaveURL(/\/luz\/dia\/0\/astro$/);
+  await expect(page).toHaveURL(/\/luz\/via-lactea$/); // mismo destino que «Noche» de la barra
+  await page.goto("/luz/dia/0/astro");
   expect(await page.locator("h1").innerText()).not.toBe(titularAntes);
   await expect(page.locator("h1")).toContainText("Noche");
   expect(await page.locator(".ranking .fila h3").first().innerText()).not.toBe("");
@@ -82,7 +83,7 @@ test("selector, línea secundaria y fila de días: enlaces y aria-current", asyn
   await expect(sel).toHaveCount(3);
   await expect(sel.nth(0)).toHaveAttribute("href", "/luz/dia/2/amanecer");
   await expect(sel.nth(1)).toHaveAttribute("href", "/luz/dia/2/atardecer");
-  await expect(sel.nth(2)).toHaveAttribute("href", "/luz/dia/2/astro");
+  await expect(sel.nth(2)).toHaveAttribute("href", "/luz/via-lactea");
   await expect(nav.locator(".selector-momento a[aria-current=page]")).toHaveText("Atardecer");
 
   const mas = nav.locator(".momentos-mas a");

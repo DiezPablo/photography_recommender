@@ -116,7 +116,7 @@ export default function ElegirLugar({
             )
           }
         >
-          Mi ubicación
+          Usar mi ubicación
         </button>
         {errorUbicacion && <small className="nota-pie">No se pudo saber tu ubicación.</small>}
       </div>

@@ -48,16 +48,16 @@ test("«Este finde» sin previsión dice lo habitual", async ({ page }) => {
   else await expect(page.locator(".inicio-luz")).toBeVisible();
 });
 
-test("«Ir directo»: seis accesos y la línea de zona arriba, sin «Elige tu zona» al final", async ({ page }) => {
+test("«Ir directo»: cuatro accesos que no están en la barra y la línea de zona arriba, sin «Elige tu zona» al final", async ({
+  page,
+}) => {
   await page.goto("/");
   const directo = page.getByRole("navigation", { name: "Ir directo" });
   await expect(directo.locator("a")).toHaveText([
-    "Atardecer y amanecer",
-    "La Vía Láctea desde un punto",
     "Sobre un objeto",
-    "Fauna cerca",
     "Calendario de luz",
-    "Berrea, grullas…",
+    "Calendario de fauna",
+    "Plan de varios días",
   ]);
   await expect(page.locator(".portada-cabecera .linea-zona")).toContainText("En toda España");
   await expect(page.getByRole("heading", { name: "Elige tu zona" })).toHaveCount(0);
@@ -71,6 +71,6 @@ test("con la cookie rasante_cerca (1 decimal) la portada va por cercanía", asyn
   await expect(page.locator(".portada-cabecera .linea-zona")).toContainText(
     "Cerca de ti · lo mejor a menos de 100 km · ordenado por cercanía",
   );
-  await expect(page.locator(".inicio-fauna")).toContainText("Fauna · cerca de ti");
+  await expect(page.locator(".inicio-fauna")).toContainText("Fauna · este mes");
   await ctx.close();
 });

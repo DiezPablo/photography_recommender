@@ -28,6 +28,7 @@ const MAS = [
   "/fauna/aqui",
   "/fuentes",
   "/zona",
+  "/plan",
 ];
 
 /** En qué entrada del menú estás (la marca activa de la tabla de la spec 031). */
@@ -145,6 +146,7 @@ const NOMBRE_MAS: Record<string, string> = {
   "/fauna/aqui": "Qué veo aquí un día",
   "/fuentes": "Fuentes y licencias",
   "/zona": "Tu zona",
+  "/plan": "Plan de varios días",
 };
 const SOLO_RAIZ = [
   "/",
@@ -160,11 +162,13 @@ const SOLO_RAIZ = [
   "/fauna/calendario",
 ];
 
+/** Fichas con nombre: pintan sus migas en la página y no llevan pestañas. */
+const FICHAS = ["/luz/spot", "/luz/evento", "/fauna/lugar", "/fauna/especie", "/fauna/evento"];
+
 function migasDe(r: string): Miga[] | null {
   const ruta = r.length > 1 ? r.replace(/\/$/, "") : r;
   if (SOLO_RAIZ.includes(ruta) || en(ruta, "/luz/dia")) return null;
   if (NOMBRE_MAS[ruta]) return [{ texto: "Más", href: "/mas" }, { texto: NOMBRE_MAS[ruta] }];
-  if (ruta === "/plan") return [{ texto: "Inicio", href: "/" }, { texto: "Plan de varios días" }];
   if (ruta === "/buscar") return [{ texto: "Inicio", href: "/" }, { texto: "Otra fecha" }];
   if (ruta === "/sitios") return [{ texto: "Inicio", href: "/" }, { texto: "Ir a un sitio" }];
   return null;
@@ -173,8 +177,9 @@ function migasDe(r: string): Miga[] | null {
 /** Pestañas de la entrada activa y migas de las páginas fijas, bajo la cabecera. */
 export function SubNavegacion() {
   const ruta = usePathname();
-  const p = PESTANAS[entradaDe(ruta)];
   const migas = migasDe(ruta);
+  // una sola navegación: las fichas llevan sus propias migas y no pestañas
+  const p = FICHAS.some((f) => en(ruta, f)) ? undefined : PESTANAS[entradaDe(ruta)];
   if (!p && !migas) return null;
   return (
     <div className="subnav">

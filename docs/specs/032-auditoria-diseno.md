@@ -423,3 +423,14 @@ enlaces de la nota van en bloque. `contraste.spec.ts` mide el pico en cada categ
 los tres temas; `diseno.spec.ts` añade el táctil de cabecera, pie y barra inferior. Ids cerrados: T6, T7, F6, VL2, ME1,
 O1 (índice), O2, O3, O4, O5 (contraste); fuera de `PENDIENTES` los `tactiles:*` y `solapes:*`. **Pendiente**: T13
 (sin cambios: no hay una x común sin tocar los `main`).
+
+## Estado de 032f
+Hecha: glosario aplicado (Cerca de mí, Tu zona/Cambiar zona/Usar esta zona, Cómo se puntúa, Avisos en tu calendario, Noche,
+Vía Láctea desde aquí, Cómo llegar, Qué veo aquí un día, Calendario de luz/fauna, «Previsión dudosa» en filas); «Ir directo»
+de la portada solo con Sobre un objeto, Calendario de luz, Calendario de fauna y Plan de varios días; «Noche» del selector
+de momento lleva a `/luz/via-lactea` como la barra (`/luz/dia/N/astro` sigue existiendo y la cookie de momento no cambia);
+fichas sin pestañas (`FICHAS` en `Navegacion.tsx`); `/plan` cuelga solo de Más; `/buscar` con un `h1` «Luz · …»; sin campo
+«Ir a un sitio» en `/mas`; 404 con «Ver Luz · hoy» y «Ver Fauna · dónde ir». Ids cerrados: T5, T12, P5, P6, L3, S2, F2, FA4,
+PL1, PL4, B1, M1, N1. `diseno.spec.ts` gana tres pruebas (migas sin pestañas, `/plan` bajo Más, grep del glosario).
+**Pendiente**: T11 (huecos entre migas y rótulo) no se midió ni se tocó; «Esta noche» (pestaña y portada) se mantiene como
+expresión de tiempo, no como nombre de sección; no se ha revisado el formato de fechas del glosario.

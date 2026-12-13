@@ -10,7 +10,7 @@ export const NOMBRE_MOMENTO: Record<Filtro, string> = {
   todos: "Todo",
   amanecer: "Amanecer",
   atardecer: "Atardecer",
-  astro: "Noche y Vía Láctea",
+  astro: "Noche",
   niebla: "Niebla y mar de nubes",
   luna: "Salida o puesta de luna",
 };

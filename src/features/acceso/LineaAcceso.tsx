@@ -11,7 +11,7 @@ export default function LineaAcceso({ catalogo, id }: { catalogo: "luz" | "fauna
       <dd className="acceso">
         {textoAcceso(a)} ·{" "}
         <a href={rutaAparcamiento(a)} target="_blank" rel="noopener">
-          llegar en coche ↗
+          Cómo llegar ↗
         </a>
       </dd>
     </div>

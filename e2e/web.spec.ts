@@ -76,7 +76,7 @@ test("fauna en España: ficha de un lugar", async ({ page, request }) => {
   if (!lugares.length) return; // sin lugares publicados aún
   await page.goto(`/fauna/lugar/${encodeURIComponent(lugares[0].id)}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(lugares[0].n);
-  await expect(page.getByRole("link", { name: /Qué veo aquí un día concreto/ })).toHaveAttribute("href", /lat=/);
+  await expect(page.getByRole("link", { name: /Qué veo aquí un día/ })).toHaveAttribute("href", /lat=/);
   await expect(page.locator(".fenomenos")).toContainText("Grullas en la Laguna de Gallocanta");
 });
 
@@ -245,7 +245,7 @@ test("portada: ¿cuándo tienes tiempo? responde de entrada (spec 030e)", async 
   await expect(cuando.locator("a[aria-current=page]")).toHaveText("Hoy");
   await expect(cuando.getByRole("link", { name: "Otra fecha" })).toHaveAttribute("href", "/buscar");
   await expect(cuando.getByRole("link", { name: "Varios días" })).toHaveAttribute("href", "/plan");
-  await expect(page.getByRole("link", { name: "→ Dónde ir en fauna" })).toHaveAttribute("href", "/fauna");
+  await expect(page.getByRole("link", { name: "Dónde ir en fauna →" })).toHaveAttribute("href", "/fauna");
   // con previsión publicada, la tarjeta de luz lleva a la ficha del spot
   const tarjeta = page.locator(".inicio-luz .tarjeta-plan");
   if (await tarjeta.count()) {
@@ -326,7 +326,7 @@ test("plan de varios días: Asturias en octubre da por día luz, fauna y lo que 
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto("/");
-  await page.getByRole("link", { name: "Varios días" }).click();
+  await page.getByRole("link", { name: "Varios días", exact: true }).click();
   await expect(page).toHaveURL(/\/plan$/);
   await page.goto("/plan?ccaa=Principado+de+Asturias&cuando=octubre&dias=3");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("3 días en octubre");
@@ -362,7 +362,6 @@ test("buscar: con consulta el formulario va plegado tras «Cambiar»; sin consul
   await page.goto("/buscar?cuando=hoy&que=luz&ccaa=Principado+de+Asturias");
   const d = page.locator("details.cambiar");
   await expect(d).not.toHaveAttribute("open", "");
-  await expect(d.locator("summary")).toContainText("Luz · ");
   await expect(d.locator("summary")).toContainText("Principado de Asturias");
   await d.locator("summary").click();
   await expect(d.locator("select[name=ccaa]")).toBeVisible();

@@ -26,7 +26,10 @@ export default function SelectorMomento({
       <ul className="selector-momento">
         {MOMENTOS_SELECTOR.map((m) => (
           <li key={m}>
-            <Link href={ruta(d, m)} aria-current={m === filtro ? "page" : undefined}>
+            <Link
+              href={m === "astro" ? "/luz/via-lactea" : ruta(d, m)}
+              aria-current={m === filtro ? "page" : undefined}
+            >
               <IconoMomento momento={m} size={18} />
               {NOMBRE_CORTO[m]}
             </Link>

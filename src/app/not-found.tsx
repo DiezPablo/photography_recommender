@@ -4,8 +4,11 @@ export default function NoEncontrado() {
   return (
     <main className="prosa">
       <h1>No encontrado</h1>
+      <p>Esa página no existe o ha cambiado de dirección.</p>
       <p>
-        Esa página no existe o ha cambiado de dirección. <Link href="/">Volver al inicio</Link>.
+        <Link href="/luz">Ver Luz · hoy</Link>
+        {" · "}
+        <Link href="/fauna">Ver Fauna · dónde ir</Link>
       </p>
     </main>
   );

@@ -36,14 +36,12 @@ export default async function Buscar({ searchParams }: Props) {
           {w.prevision ? "Con previsión" : "Lo habitual · sin previsión"} · {donde}
         </p>
         <h1>
-          {c.que === "luz" ? "Luz" : "Fauna"} {w.texto}
+          {c.que === "luz" ? "Luz" : "Fauna"} · {w.texto}
         </h1>
       </header>
       <details className="cambiar" open={!hayConsulta}>
         <summary>
-          <span className="cambiar-resumen">
-            {c.que === "luz" ? "Luz" : "Fauna"} · {w.texto} · {c.lat !== null ? donde : (c.ccaa ?? "toda España")}
-          </span>
+          <span className="cambiar-resumen">{c.lat !== null ? donde : (c.ccaa ?? "En toda España")}</span>
           <span className="cambiar-boton">Cambiar</span>
         </summary>
         <FormularioConsulta c={c} />

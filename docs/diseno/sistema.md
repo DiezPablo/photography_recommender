@@ -21,7 +21,7 @@ que la 030 aún no haya implementado se marca «(030x)» con el PR que lo trae.
 ## Navegación (spec 031a, decisión 0036)
 Una sola navegación en todas las páginas; el menú hace de conmutador (no hay control Luz/Fauna aparte).
 - Cabecera de 56 px, una línea: logo · **Luz · Noche · Fauna · Más ▾** (escritorio) · **⌖ Cerca de mí** (botón con borde,
-  44 px; con ubicación guardada dice «Cerca de ti» y su menú tiene «Ver lo cercano», «Actualizar», «Elegir provincia» y
+  44 px; con ubicación guardada dice «Cerca de ti» y su menú tiene «Cerca de mí», «Actualizar», «Cambiar zona» y
   «Olvidar ubicación») · «Ir a un sitio» (campo a ≥ 1280 px, lupa que abre el campo por debajo) · Tema. «Más» es un
   `<details>` con la misma lista que `/mas`. Menú: 1 rem, peso 500, hueco 24 px, activo con raya de 2 px.
 - Barra inferior (< 1000 px), **cinco accesos en todas las páginas**, portada incluida: Inicio · Luz · Noche · Fauna ·

@@ -57,8 +57,8 @@ test("con JavaScript: «Cerca de mí» lleva a la lista de la ubicación y /faun
     if (/open-meteo|marine-api/.test(r.url())) externas.push(r.url());
   });
   await page.goto("/fauna?cuando=finde");
-  await page.locator(".cabecera .cerca-boton").click(); // con la ubicación guardada es un menú: «Ver lo cercano»
-  await page.getByRole("button", { name: "Ver lo cercano" }).click();
+  await page.locator(".cabecera .cerca-boton").click(); // con la ubicación guardada es un menú: «Cerca de mí»
+  await page.getByRole("button", { name: "Cerca de mí" }).click();
   await expect(page).toHaveURL(/\/fauna\?cuando=finde&cerca=40\.4,-3\.7$/);
   await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("Cerca de ti");
   expect(externas).toEqual([]);
