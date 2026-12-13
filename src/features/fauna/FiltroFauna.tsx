@@ -27,7 +27,7 @@ export default function FiltroFauna({
           <>
             <b>⌖ Cerca de ti</b>
             <Sep />
-            a menos de 100 km
+            a menos de 100 km, del más cercano al más lejano
             <Sep />
             <Link href="/zona?volver=/fauna">Cambiar zona</Link>
           </>

@@ -1,5 +1,5 @@
 # 0036 — Una navegación común para toda la web y «Cerca de mí» con cookie redondeada
-Fecha: 2026-12-12 · Estado: vigente (modifica la 0033; respeta la 0014, la 0015 y la 0032)
+Fecha: 2026-12-12 · Estado: vigente, modificada por la 0041 (modifica la 0033; respeta la 0014, la 0015 y la 0032)
 Contexto: con un menú por modo y la portada sin menú, las tareas principales costaban 3-4 toques y cambiar de modo
 obligaba a empezar de nuevo (spec 031, `docs/diseno/031/antes/mediciones.md`). «Cerca de mí» estaba escondido en un
 desplegable de Luz.
