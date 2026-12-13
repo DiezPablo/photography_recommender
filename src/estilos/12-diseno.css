@@ -1619,15 +1619,15 @@ fieldset.selector-astro label,
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0,
-    #000 var(--desliza-ini),
-    #000 calc(100% - var(--desliza-fin)),
+    black var(--desliza-ini),
+    black calc(100% - var(--desliza-fin)),
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0,
-    #000 var(--desliza-ini),
-    #000 calc(100% - var(--desliza-fin)),
+    black var(--desliza-ini),
+    black calc(100% - var(--desliza-fin)),
     transparent 100%
   );
 }
