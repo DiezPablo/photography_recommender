@@ -1477,6 +1477,12 @@ html[data-mes="12"] [data-m="12"] {
     max-height: 160px;
   }
 }
+/* y en pantallas de 480 px o menos, 140: con las fuentes de la CI la fila 01 pasaba 7 px de la primera pantalla (032l) */
+@media (max-width: 480px) {
+  .foto-portada img {
+    max-height: 140px;
+  }
+}
 
 /* Pestañas (segunda capa) y migas, bajo la cabecera */
 .subnav {
