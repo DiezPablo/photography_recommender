@@ -17,6 +17,9 @@ let cache: { informe: Informe | null; spots: Spot[]; sitios: Map<string, SitioSi
 export function cargar() {
   if (cache) return cache;
   const informe = leer<Informe>("informe.json");
+  // solo para las pruebas E2E (spec 032a): una previsión de hace 20 h, para ver el aviso de previsión vieja
+  if (informe && process.env.RASANTE_PRUEBA_PREVISION_VIEJA === "1")
+    informe.generado = new Date(Date.now() - 20 * 36e5).toISOString();
   const geo = leer<{ features: { properties: SpotDescubierto; geometry: { coordinates: number[] } }[] }>(
     "spots.geojson",
   );
