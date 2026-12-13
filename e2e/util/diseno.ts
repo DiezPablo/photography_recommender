@@ -158,7 +158,8 @@ export async function medirDiseno(page: Page): Promise<Medidas> {
           for (const cr of rg.getClientRects())
             if (cr.width > 2 && cr.height > 2) cajas.push({ el, r: cr, tipo: "texto" });
         }
-        if (interactivo) cajas.push({ el, r: el.getBoundingClientRect(), tipo: "interactivo" });
+        // un enlace en línea que se parte en varias líneas se mide por fragmentos, no por su caja envolvente
+        if (interactivo) for (const cr of el.getClientRects()) cajas.push({ el, r: cr, tipo: "interactivo" });
       }
       const vistos = new Set<string>();
       for (let i = 0; i < cajas.length; i++)

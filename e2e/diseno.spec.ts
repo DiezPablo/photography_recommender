@@ -20,6 +20,8 @@ const RUTAS = [
   ["fauna", "/fauna"],
   ["fauna-lugar", "/fauna/lugar/zona-donana"],
   ["plan", "/plan"],
+  ["via-lactea", "/luz/via-lactea"],
+  ["metodo", "/luz/metodo"],
 ] as const;
 
 /** Comprobaciones aún en rojo: `categoria:ruta` → id del hallazgo de la spec 032. */
@@ -127,7 +129,7 @@ test("glosario: las variantes descartadas no están en los textos visibles de sr
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const ruta = join(dir, e.name);
       if (e.isDirectory()) recorrer(ruta);
-      else if (/\.tsx?$/.test(e.name) && !/(via-lactea|metodo)/.test(ruta)) {
+      else if (/\.tsx?$/.test(e.name)) {
         const txt = readFileSync(ruta, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
         for (const d of descartadas) if (txt.includes(d)) hallados.push(`${ruta}: ${d}`);
       }
