@@ -74,6 +74,9 @@ export async function medirDiseno(page: Page): Promise<Medidas> {
           e.matches("a,button,summary") && /^⌖?\s*Cerca de mí$/i.test((e.getAttribute("aria-label") ?? txt(e)).trim()),
       );
       if (cerca.length > 1) out.cerca.push(`«Cerca de mí» ${cerca.length} veces: ${cerca.map(sel).join(" | ")}`);
+      // y una sola palabra: «Cerca de ti» no debe verse en ningún sitio (glosario 032f; 032i)
+      for (const e of vis)
+        if (e.children.length === 0 && /Cerca de ti/i.test(txt(e))) out.cerca.push(`«Cerca de ti» en ${sel(e)}`);
 
       // texto cortado u oculto (line-clamp, elipsis, overflow oculto)
       for (const el of vis) {

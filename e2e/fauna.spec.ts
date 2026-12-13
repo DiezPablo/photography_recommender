@@ -58,9 +58,9 @@ test("con JavaScript: «Cerca de mí» lleva a la lista de la ubicación y /faun
   });
   await page.goto("/fauna?cuando=finde");
   await page.locator(".cabecera .cerca-boton").click(); // con la ubicación guardada es un menú: «Cerca de mí»
-  await page.getByRole("button", { name: "Cerca de mí" }).click();
+  await page.getByRole("button", { name: "Ver lo de mi zona" }).click();
   await expect(page).toHaveURL(/\/fauna\?cuando=finde&cerca=40\.4,-3\.7$/);
-  await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("Cerca de ti");
+  await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("Cerca de mí");
   expect(externas).toEqual([]);
 });
 

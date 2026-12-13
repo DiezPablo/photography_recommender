@@ -1,5 +1,5 @@
 "use client";
-// Línea de zona de «Dónde ir» en fauna (specs 030j y 031a). Dice qué pasa: «Cerca de ti · lugares a menos de 100 km, del
+// Línea de zona de «Dónde ir» en fauna (specs 030j y 031a). Dice qué pasa: «Cerca de mí · lugares a menos de 100 km, del
 // más cercano al más lejano» o «En <zona> · Cerca de mí». Sin JavaScript: el formulario de comunidad (GET a /fauna, el
 // proxy recuerda la comunidad) y «Cerca de mí» es un enlace a /zona. Con JavaScript, `CercaDeMi` pide la ubicación y lleva
 // a /fauna?cerca=lat,lon (1 decimal, ~11 km).
@@ -25,7 +25,7 @@ export default function FiltroFauna({
       <div className="linea-zona" aria-live="polite">
         {cerca ? (
           <>
-            <b>⌖ Cerca de ti</b>
+            <b>⌖ Cerca de mí</b>
             <Sep />
             a menos de 100 km, del más cercano al más lejano
             <Sep />
