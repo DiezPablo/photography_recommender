@@ -5,7 +5,6 @@ import Link from "next/link";
 import { SITIO } from "@/lib/sitio";
 import { Logo } from "@/ui/Iconos";
 import Tema, { SCRIPT_TEMA } from "@/ui/Tema";
-import { comunidades } from "@/features/consulta/resultados";
 import CercaDeMi from "@/ui/CercaDeMi";
 import IrASitio from "@/ui/IrASitio";
 import { IconoLupa } from "@/ui/Iconos";
@@ -51,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <MenuPrincipal />
             <div className="cabecera-acciones">
-              <CercaDeMi comunidades={comunidades()} />
+              <CercaDeMi />
               <IrASitio id="ir-sitio-cabecera" className="ir-sitio-ancho" />
               <details className="ir-sitio-lupa">
                 <summary aria-label="Ir a un sitio" title="Ir a un sitio">

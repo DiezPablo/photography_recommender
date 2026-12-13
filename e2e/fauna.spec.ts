@@ -9,7 +9,7 @@ test.describe("sin JavaScript", () => {
     const html = await (await request.get("/fauna")).text();
     expect(html).toContain('class="barra-inferior"');
     await page.goto("/fauna");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Dónde ir");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Fauna en");
     const cuando = page.getByRole("navigation", { name: "¿Cuándo?" });
     await expect(cuando.getByRole("link")).toHaveText(["Hoy", "Este finde", "Este mes"]);
     await expect(cuando.locator("a[aria-current=page]")).toHaveText("Hoy");
@@ -32,15 +32,15 @@ test.describe("sin JavaScript", () => {
       await page.goto(`/fauna?ccaa=${encodeURIComponent(c)}`);
       if ((await page.locator(".fila-lugar").count()) === 0) continue;
       hecho = true;
-      await expect(page.locator(".entradilla")).toContainText(`en ${c}`);
+      await expect(page.locator(".filtro-fauna .linea-zona")).toContainText(`En ${c}`);
       await expect(page.locator(".fila-lugar").first().locator(".escala")).toHaveAttribute("aria-label", /de 4\)/);
       await expect(page.locator(".fila-lugar a").first()).toHaveAttribute("href", /\/fauna\/lugar\//);
       // la comunidad queda en la cookie: sin parámetro, la misma lista
       await page.goto("/fauna");
-      await expect(page.locator(".entradilla")).toContainText(`en ${c}`);
+      await expect(page.locator(".filtro-fauna .linea-zona")).toContainText(`En ${c}`);
       // «Toda España» (ccaa vacío) manda sobre la cookie
       await page.goto("/fauna?ccaa=");
-      await expect(page.locator(".entradilla")).toContainText("en toda España");
+      await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("En toda España");
       break;
     }
     test.skip(!hecho, "ninguna comunidad con lugares de fauna en los datos");
@@ -60,7 +60,7 @@ test("con JavaScript: «Cerca de mí» lleva a la lista de la ubicación y /faun
   await page.locator(".cabecera .cerca-boton").click(); // con la ubicación guardada es un menú: «Ver lo cercano»
   await page.getByRole("button", { name: "Ver lo cercano" }).click();
   await expect(page).toHaveURL(/\/fauna\?cuando=finde&cerca=40\.4,-3\.7$/);
-  await expect(page.locator(".entradilla")).toContainText("cerca de ti");
+  await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("Cerca de ti");
   expect(externas).toEqual([]);
 });
 

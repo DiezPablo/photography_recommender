@@ -46,7 +46,7 @@ test.describe("con ubicación simulada", () => {
     await page.locator(CERCA).click();
     await expect(page).toHaveURL(/\/fauna\?cerca=40\.4,-3\.7$/);
     await expect(page.locator(".filtro-fauna .linea-zona")).toContainText(
-      "Cerca de ti · lugares a menos de 100 km, del más cercano al más lejano",
+      "Cerca de ti · a menos de 100 km, del más cercano al más lejano · Cambiar zona",
     );
   });
 
@@ -92,11 +92,11 @@ test.describe("permiso denegado", () => {
     await denegarUbicacion(page);
     await page.goto("/fauna");
     await page.locator(CERCA).click();
-    await expect(page.getByRole("status")).toContainText("Has bloqueado la ubicación");
+    await expect(page.getByRole("status")).toContainText("Ubicación bloqueada. Elige tu provincia.");
     const provincia = page.locator(".cerca-panel select[name=provincia]");
     await expect(provincia).toBeVisible();
     await provincia.selectOption("Zamora");
-    await page.locator(".cerca-panel").getByRole("button", { name: "Ir a su capital" }).click();
+    await page.locator(".cerca-panel").getByRole("button", { name: "Usar esta zona" }).click();
     await expect(page).toHaveURL(/\/fauna\?cerca=41\.5,-5\.7$/);
     expect(decodeURIComponent((await cookie(context, "rasante_cerca")) ?? "")).toBe("41.5,-5.7");
   });
@@ -142,7 +142,7 @@ test.describe("sin JavaScript", () => {
     await expect(page).toHaveURL(/\/fauna$/);
     expect(await cookie(context, "rasante_ccaa")).toBeFalsy();
     expect(await cookie(context, "rasante_cerca")).toBeFalsy();
-    await expect(page.locator(".entradilla")).toContainText("en toda España");
+    await expect(page.locator(".filtro-fauna .linea-zona")).toContainText("En toda España");
   });
 
   test("una comunidad no válida no toca las cookies", async ({ page, context, baseURL }) => {

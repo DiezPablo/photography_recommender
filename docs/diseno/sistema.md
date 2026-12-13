@@ -32,7 +32,7 @@ Una sola navegación en todas las páginas; el menú hace de conmutador (no hay 
   <spot>», con la página actual sin enlace.
 - «Más» común en `/mas` (Luz · Fauna · General); `/luz/mas` y `/fauna/mas` redirigen (308).
 - **Línea de zona** (`.linea-zona`) encima de cada lista afectada, en `aria-live`: «⌖ Cerca de ti · … · ordenado por
-  cercanía» o «En toda España · ⌖ Cerca de mí». En Luz, con las pastillas «Por cercanía | Por nota» (`aria-pressed`) y el
+  cercanía» o «En toda España · Cambiar zona» (0041). En Luz, con las pastillas «Por cercanía | Por nota» (`aria-pressed`) y el
   selector de distancia (25 · 50 · 100 km).
 - Sin JavaScript, «Cerca de mí» es un enlace a `/zona?volver=…` (provincia o comunidad).
 - Las secciones van en el **path**, no en la query: la navegación solo usa `usePathname` y sale sin JS.

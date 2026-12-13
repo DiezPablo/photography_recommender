@@ -6,7 +6,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import FiltroZona from "@/features/consulta/FiltroZona";
-import CercaDeMi from "@/ui/CercaDeMi";
+import Sep from "@/ui/Sep";
 
 export default function FiltroFauna({
   comunidades,
@@ -25,12 +25,23 @@ export default function FiltroFauna({
       <div className="linea-zona" aria-live="polite">
         {cerca ? (
           <>
-            <b>⌖ Cerca de ti</b> · lugares a menos de 100 km, del más cercano al más lejano{" "}
-            <Link href="/zona?volver=/fauna">Cambiar</Link>
+            <b>⌖ Cerca de ti</b>
+            <Sep />
+            a menos de 100 km, del más cercano al más lejano
+            <Sep />
+            <Link href="/zona?volver=/fauna">Cambiar zona</Link>
           </>
         ) : (
           <>
-            <b>{zona ? `En ${zona}` : "En toda España"}</b> · <CercaDeMi comunidades={comunidades} variante="linea" />
+            <b>{zona ? `En ${zona}` : "En toda España"}</b>
+            <Sep />
+            <Link href="/zona?volver=/fauna">Cambiar zona</Link>
+            {zona && (
+              <>
+                <Sep />
+                <Link href="/zona?ccaa=&volver=/fauna">Ver toda España</Link>
+              </>
+            )}
           </>
         )}
       </div>

@@ -22,10 +22,6 @@ const RUTAS = [
 
 /** Comprobaciones aún en rojo: `categoria:ruta` → id del hallazgo de la spec 032. */
 const PENDIENTES: Record<string, string> = {
-  "cerca:/": "T1",
-  "cerca:/fauna": "T1",
-  "cerca:/luz": "T1",
-  "cerca:/plan": "T1",
   "decimales:/luz/spot/cala-d-hort-03b9": "T10",
   "desliza:/": "T4",
   "desliza:/plan": "T4",
@@ -39,8 +35,6 @@ const PENDIENTES: Record<string, string> = {
   "tactiles:/luz": "T6",
   "tactiles:/luz/spot/cala-d-hort-03b9": "T6",
   "tactiles:/plan": "T6",
-  "cerca:sin-js": "T1",
-  "panel:denegada": "T2",
 };
 
 for (const [nombre, ruta] of RUTAS) {
@@ -66,10 +60,6 @@ test.describe("sin JavaScript", () => {
   test("portada: «Cerca de mí» una sola vez", async ({ page }) => {
     await page.goto("/");
     const medidas = await medirDiseno(page);
-    if (PENDIENTES["cerca:sin-js"]) {
-      test.info().annotations.push({ type: "fixme", description: `${PENDIENTES["cerca:sin-js"]} · cerca sin JS` });
-      return;
-    }
     expect(medidas.cerca).toEqual([]);
   });
 });
@@ -89,11 +79,8 @@ test("ubicación denegada: el panel cabe en la ventana y es corto", async ({ pag
   const selects = await panel.locator("select").count();
   const botones = await panel.locator("button[type=submit]").count();
   if (selects !== 1 || botones !== 1) fallos.push(`${selects} selectores y ${botones} botones`);
-  if (/iPhone/.test(await panel.innerText())) fallos.push("habla de iPhone sin ser iOS");
-  const pendiente = PENDIENTES["panel:denegada"];
-  if (pendiente && fallos.length) {
-    test.info().annotations.push({ type: "fixme", description: `${pendiente} · ${fallos.join("; ")}` });
-    return;
-  }
+  const texto = await panel.innerText();
+  if (/iPhone/.test(texto)) fallos.push("habla de iPhone sin ser iOS");
+  if (/comunidad/i.test(texto)) fallos.push("ofrece elegir comunidad");
   expect(fallos).toEqual([]);
 });

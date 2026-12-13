@@ -60,7 +60,7 @@ JS) · **media** confunde o cuesta decidir · **baja** pulido. «PR» es el de l
 | Id | Pantalla / estado | Grav. | Causa / archivo | Arreglo | PR |
 |---|---|---|---|---|---|
 | T1 | 9 rutas | alta | «Cerca de mí» en la cabecera y en la línea de zona (mismo destino), y un tercer botón en los formularios de `/plan` y `/buscar` (`CercaEnFormulario`, `ui/CercaDeMi.tsx:228`) | Solo en la cabecera (decisión 0036, que ya lo pone ahí). La línea de zona pasa a ser estado + enlace: «En toda España · Cambiar zona» / «⌖ Cerca de ti · a menos de 100 km · Cambiar zona». En los formularios, «Dónde» ofrece la opción «Cerca de ti» cuando hay ubicación guardada; sin ella, nada | c |
-| T2 | Ubicación denegada, todas las páginas | alta | Panel de 360 px absoluto anclado a la derecha de un botón que está a 140-264 px; `FormularioZona` con provincia («Ir a su capital») y comunidad («Ver mi comunidad»); mensaje de 160 caracteres con la ruta de Ajustes de iPhone también en Android y escritorio | **Una sola forma de elegir zona**: un `<select>` «Provincia» con las 52 agrupadas por comunidad (`<optgroup>`) y un botón «Usar esta zona» (decisión 0039 propuesta). Mensaje en una línea: «No podemos ver tu ubicación. Elige tu provincia:». La ayuda para activarla, plegada («¿Cómo activarla?») y solo con el texto de la plataforma detectada (iOS, Android); en otras, ninguna. En móvil el panel es una hoja a ancho completo bajo la cabecera (`position:fixed; inset-inline:16px; top:56px`); en escritorio, anclado a la derecha y dentro de la ventana. Alto ≤ 200 px | c |
+| T2 | Ubicación denegada, todas las páginas | alta | Panel de 360 px absoluto anclado a la derecha de un botón que está a 140-264 px; `FormularioZona` con provincia («Ir a su capital») y comunidad («Ver mi comunidad»); mensaje de 160 caracteres con la ruta de Ajustes de iPhone también en Android y escritorio | **Una sola forma de elegir zona**: un `<select>` «Provincia» con las 52 agrupadas por comunidad (`<optgroup>`) y un botón «Usar esta zona» (decisión 0041). Mensaje en una línea: «No podemos ver tu ubicación. Elige tu provincia:». La ayuda para activarla, plegada («¿Cómo activarla?») y solo con el texto de la plataforma detectada (iOS, Android); en otras, ninguna. En móvil el panel es una hoja a ancho completo bajo la cabecera (`position:fixed; inset-inline:16px; top:56px`); en escritorio, anclado a la derecha y dentro de la ventana. Alto ≤ 200 px | c |
 | T3 | Toda la web, 2121 palabras partidas | alta | `body{hyphens:auto}` (decisión de 031d2 en `sistema.md`) | Política nueva (decisión 0040 propuesta): `hyphens: manual` por defecto; `auto` solo en prosa larga (`main.prosa p`, `main.prosa li`, `.entradilla`, `blockquote p`). Se mantiene `overflow-wrap: break-word` solo para lo que no cabe (URL, nombres latinos). Nunca guiones en nombres, palabras de la escala, horas, cifras, `th`, `h1-h3`, pastillas ni botones | b |
 | T4 | `/`, `/luz/*`, `/luz/habitual/*`, `/plan`, `/luz/noche`, `/luz/alinear`, `/luz/via-lactea` | media | `overflow-x:auto` sin pista en `.cuando`, `nav.subpestanas`, `nav.selector-habitual.meses`, `.plan-resumen` | Componente CSS común `.desliza`: máscara que desvanece el borde con contenido oculto (`mask-image`), relleno final para que el último elemento salga entero, `scroll-snap` y, con JS, quitar la máscara del lado que ya llegó al final. El elemento activo se desplaza a la vista al cargar (hoy «Sobre un objeto» activo en `/luz/alinear` queda fuera). Sin JS, la máscara fija a la derecha | d |
 | T5 | Fichas (spot, lugar, especie, evento) | media | `ui/Navegacion.tsx` pinta las pestañas también en rutas con migas: «Hoy» y «Dónde ir» dos veces y las pestañas pisan las migas (solape de 222 px² en móvil y 1366) | En rutas con migas no hay pestañas (lo que ya dice `sistema.md`) | f |
@@ -254,7 +254,7 @@ sin rutas nuevas.
 Sigue `docs/diseno/sistema.md`; esta spec lo cambia en cuatro puntos, que el PR correspondiente escribe allí:
 1. **Tipografía**: `hyphens: manual` salvo prosa larga (032b, decisión 0040).
 2. **Navegación**: «Cerca de mí» solo en la cabecera; la línea de zona es estado + «Cambiar zona»; «Tu zona» con
-   un selector de provincia (032c, decisión 0039).
+   un selector de provincia (032c, decisión 0041).
 3. **Desplazables**: `.desliza` (máscara, relleno final, activo a la vista) para toda fila horizontal (032d).
 4. **Tarjeta de la portada en móvil**: cifra encima, nombre a todo el ancho (032b).
 
@@ -273,7 +273,7 @@ Línea de zona, después: `En toda España · Cambiar zona` / `⌖ Cerca de ti �
 
 ## Decisiones propuestas (el PR que las aplica crea el fichero y la línea del índice)
 ```
-# 0039 — «Tu zona» es una provincia y «Cerca de mí» vive solo en la cabecera
+# 0041 — «Tu zona» es una provincia y «Cerca de mí» vive solo en la cabecera
 Fecha: 2026-12-13 · Estado: propuesta (modifica la 0036)
 Contexto: la auditoría 032 encontró «Cerca de mí» en dos o tres sitios por página y un panel de ubicación
 denegada con dos formas de elegir zona (provincia → su capital, comunidad) que se sale de la pantalla.
@@ -318,13 +318,13 @@ Cada PR quita los `test.fixme` de 032a que arregla y añade sus capturas «despu
 - Criterios: los de guiones, frases y separadores; portada y fila 01 sin desplazar.
 
 ### 032c — «Cerca de mí» único y «Tu zona» (grande: `revisor`)
-- Requisito: Pablo aprueba la decisión 0039.
+- Requisito: Pablo aprueba la decisión 0041 (la 0039 es poblaciones-geonames).
 - Alcance: T1, T2, P1, L1, L4, H2, FA1, FA2, PL2, B2, Z1, E3, E4.
 - Ficheros: `src/ui/CercaDeMi.tsx`, `src/lib/ubicacion.ts`, `src/lib/provincias.ts`, `src/app/layout.tsx`,
   `src/app/page.tsx`, `src/features/consulta/FiltroZona.tsx`, `src/features/fauna/FiltroFauna.tsx`,
   `src/features/plan/FormularioPlan.tsx`, `src/features/consulta/FormularioConsulta.tsx`,
   `src/app/fauna/page.tsx`, `src/app/zona/page.tsx` y `route.ts`,
-  `src/estilos/12-diseno.css`, `e2e/cerca.spec.ts`, `docs/diseno/sistema.md`, `docs/decisiones/0039-*.md`.
+  `src/estilos/12-diseno.css`, `e2e/cerca.spec.ts`, `docs/diseno/sistema.md`, `docs/decisiones/0041-*.md`.
 - Criterios: los de «Cerca de mí», panel y `/zona`; recorridos R1 de la 031 siguen en ≤ 2 clics.
 
 ### 032d — Desplazables con pista (pequeño: sin `revisor`)
@@ -377,7 +377,7 @@ Capturas «después», `docs/producto/backlog.md` y estado de la spec en «hecha
 - Medidas brutas de la auditoría (`medidas.json`, 26 k filas) y las 388 capturas quedan fuera del repositorio.
 
 ## Dudas resueltas
-1. «Tu zona» **solo por provincia** (decisión 0039), no por comunidad.
+1. «Tu zona» **solo por provincia** (decisión 0041), no por comunidad.
 2. El momento nocturno **se queda como «Noche»** (la barra inferior está bien y no se toca): se descarta la
    decisión 0041; en 032f se unifica el destino de las dos «Noche» sin renombrar.
 3. **No se instala WebKit en la CI**: el proyecto iPhone corre en Chromium emulado (E5 queda cerrado así).
@@ -395,3 +395,11 @@ con frase llana (`fraseFila()` y `fraseLugar()` en `features/clima/habitual.ts`,
 y espacios duros antes de « · »; tarjeta de la portada y `FilaLugar` repartidas en móvil; «El día, hora a hora» con la
 columna de la escala a su ancho; fila 01 sin miniatura. Ids cerrados en `PENDIENTES`: T3, T8, P3, H1, F1, S1. El medidor
 solo marca el separador a principio de línea (al final es correcto) y `frases` mira solo `.por-que`.
+
+## Estado de 032c
+Hecha: decisión 0041. «Cerca de mí» solo en la cabecera; la línea de zona (portada, Luz, Fauna) es estado + «Cambiar zona»
+(`Sep`); `/zona` y el panel de ubicación bloqueada con un único selector de provincia («Usar esta zona», sin optgroup por
+comunidad: `provincias.ts` no trae la comunidad); mensaje corto y «¿Cómo activarla?» genérico; panel como hoja a ancho de
+pantalla en móvil; `h1` de Fauna «Fauna en <mes>». Los formularios de `/plan` y `/buscar` ofrecen «Cerca de ti» solo con
+ubicación guardada. El filtro por comunidad de las listas se mantiene como filtro. Ids cerrados: T1, T2, P1, L1, L4, H2,
+FA1, FA2, PL2, B2, Z1, E3, E4. Captura: `032-capturas/despues/portada-denegada-iphone14-oscuro.png`.
