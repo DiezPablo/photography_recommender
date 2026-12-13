@@ -94,7 +94,7 @@ export default async function DondeIrFauna({ searchParams }: Props) {
                   <Link href={rutaEvento(e)}>{e.nombre}</Link>{" "}
                   <small>
                     hasta el {fechaCorta(e.hasta)}
-                    {e.ccaa && !zona ? ` · ${e.ccaa}` : ""}
+                    {e.ccaa && !zona ? `\u00a0· ${e.ccaa}` : ""}
                   </small>
                 </li>
               ))}

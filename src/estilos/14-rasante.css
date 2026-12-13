@@ -383,6 +383,22 @@
   border-radius: var(--radio);
   background: var(--superficie);
 }
+/* Móvil (032b): número y escala en una línea, y el nombre a todo el ancho */
+@media (max-width: 599px) {
+  .fila-lugar {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--e-2);
+  }
+  .fila-lugar > .escala {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .fila-lugar-enlace {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
 .fila-lugar-n {
   font-family: var(--f-datos);
   color: var(--texto-3);

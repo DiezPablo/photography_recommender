@@ -105,6 +105,9 @@
   margin-left: 0.1em;
   letter-spacing: 0;
 }
+.escala-palabra {
+  white-space: nowrap;
+}
 .cifra-tarjeta .cifra-num {
   font-size: var(--t-cifra-grande, 2.75rem);
 }

@@ -9,7 +9,7 @@ export default function FilaLugar({ fila, n, mostrarZona }: { fila: FilaLugarFau
   const { l, nivel, ccaa } = fila;
   const donde = [l.t, mostrarZona ? ccaa : null, l.km > 0 ? `a ${Math.round(l.km)} km` : null]
     .filter(Boolean)
-    .join(" · ");
+    .join("\u00a0· ");
   return (
     <li className="fila-lugar" data-lugar={l.id}>
       <span className="fila-lugar-n" aria-hidden="true">
@@ -20,7 +20,7 @@ export default function FilaLugar({ fila, n, mostrarZona }: { fila: FilaLugarFau
         <small>{donde}</small>
         <small>
           {l.especies} {l.especies === 1 ? "especie" : "especies"} este mes
-          {l.destacadas.length ? ` · ${l.destacadas.slice(0, 3).join(", ")}` : ""}
+          {l.destacadas.length ? `\u00a0· ${l.destacadas.slice(0, 3).join(", ")}` : ""}
         </small>
       </Link>
       <Escala peldano={escalaCuartil(nivel)} />

@@ -129,7 +129,7 @@ export default function Ranking({
                     </p>
                     {f.frase && <p className="por-que">{f.frase}</p>}
                   </div>
-                  {f.foto && (
+                  {f.foto && !hero && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img className="fila-foto" src={f.foto} alt="" loading="lazy" width={56} height={56} />
                   )}

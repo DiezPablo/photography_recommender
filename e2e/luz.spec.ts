@@ -379,7 +379,8 @@ test("lo habitual: ranking de un mes sin previsión, por clima y por lugar (spec
   const primera = page.locator("ol.ranking li").first();
   await expect(primera.locator(".cifra-habitual .cifra-num")).toHaveText(filas[0].cifra.replace(" ", ""));
   // la fila enseña la frase llana del clima habitual, sin título con el detalle técnico (031d1)
-  await expect(primera.locator(".por-que")).toContainText(/El \d+ % de los atardeceres de octubre salen buenos/);
+  await expect(primera.locator(".por-que")).toContainText(/Horizonte libre|Casi sin relieve|El sol (asoma|se esconde)/);
+  await expect(primera.locator(".por-que")).not.toContainText(/%/);
   await expect(primera.locator(".por-que")).not.toHaveAttribute("title", /.+/);
   await esperarTeselas(page);
   await page.screenshot({ path: `${CAPTURAS}/habitual-${info.project.name}.png`, fullPage: true });
@@ -456,13 +457,10 @@ test("Hoy: la fila 01 es la destacada, sin repetirse, y cabe en la primera panta
   // ningún spot repetido en la lista
   const ids = await page.locator(".ranking .fila").evaluateAll((e) => e.map((x) => x.getAttribute("data-spot")));
   expect(new Set(ids).size).toBe(ids.length);
-  // una sola frase por fila, de dos líneas como mucho (031d1), sin cifras
-  expect(
-    await page
-      .locator(".fila .por-que")
-      .first()
-      .evaluate((e) => getComputedStyle(e).webkitLineClamp),
-  ).toBe("2");
+  // una sola frase por fila, sin cifras y sin recortar con line-clamp (032b)
+  const frase = page.locator(".fila .por-que").first();
+  expect(await frase.evaluate((e) => getComputedStyle(e).webkitLineClamp)).toBe("none");
+  expect(await frase.textContent()).not.toMatch(/[\d%(]/);
   await ctx.close();
 });
 

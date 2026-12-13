@@ -26,6 +26,7 @@ import Cifra from "@/ui/Cifra";
 import Escala from "@/ui/Escala";
 import { IconoAmanecer, IconoCalendario, IconoNocheSeccion, IconoPajaro, IconoCamara } from "@/ui/Iconos";
 import TarjetaSeccion from "@/ui/TarjetaSeccion";
+import Sep from "@/ui/Sep";
 
 export const metadata: Metadata = {
   title: { absolute: "Rasante · dónde ir a fotografiar naturaleza en España" },
@@ -72,16 +73,24 @@ export default async function Portada({ searchParams }: Props) {
         <div className="linea-zona" aria-live="polite">
           {cerca ? (
             <>
-              <b>⌖ Cerca de ti</b> · lo mejor a menos de {KM_CERCA} km · ordenado por cercanía{" "}
-              <Link href="/zona?volver=/">Cambiar</Link>
+              <b>⌖ Cerca de ti</b>
+              <Sep />
+              lo mejor a menos de {KM_CERCA} km
+              <Sep />
+              ordenado por cercanía <Link href="/zona?volver=/">Cambiar</Link>
             </>
           ) : zona ? (
             <>
-              <b>En {zona}</b> · <Link href="/zona?volver=/">Cambiar</Link>
+              <b>En {zona}</b>
+              <Sep />
+              <Link href="/zona?volver=/">Cambiar</Link>
             </>
           ) : (
             <>
-              <b>En toda España</b> · <CercaDeMi comunidades={comunidades()} variante="linea" /> ·{" "}
+              <b>En toda España</b>
+              <Sep />
+              <CercaDeMi comunidades={comunidades()} variante="linea" />
+              <Sep />
               <Link href="/zona?volver=/">Elige tu zona</Link>
             </>
           )}
@@ -105,11 +114,11 @@ export default async function Portada({ searchParams }: Props) {
                   <b>{f.nombre}</b>
                   <small>
                     {plan.habitual
-                      ? `Atardecer · lo habitual en ${MESES[plan.mes]}`
-                      : `${NOMBRE_CORTO[f.momento]} · ${f.hora}`}
-                    {f.ccaa || f.provincia ? ` · ${f.ccaa ?? f.provincia}` : ""}
+                      ? `Atardecer\u00a0· lo habitual en ${MESES[plan.mes]}`
+                      : `${NOMBRE_CORTO[f.momento]}\u00a0· ${f.hora}`}
+                    {f.ccaa || f.provincia ? `\u00a0· ${f.ccaa ?? f.provincia}` : ""}
                   </small>
-                  {f.motivos[0] && <small>{f.motivos[0]}</small>}
+                  {f.frase && <small className="por-que">{f.frase}</small>}
                 </span>
                 {f.foto && (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -118,7 +127,7 @@ export default async function Portada({ searchParams }: Props) {
               </Link>
               <p className="inicio-zona">
                 {!plan.enZona && (zona || cerca) && (
-                  <>Sin previsión {cerca ? `a menos de ${KM_CERCA} km` : `en ${zona}`}: esto es de toda España · </>
+                  <>Sin previsión {cerca ? `a menos de ${KM_CERCA} km` : `en ${zona}`}: esto es de toda España · </>
                 )}
                 {plan.habitual ? (
                   <Link href={rutaHabitual(plan.mes, "atardecer")}>Ver lo habitual →</Link>
@@ -148,7 +157,7 @@ export default async function Portada({ searchParams }: Props) {
                 <b>{fauna.lugar.l.n}</b>
                 <small>
                   {fauna.lugar.l.especies} especies este mes
-                  {fauna.lugar.l.destacadas.length ? ` · ${fauna.lugar.l.destacadas.slice(0, 3).join(", ")}` : ""}
+                  {fauna.lugar.l.destacadas.length ? `\u00a0· ${fauna.lugar.l.destacadas.slice(0, 3).join(", ")}` : ""}
                 </small>
               </span>
             </Link>
@@ -158,7 +167,7 @@ export default async function Portada({ searchParams }: Props) {
                 <b>{fauna.fenomeno.nombre}</b>
                 <small>
                   En temporada hasta el {fechaCorta(fauna.fenomeno.hasta)}
-                  {fauna.fenomeno.ccaa ? ` · ${fauna.fenomeno.ccaa}` : ""}
+                  {fauna.fenomeno.ccaa ? `\u00a0· ${fauna.fenomeno.ccaa}` : ""}
                 </small>
               </span>
             </Link>

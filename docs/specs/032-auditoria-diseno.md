@@ -1,6 +1,6 @@
 # 032 — Auditoría del diseño: un solo «Cerca de mí», nada partido con guion, nada cortado sin pista
 
-Estado: en curso (032a hecha)
+Estado: en curso (032a y 032b hechas)
 Modo: ambos (plataforma)
 Situación del fotógrafo: —
 
@@ -388,3 +388,10 @@ Hecha: `e2e/diseno.spec.ts` (6 rutas × claro y oscuro, en proyectos `diseno-iph
 `RASANTE_PRUEBA_PREVISION_VIEJA` en la build de pruebas; E2 lista vacía con un punto en el Atlántico). Lo que aún falla
 está en `PENDIENTES` de `diseno.spec.ts` con su id; cada PR siguiente borra sus líneas. Ampliar de 6 a las 37 rutas en
 032h si el tiempo de CI lo permite.
+
+## Estado de 032b
+Hecha: decisión 0040 y `sistema.md`; `hyphens: manual` con `auto` solo en prosa; portada, `/plan`, `/buscar` y lo habitual
+con frase llana (`fraseFila()` y `fraseLugar()` en `features/clima/habitual.ts`, sin cifras ni `line-clamp`); `ui/Sep.tsx`
+y espacios duros antes de « · »; tarjeta de la portada y `FilaLugar` repartidas en móvil; «El día, hora a hora» con la
+columna de la escala a su ancho; fila 01 sin miniatura. Ids cerrados en `PENDIENTES`: T3, T8, P3, H1, F1, S1. El medidor
+solo marca el separador a principio de línea (al final es correcto) y `frases` mira solo `.por-que`.

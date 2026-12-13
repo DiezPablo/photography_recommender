@@ -14,6 +14,7 @@ import { escalaHabitual, escalaNota } from "@/features/escala";
 import Cifra from "@/ui/Cifra";
 import Escala from "@/ui/Escala";
 import { accesoDe, textoAcceso } from "@/features/acceso/datos";
+import Sep from "@/ui/Sep";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +35,10 @@ function Spot({ f, que, km }: { f: FilaRanking; que: string; km?: number }) {
       <span>
         <b className="que-plan">{que}</b> <Link href={`/luz/spot/${f.id}`}>{f.nombre}</Link>
         <small>
-          {f.hora ? `${f.hora} · ` : ""}
+          {f.hora ? `${f.hora}\u00a0· ` : ""}
           {f.provincia ?? ""}
-          {km ? ` · a ${km} km` : ""}
-          {acceso ? ` · ${textoAcceso(acceso)}` : ""}
+          {km ? `\u00a0· a ${km} km` : ""}
+          {acceso ? `\u00a0· ${textoAcceso(acceso)}` : ""}
         </small>
         {f.frase && <small className="por-que">{f.frase}</small>}
       </span>
@@ -103,7 +104,12 @@ function Dia({ d }: { d: DiaPlan }) {
     <article className="dia-plan" aria-labelledby={`dia-${d.n}`}>
       <h2 id={`dia-${d.n}`}>
         {d.etiqueta}
-        {d.zona && <small> · {d.zona}</small>}
+        {d.zona && (
+          <small>
+            <Sep />
+            {d.zona}
+          </small>
+        )}
       </h2>
       <ol className="lista-cerca-catalogo resultados">
         {d.amanecer && <Spot f={d.amanecer} que="Amanecer" km={d.atardecer ? d.amanecer.km : undefined} />}
@@ -114,9 +120,11 @@ function Dia({ d }: { d: DiaPlan }) {
               <b className="que-plan">Fauna</b>{" "}
               <Link href={`/fauna/lugar/${encodeURIComponent(d.fauna.id)}`}>{d.fauna.n}</Link>
               <small>
-                {d.fauna.t} · {d.fauna.km === 0 ? "en la zona" : `a ${d.fauna.km.toLocaleString("es-ES")} km`}
-                {d.fauna.especies > 0 ? ` · ${d.fauna.especies} especies ese mes` : ""}
-                {accesoFauna ? ` · ${textoAcceso(accesoFauna)}` : ""}
+                {d.fauna.t}
+                <Sep />
+                {d.fauna.km === 0 ? "en la zona" : `a ${d.fauna.km.toLocaleString("es-ES")} km`}
+                {d.fauna.especies > 0 ? `\u00a0· ${d.fauna.especies} especies ese mes` : ""}
+                {accesoFauna ? `\u00a0· ${textoAcceso(accesoFauna)}` : ""}
               </small>
               {d.fauna.destacadas.length > 0 && <small>{d.fauna.destacadas.join(", ")}</small>}
             </span>
@@ -128,8 +136,10 @@ function Dia({ d }: { d: DiaPlan }) {
             <span>
               <b className="que-plan">En temporada</b> <Link href={rutaEvento(d.fenomeno)}>{d.fenomeno.nombre}</Link>
               <small>
-                {d.fenomeno.lugar} · a {d.fenomeno.km} km · del {fechaCorta(d.fenomeno.desde)} al{" "}
-                {fechaCorta(d.fenomeno.hasta)}
+                {d.fenomeno.lugar}
+                <Sep />a {d.fenomeno.km} km
+                <Sep />
+                del {fechaCorta(d.fenomeno.desde)} al {fechaCorta(d.fenomeno.hasta)}
               </small>
             </span>
           </li>
@@ -155,7 +165,9 @@ export default async function PaginaPlan({ searchParams }: Props) {
     <main className="buscar plan">
       <header className="titular">
         <p className="rotulo">
-          {r.conPrevision ? "Con previsión los primeros días" : "Lo habitual · sin previsión"} · {donde}
+          {r.conPrevision ? "Con previsión los primeros días" : "Lo habitual\u00a0· sin previsión"}
+          <Sep />
+          {donde}
         </p>
         <h1>
           {p.dias} días {cuandoTexto(p.cuando)}
@@ -190,7 +202,9 @@ export default async function PaginaPlan({ searchParams }: Props) {
                 <span>
                   <Link href={rutaEvento(e)}>{e.nombre}</Link>
                   <small>
-                    {e.provincia ?? ""} · del {fechaCorta(e.desde)} al {fechaCorta(e.hasta)}
+                    {e.provincia ?? ""}
+                    <Sep />
+                    del {fechaCorta(e.desde)} al {fechaCorta(e.hasta)}
                   </small>
                 </span>
               </li>
