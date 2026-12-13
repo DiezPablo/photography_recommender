@@ -1,4 +1,4 @@
-// Recorridos de la spec 031 (R1, R2 y R4-R6): cada tarea llega en como mucho dos toques desde cualquier página. Un toque
+// Recorridos de la spec 031 (R1-R6): cada tarea llega en como mucho dos toques desde cualquier página. Un toque
 // es un clic en un enlace, botón o pestaña; el permiso de ubicación cuenta aparte y escribir no cuenta (el envío, sí).
 import { expect, test, type Page } from "@playwright/test";
 import { simularUbicacion } from "./ayudas";
@@ -68,6 +68,20 @@ test.describe("R2: qué tal el atardecer en un sitio", () => {
       }
       await page.keyboard.press("Enter"); // 2
       await expect(page).toHaveURL(/\/luz\/spot\//);
+    });
+  }
+});
+
+test.describe("R3: dónde y cuándo veo la Vía Láctea desde un punto", () => {
+  test.beforeEach(async ({ page }) => simularUbicacion(page));
+  for (const origen of ["/", "/fauna/hides"]) {
+    test(`2 toques desde ${origen}: Noche y «Usar mi ubicación»`, async ({ page }) => {
+      await page.goto(origen);
+      await entrada(page, "Noche").click(); // 1
+      await expect(page).toHaveURL(/\/luz\/via-lactea/);
+      await page.getByRole("button", { name: "⌖ Usar mi ubicación" }).click(); // 2 (+ permiso)
+      await expect(page).toHaveURL(/punto=40\.417\d*%2C\+?-3\.704/);
+      await expect(page.locator("#via-frase")).toBeVisible();
     });
   }
 });

@@ -1,6 +1,6 @@
 # 031 — Segunda vuelta del rediseño: moverse fácil, «cerca de mí» a la vista, la Vía Láctea respondida, un solo mapa y escritorio sin apelotonar
 
-Estado: propuesta (Pablo pidió la segunda vuelta el 12-12-2026; trabajo autónomo, preguntas al final)
+Estado: hecha (cierre 13-12-2026; Pablo pidió la segunda vuelta el 12-12-2026; trabajo autónomo, preguntas al final)
 Nota: no confundir con `031-incidencia-prevision-parada.md` (otra spec con el mismo número, ya hecha); esta es `031-rediseno-navegacion.md`.
 Modo: ambos
 Situación del fotógrafo: una tarde · un finde · un viaje · un evento
@@ -453,19 +453,19 @@ código):
 - El informe de un fallo dice página, ancho, selector y valor, como la tabla de `mediciones.md`.
 
 ## Criterios de aceptación (globales; cada PR añade los suyos)
-- [ ] Recorridos: un e2e por tarea (R1-R6) cuenta los clics desde `/`, `/fauna/hides` y `/luz/spot/<id>` y llega en
+- [x] Recorridos: un e2e por tarea (R1-R6) cuenta los clics desde `/`, `/fauna/hides` y `/luz/spot/<id>` y llega en
       ≤ 2 (R1 con geolocalización simulada y permiso concedido).
-- [ ] Sin JS, el HTML de `/`, `/luz/calendario`, `/fauna/hides` y `/luz/via-lactea` lleva la barra común con el
+- [x] Sin JS, el HTML de `/`, `/luz/calendario`, `/fauna/hides` y `/luz/via-lactea` lleva la barra común con el
       `aria-current` correcto y el enlace «Cerca de mí» a `/zona?volver=…`.
-- [ ] «Cerca de mí» visible sin abrir nada en `/`, `/luz/dia/1/atardecer` y `/fauna` a 1366 px y en Pixel 7
+- [x] «Cerca de mí» visible sin abrir nada en `/`, `/luz/dia/1/atardecer` y `/fauna` a 1366 px y en Pixel 7
       (capturas), y con ubicación cada lista dice que va por cercanía.
-- [ ] La ubicación nunca va en una URL con más de 1 decimal salvo `punto=` de la Vía Láctea y alinear; la cookie
+- [x] La ubicación nunca va en una URL con más de 1 decimal salvo `punto=` de la Vía Láctea y alinear; la cookie
       `rasante_cerca` tiene 1 decimal; ninguna petición a un tercero la lleva (e2e que intercepta peticiones).
 - [x] `/luz/via-lactea?punto=40.4168,-3.7038` contesta con una frase que tiene día, ventana, rumbo en palabras y
       grados, altura y «lo mejor», aunque el cielo sea «mal».
 - [x] Ningún `useMapaBase(…, "ign")` ni `IGN_MTN` en `src/`; todos los mapas importan los marcadores comunes (031b).
 - [x] `e2e/escritorio.spec.ts` en verde en 1366, 1440, 1920 y Pixel 7, sin excepciones (031d2).
-- [ ] Los e2e que existen se adaptan; ninguno se salta (`test.skip`/`fixme` nuevos: cero).
+- [x] Los e2e que existen se adaptan; ninguno se salta (`test.skip`/`fixme` nuevos: cero).
 - [x] Contraste AA y temas (claro, oscuro, rojo) siguen en verde (`contraste.spec.ts`, `tema.spec.ts`).
 
 ## Datos
@@ -610,6 +610,14 @@ Puede ir antes que 031a-c: no depende de ellos.
 - E2E a adaptar: `componentes.spec.ts` (cifra de fila), `contraste.spec.ts` (tamaños nuevos), `luz.spec.ts`.
 - Capturas «después»: las 31 páginas en los cuatro anchos (repite el juego de «antes») y `mediciones.md` «después»
   generado por el medidor, con la tabla vacía.
+
+### Cierre (13-12-2026)
+Comprobado con Playwright contra el build de `main` (`recorridos`, `cerca`, `navegacion`, `via-lactea`, `via-respuesta`,
+`escritorio` en 1366, 1440, 1920 y Pixel 7: todo en verde). R3 no tenía su e2e: añadido en `e2e/recorridos.spec.ts`.
+Huecos pequeños que salieron y se arreglaron en el cierre: el titular (`.titular { order: 1 }`) quedaba **detrás** de la
+respuesta en la Vía Láctea, en Sobre un objeto, `/buscar` y `/plan`; el número de la fila de fauna se partía en dos
+líneas en el móvil; la barra inferior tapaba lo desplazado a la vista (`scroll-padding-bottom`). Resumen, tablas y
+capturas en `docs/diseno/031/resumen.md` y `docs/diseno/031/despues/final/`.
 
 ## Notas de implementación
 - Riesgo: la navegación común cambia la forma de toda la web a la vez; 031a debe pasar `navegacion.spec.ts` con y sin
