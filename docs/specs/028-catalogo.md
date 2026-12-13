@@ -1,6 +1,6 @@
 # 028 — El catálogo: sitios de los mapas de fotógrafos y un generador de sitios para nocturna
 
-Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar; 028a, 028b, 028c, 028d y 028e hechas (queda el ensayo en Actions y la auditoría)
+Estado: aprobada por Pablo (11-12-2026); 028a-028e listas para implementar; 028a, 028b, 028c, 028d y 028e hechas (el CSV de 028a ya está importado en `rasante/recursos/sitios_mapas.csv`, 028a cerrada; queda la auditoría)
 Modo: Luz (amanecer, atardecer y noche)
 Situación del fotógrafo: una tarde · un finde · un viaje (noches sin luna)
 
