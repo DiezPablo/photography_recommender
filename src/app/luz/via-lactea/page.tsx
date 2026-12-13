@@ -9,11 +9,11 @@ import Link from "next/link";
 import { cargarClima, climaDe } from "@/features/clima/datos";
 import { type Nivel, valorar } from "@/features/vialactea/cielo";
 import { EJEMPLOS, conUbicacionGuardada, leerVia, urlVia } from "@/features/vialactea/consulta";
-import { cargarRejilla, cieloDeSpotCercano, oscuroCerca, spotDe } from "@/features/vialactea/datos";
+import { cargarPoblaciones, cieloDeSpotCercano, oscuroCerca, spotDe } from "@/features/vialactea/datos";
 import { detalle } from "@/features/vialactea/noches";
 import PuntoSelector from "@/features/vialactea/PuntoSelector";
 import { calendario, fraseNubes } from "@/features/vialactea/resumen";
-import { bortleDe } from "@/features/vialactea/rejilla";
+import { bortleEstimado, cieloDelPunto } from "@/features/vialactea/estimacion";
 import Dibujo from "@/features/vialactea/Dibujo";
 import { nocheEnCurso, otrasNoches, respuestaVia } from "@/features/vialactea/respuesta";
 import { Calendario, OtrasNoches, PieRespuesta, SelectorNoche, Titular } from "@/features/vialactea/Vistas";
@@ -107,18 +107,13 @@ function Resultado({
   mas: number;
 }) {
   const tz = zonaHoraria(lon);
-  const rejilla = cargarRejilla();
+  const poblaciones = cargarPoblaciones();
   const spot = spotDe(lat, lon, spotId);
   const cercano = cieloDeSpotCercano(lat, lon);
-  const deRejilla = bortleDe(rejilla, lat, lon);
-  const bortle = deRejilla || cercano?.spot.bortle || null;
-  const origen = deRejilla
-    ? "(rejilla de contaminación lumínica)"
-    : cercano
-      ? `(del spot ${cercano.spot.nombre}, a ${cercano.km.toLocaleString("es-ES", { maximumFractionDigits: 0 })} km)`
-      : "";
+  const { bortle, origen } = cieloDelPunto({ doc: poblaciones, lat, lon, spot, cercano });
   const hz = spot?.horizonte ?? null;
-  const v = valorar({ bortle, origen, lat, lon, rejilla, horizonte: hz, conSpot: !!spot });
+  const bortleEn = poblaciones ? (la: number, lo: number) => bortleEstimado(poblaciones, la, lo) : null;
+  const v = valorar({ bortle, origen, lat, lon, bortleEn, horizonte: hz, conSpot: !!spot });
   const oscuro = !v.nivel || v.nivel === "regular" || v.nivel === "mal" ? oscuroCerca(lat, lon) : null;
   const punto = { lat, lon, spot: spot?.id };
   const clima = climaDe(cargarClima(), lat, lon);
@@ -188,7 +183,7 @@ function Resultado({
         La noche cerrada es el sol a más de 18° bajo el horizonte; el núcleo cuenta a partir de 10° (o del relieve) y la
         luna, si está sobre el horizonte con más del 15 % iluminado, estropea la noche. Las nubes son solo la
         estadística del mes (2021-2025): para una noche concreta, mira la previsión unos días antes.
-        {rejilla?.atribucion ? ` ${rejilla.atribucion}.` : ""}
+        {poblaciones?.atribucion ? ` ${poblaciones.atribucion}.` : ""}
       </p>
     </>
   );
