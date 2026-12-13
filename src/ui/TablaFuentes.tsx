@@ -13,7 +13,7 @@ export default function TablaFuentes({ modo }: { modo?: ModoFuente }) {
               <a href={f.url} rel="noopener">
                 {f.nombre}
               </a>
-              {f.licencia !== "—" && <small> · {f.licencia}</small>}
+              {f.licencia !== "—" && <small>{f.licencia}</small>}
             </td>
           </tr>
         ))}

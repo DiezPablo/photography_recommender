@@ -77,6 +77,11 @@
   color: var(--texto);
 }
 
+/* La licencia va en su línea bajo la fuente (032h): sin « · » suelto ni cajas en línea que se pisan al partir el enlace */
+.tabla-fuentes td small {
+  display: block;
+}
+
 /* Tabla de fuentes en móvil: cada fila en dos líneas (uso y fuente) en vez de desbordar la pantalla (030i) */
 @media (max-width: 640px) {
   .prosa .tabla-fuentes,

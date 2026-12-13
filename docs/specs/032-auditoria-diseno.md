@@ -1,6 +1,6 @@
 # 032 — Auditoría del diseño: un solo «Cerca de mí», nada partido con guion, nada cortado sin pista
 
-Estado: en curso (032a, 032b, 032c y 032d hechas)
+Estado: hecha
 Modo: ambos (plataforma)
 Situación del fotógrafo: —
 
@@ -445,3 +445,17 @@ muestra con coma. También pendientes: F5 (leyenda de frecuencia con la marca de
 medir) y el formato único de fecha de S9 («Hoy · Domingo 13 Dic» frente a «13 dic»).
 Deliberado (S4): en la ficha de Luz se quita el enlace de ruta al aparcamiento de la línea «Acceso» (`LineaAcceso`
 con `enlace={false}`); queda un solo «Cómo llegar ↗» y «o en OpenStreetMap ↗» en la misma línea.
+
+## Estado de 032h
+Hecha. 029d no estaba abierta: se aplicó en `/luz/via-lactea` y `/luz/metodo`. `diseno.spec.ts` mide ya 8 rutas (las dos
+nuevas, en los 4 proyectos y en claro y oscuro) sin `PENDIENTES`; el glosario ya cubre también esas páginas. Cambios:
+el índice de «Cómo se puntúa» a 44 px; la licencia de la tabla de fuentes en su propia línea (sin « · » suelto);
+«Vía Láctea desde aquí» (título y enlace del método) en lugar de «La Vía Láctea desde un punto»; el medidor de solapes
+mide un enlace partido en varias líneas por fragmentos y no por su caja envolvente. Cifras antes/después y capturas:
+`032-capturas/resumen.md` y `032-capturas/despues/`.
+
+## Pendiente al cerrar (no bloquea la spec)
+T11 (huecos entre migas y rótulo, sin medir), T13 (pestañas y contenido en una sola x en escritorio), F5 (leyenda de
+frecuencia), S9 (formato único de fechas), «Esta noche» (se mantiene como expresión de tiempo), texto del pipeline con
+punto decimal (`rasante/notas/*.py`, pendiente de regenerar `notas_027c.json`), optgroup de provincias en `/zona` y
+foco/Escape del panel de ubicación.

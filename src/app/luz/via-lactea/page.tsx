@@ -24,7 +24,7 @@ import { COOKIE_CERCA } from "@/lib/zona";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "La Vía Láctea desde un punto",
+  title: "Vía Láctea desde aquí",
   description:
     "Qué noche, de qué hora a qué hora y hacia dónde se ve el núcleo de la Vía Láctea desde un punto de España.",
 };
