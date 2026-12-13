@@ -1,6 +1,6 @@
 // El formulario de «La luna o la Vía Láctea sobre un objeto» (specs 025 y 026): un GET a /luz/alinear, así que funciona
 // sin JavaScript.
-import type { ConsultaAlinear } from "@/features/alinear/alinear";
+import { ALTURA_POR_DEFECTO, type ConsultaAlinear } from "@/features/alinear/alinear";
 
 export default function FormularioAlinear({ c }: { c: ConsultaAlinear }) {
   return (
@@ -31,7 +31,7 @@ export default function FormularioAlinear({ c }: { c: ConsultaAlinear }) {
           type="number"
           min={5}
           max={1000}
-          defaultValue={c.altura ?? ""}
+          defaultValue={c.altura ?? (c.punto && !c.error ? ALTURA_POR_DEFECTO : "")}
           placeholder="249"
           required
         />

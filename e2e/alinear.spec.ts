@@ -147,6 +147,13 @@ test.describe("sin JavaScript, la Vía Láctea", () => {
     await expect(page.locator('input[name="punto"]')).toHaveValue("28.4553, -17.8434");
   });
 
+  test("con astro=via y punto sin altura abre sin error y con la altura por defecto", async ({ page }) => {
+    await page.goto("/luz/alinear?astro=via&punto=28.4553%2C%20-17.8434");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    await expect(page.locator('input[name="altura"]')).toHaveValue("10");
+    expect(await page.locator('input[name="altura"]').evaluate((e: HTMLInputElement) => e.validity.valid)).toBe(true);
+  });
+
   test("en ciudad avisa de que el núcleo apenas se verá", async ({ page }) => {
     await page.goto("/luz/alinear?astro=via&punto=40.4773,-3.6874&altura=249");
     await expect(page.getByRole("note").filter({ hasText: "apenas se verá" })).toBeVisible();
