@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-14T11:11:58+00:00",
+ "actualizado": "2026-12-14T11:12:06+00:00",
  "ficheros": {
   "safaris_recientes.json": "b5190e9cacfb",
   "safaris.json": "3843840dca83",
@@ -29,8 +29,8 @@
   "fauna_recientes.json": "6aa5aed2b067",
   "fauna_rarezas.json": "9cb596fdc4c3",
   "fauna_lugares.json": "948ba20cd27f",
-  "fauna_listas.json": "64559350c23e",
-  "fauna_listas_dias.json": "5a134d2e339f",
+  "fauna_listas.json": "d04b909882c2",
+  "fauna_listas_dias.json": "afb52f1f818d",
   "fauna_ebird_regiones.json": "0b99e65cba70",
   "fauna_especies_punto.json": "592136e0e57a",
   "fauna_natura.json": "39f5b6ee3aa9",
