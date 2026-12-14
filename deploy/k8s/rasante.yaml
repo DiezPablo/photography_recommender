@@ -21,8 +21,10 @@ spec:
   template:
     metadata: { labels: { app: db } }
     spec:
-      # sin gosu (en p10 se quedaba colgado): el contenedor arranca ya como el usuario postgres de la imagen alpine
-      securityContext: { runAsUser: 70, runAsGroup: 70, fsGroup: 70 }
+      # El perfil AppArmor por defecto de containerd deniega en p10 las señales entre procesos del propio contenedor
+      # («could not signal for checkpoint»): sin él solo en la base de datos.
+      securityContext:
+        { runAsUser: 70, runAsGroup: 70, fsGroup: 70, appArmorProfile: { type: Unconfined } }
       containers:
         - name: postgres
           image: postgres:17-alpine
