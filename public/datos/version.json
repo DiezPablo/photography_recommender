@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-14T12:06:12+00:00",
+ "actualizado": "2026-12-14T19:31:13+00:00",
  "ficheros": {
   "safaris_recientes.json": "b5190e9cacfb",
   "safaris.json": "3843840dca83",
@@ -38,7 +38,7 @@
   "fauna_cuadricula.json": "a07db997ae95",
   "acceso.json": "e1e98269171e",
   "spots.csv": "a214fdfc9a07",
-  "fauna_actividad.json": "7097ad99d404",
+  "fauna_actividad.json": "3f1705378e79",
   "cielo_poblaciones.json": "604b7f720bc0",
   "sitios_noche.json": "9df003d4f76f"
  }
