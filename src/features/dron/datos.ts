@@ -1,7 +1,7 @@
 // ¿Se puede volar un dron en cada spot? (public/datos/dron.json; solo servidor). Zonas UAS de ENAIRE y espacios
 // protegidos de la Agencia Europea de Medio Ambiente, calculado una vez al mes.
 import "server-only";
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 import { sitiosDePrueba } from "@/lib/prueba";
 
 export type NivelDron = "no" | "permiso" | "condiciones" | "libre";
@@ -53,3 +53,7 @@ export function dronDe(id: string): { estado: NivelDron; zonas: ZonaDron[]; fech
   if (!d || !s) return null;
   return { estado: s.estado, zonas: (s.zonas ?? []).map((z) => d.zonas[z]).filter(Boolean), fecha: d.fecha };
 }
+
+alCambiarDatos(() => {
+  cache = undefined;
+});

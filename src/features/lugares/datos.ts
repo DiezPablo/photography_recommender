@@ -1,7 +1,7 @@
 // Lectura de lugares.json (índice común de spots y lugares de fauna, spec 003) en el build: solo servidor.
 // La web usa de él la idoneidad de los spots (spec 013) y los enlaces entre los dos catálogos (`cerca`, spec 010).
 import "server-only";
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 import { sitiosDePrueba } from "@/lib/prueba";
 
 /** Lo que da de sí un spot en cada momento, sin el tiempo (0-10): criterio de orden, no nota validada. */
@@ -99,3 +99,8 @@ export function sitiosNoche(): SitioNoche[] {
   }
   return lista.sort((a, b) => b.nota - a.nota || a.nombre.localeCompare(b.nombre, "es"));
 }
+
+alCambiarDatos(() => {
+  indice = undefined;
+  luz = undefined;
+});

@@ -1,7 +1,7 @@
 // Lectura de public/datos/clima.json en el build (solo servidor). Mientras la rejilla no esté completa no
 // existe y las secciones de climatología no se muestran.
 import "server-only";
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 import type { Clima } from "@/features/clima/modelo";
 
 export * from "@/features/clima/modelo";
@@ -13,3 +13,7 @@ export function cargarClima(): Clima | null {
   cache = leerDatos<Clima>("clima.json");
   return cache;
 }
+
+alCambiarDatos(() => {
+  cache = undefined;
+});

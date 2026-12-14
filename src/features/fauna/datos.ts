@@ -2,7 +2,7 @@
 // (fauna_lugares.json: puntos de eBird, espacios protegidos de Wikidata, observatorios de OSM) para buscar, para
 // «cerca de aquí» y para nombrar cada celda.
 import "server-only";
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 import { celda, celdasEnRadio, centroCelda } from "@/lib/rejilla";
 import { distanciaKm } from "@/lib/fechas";
 import { esSensible } from "@/features/fauna/sensibles";
@@ -706,3 +706,22 @@ export function especiesPorMes(max = 8): EspecieDelMes[][] {
   delMes = meses.map((m) => m.sort((a, b) => b.mes / b.media - a.mes / a.media).slice(0, max));
   return delMes;
 }
+
+alCambiarDatos(() => {
+  regiones = undefined;
+  especiesPuntos = undefined;
+  listas = undefined;
+  espana = undefined;
+  natura = undefined;
+  dentroDe = undefined;
+  lugares = undefined;
+  indice = undefined;
+  porId = undefined;
+  recientes = undefined;
+  rarezas = undefined;
+  clavePorCientifico = undefined;
+  actividadEspana = undefined;
+  ebirdEspana = undefined;
+  listaEspecies = undefined;
+  delMes = undefined;
+});

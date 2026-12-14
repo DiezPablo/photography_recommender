@@ -7,6 +7,7 @@ import { cargarEspana, claveDe } from "@/features/fauna/datos";
 import { type Fenomeno, fenomenoDe } from "@/features/fauna/fenomenos";
 import { confianza, nivelFrecuencia } from "@/features/fauna/frecuencia";
 import { celdasEnRadio } from "@/lib/rejilla";
+import { alCambiarDatos } from "@/lib/datos";
 
 let lista: Fenomeno[] | undefined;
 /** Todos los eventos de fauna como fenómenos (para las fichas de lugar y de especie y «¿Qué veo aquí?»). */
@@ -92,3 +93,7 @@ export function lugaresDelFenomeno(f: FenomenoFauna): LugarDelFenomeno[] {
     });
   return lugares.sort((a, b) => (b.permil ?? -1) - (a.permil ?? -1) || a.evento.pico.localeCompare(b.evento.pico));
 }
+
+alCambiarDatos(() => {
+  lista = undefined;
+});

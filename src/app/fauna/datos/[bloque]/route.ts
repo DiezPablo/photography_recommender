@@ -1,12 +1,12 @@
 // Datos de España de un bloque de 100 km de la cuadrícula EEA (los pide el navegador según el punto): celdas, con
 // la frecuencia por mes de sus especies y la muestra de cada clase, y los nombres. 404 mientras no haya descarga
 // de GBIF (fauna_cuadricula.json).
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 import type { BloqueEspana, ObsReciente } from "@/features/fauna/zonas";
 import { bloque as bloqueDe, celda } from "@/lib/rejilla";
 
 export const dynamicParams = true;
-export const revalidate = false;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return [];
@@ -59,3 +59,10 @@ export async function GET(_: Request, { params }: { params: Promise<{ bloque: st
   };
   return Response.json(cuerpo, { headers: { "Cache-Control": "public, max-age=86400" } });
 }
+
+alCambiarDatos(() => {
+  cache = undefined;
+  actividad = undefined;
+  ebird = undefined;
+  recientes = undefined;
+});

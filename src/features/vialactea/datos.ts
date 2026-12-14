@@ -4,7 +4,7 @@ import "server-only";
 import type { Horizonte } from "@/features/vialactea/cielo";
 import type { DocPoblaciones } from "@/features/vialactea/estimacion";
 import { type OscuroCerca, buscarOscuro } from "@/features/vialactea/oscuro";
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 import { distanciaKm } from "@/lib/fechas";
 
 export interface SpotVia {
@@ -79,3 +79,8 @@ export function cieloDeSpotCercano(lat: number, lon: number, maxKm = 15): { spot
 export function oscuroCerca(lat: number, lon: number, maxKm = 150): OscuroCerca | null {
   return buscarOscuro(spots(), lat, lon, maxKm);
 }
+
+alCambiarDatos(() => {
+  cacheSpots = undefined;
+  cachePoblaciones = undefined;
+});

@@ -1,7 +1,7 @@
 // Acceso a cada lugar (spec 023): el aparcamiento más cercano de OpenStreetMap y unos minutos andando, de
 // acceso.json (python -m rasante acceso, mensual). Solo servidor.
 import "server-only";
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 
 export interface Acceso {
   /** metros en línea recta hasta el aparcamiento */
@@ -43,3 +43,7 @@ export function textoAcceso(a: Acceso): string {
 export function rutaAparcamiento(a: Acceso): string {
   return `https://www.openstreetmap.org/directions?to=${a.lat}%2C${a.lon}`;
 }
+
+alCambiarDatos(() => {
+  cache = undefined;
+});

@@ -2,7 +2,7 @@
 // Vercel reconstruye la web con cada commit de datos, así que las páginas son estáticas.
 // Solo para el servidor: los componentes de cliente importan de "./modelo".
 import "server-only";
-import { leerDatos } from "@/lib/datos";
+import { alCambiarDatos, leerDatos } from "@/lib/datos";
 import { sitiosDePrueba } from "@/lib/prueba";
 import type { Informe, SitioSinPrevision, Spot, SpotDescubierto } from "@/features/spots/modelo";
 
@@ -56,3 +56,7 @@ export function getSpot(id: string): Spot | undefined {
 export function getSitio(id: string): SitioSinPrevision | undefined {
   return cargar().sitios.get(id);
 }
+
+alCambiarDatos(() => {
+  cache = null;
+});

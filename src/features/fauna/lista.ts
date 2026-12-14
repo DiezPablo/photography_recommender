@@ -19,6 +19,7 @@ import type { LugarFauna } from "@/features/fauna/zonas";
 import { cargar } from "@/features/spots/datos";
 import { celda } from "@/lib/rejilla";
 import { distanciaKm } from "@/lib/fechas";
+import { alCambiarDatos } from "@/lib/datos";
 
 const KM_CCAA = 80;
 
@@ -146,3 +147,8 @@ export function listaCerca(lat: number, lon: number, mes: number, km: number, ma
     nivel: nivelDe(esperadasLugar(l, mes), mes),
   }));
 }
+
+alCambiarDatos(() => {
+  ccaaCache.clear();
+  porMes.clear();
+});

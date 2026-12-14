@@ -1,0 +1,139 @@
+# Rasante en k3s (decisión 0042). Antes: el Secret `postgres` con la clave `password` (ver deploy/README.md).
+apiVersion: v1
+kind: Namespace
+metadata: { name: rasante-k3s }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: db, namespace: rasante-k3s }
+spec:
+  clusterIP: None
+  selector: { app: db }
+  ports: [{ port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: db, namespace: rasante-k3s }
+spec:
+  serviceName: db
+  replicas: 1
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      # sin gosu (en p10 se quedaba colgado): el contenedor arranca ya como el usuario postgres de la imagen alpine
+      securityContext: { runAsUser: 70, runAsGroup: 70, fsGroup: 70 }
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_USER, value: rasante }
+            - { name: POSTGRES_DB, value: rasante }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: postgres, key: password } }
+          readinessProbe:
+            exec: { command: ["pg_isready", "-U", "rasante"] }
+          resources:
+            requests: { memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts: [{ name: datos, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: datos }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources: { requests: { storage: 5Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: back, namespace: rasante-k3s }
+spec:
+  selector: { matchLabels: { app: back } }
+  template:
+    metadata: { labels: { app: back } }
+    spec:
+      containers:
+        - name: api
+          image: rasante-back:IMAGEN
+          imagePullPolicy: Never
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: PGHOST, value: db }
+            - { name: PGUSER, value: rasante }
+            - { name: PGDATABASE, value: rasante }
+            - name: PGPASSWORD
+              valueFrom: { secretKeyRef: { name: postgres, key: password } }
+          readinessProbe:
+            httpGet: { path: /salud, port: 8000 }
+            timeoutSeconds: 10
+          resources:
+            requests: { memory: 96Mi }
+            limits: { memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: back, namespace: rasante-k3s }
+spec:
+  selector: { app: back }
+  ports: [{ port: 8000 }]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: cargar, namespace: rasante-k3s }
+spec:
+  schedule: "*/20 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cargar
+              image: rasante-back:IMAGEN
+              imagePullPolicy: Never
+              command: ["python", "-m", "back.cargar"]
+              env:
+              - { name: PGHOST, value: db }
+              - { name: PGUSER, value: rasante }
+              - { name: PGDATABASE, value: rasante }
+              - name: PGPASSWORD
+                valueFrom: { secretKeyRef: { name: postgres, key: password } }
+              resources:
+                requests: { memory: 96Mi }
+                limits: { memory: 768Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web, namespace: rasante-k3s }
+spec:
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      containers:
+        - name: web
+          image: rasante-web:IMAGEN
+          imagePullPolicy: Never
+          ports: [{ containerPort: 3000 }]
+          env:
+            - { name: BACK_URL, value: "http://back:8000" }
+          readinessProbe:
+            httpGet: { path: /, port: 3000 }
+            timeoutSeconds: 10
+          resources:
+            requests: { memory: 300Mi }
+            limits: { memory: 1400Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web, namespace: rasante-k3s }
+spec:
+  clusterIP: 10.43.100.20
+  selector: { app: web }
+  ports: [{ port: 3000 }]

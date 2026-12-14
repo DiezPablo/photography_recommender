@@ -30,7 +30,7 @@ osm = ["osmium>=4.0"]
 rasante = "rasante.__main__:main"
 
 [tool.setuptools.packages.find]
-include = ["rasante*"]
+include = ["rasante*", "back*"]
 
 [tool.setuptools.package-data]
 rasante = ["recursos/*"]
