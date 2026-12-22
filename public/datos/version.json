@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T03:59:52+00:00",
+ "actualizado": "2026-12-22T09:07:46+00:00",
  "ficheros": {
   "safaris_recientes.json": "b5190e9cacfb",
   "safaris.json": "3843840dca83",
@@ -17,11 +17,11 @@
   "spots.geojson": "2ace29ef6532",
   "clima.json": "7a90a382ad7e",
   "dron.json": "449645a51c11",
-  "verificacion.json": "bd537cbcc7ce",
-  "informe.json": "1052af3f4162",
-  "eventos.json": "8b167be3c43c",
+  "verificacion.json": "0bbcd66a68fe",
+  "informe.json": "e3d713ed4f12",
+  "eventos.json": "0e1bee4f69e2",
   "alineaciones.json": "4dea76d3e434",
-  "lugares.json": "0785074ec318",
+  "lugares.json": "6d4d84d7ce22",
   "espana_listas.json": "d550a6a0f588",
   "espana_listas_dias.json": "d9f84b3b5518",
   "espana_ebird_regiones.json": "4f73cb01cd0f",
