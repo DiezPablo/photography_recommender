@@ -260,25 +260,25 @@ Backtest de aves 2025 (noviembre): 20 de 126 especies observadas estaban entre l
 
 En qué parte de las listas de eBird de cada cuadrícula y mes sale cada especie (2015-2024). Backtest 2025: de las aves vistas en 2025, cuántas estaban entre las 20 con más detección.
 
-- Doñana (mes 1): 20 de 20 entre 122 vistas (precisión 1.0; 2272 listas de entreno).
-- Sierra de Gredos (mes 5): 20 de 20 entre 102 vistas (precisión 1.0; 1544 listas de entreno).
-- Picos de Europa (mes 10): 20 de 20 entre 79 vistas (precisión 1.0; 463 listas de entreno).
-- Laguna de Gallocanta (mes 11): 20 de 20 entre 79 vistas (precisión 1.0; 651 listas de entreno).
+- Doñana (mes 1): 20 de 20 entre 123 vistas (precisión 1.0; 2281 listas de entreno).
+- Sierra de Gredos (mes 5): 20 de 20 entre 102 vistas (precisión 1.0; 1562 listas de entreno).
+- Picos de Europa (mes 10): 20 de 20 entre 79 vistas (precisión 1.0; 465 listas de entreno).
+- Laguna de Gallocanta (mes 11): 20 de 20 entre 77 vistas (precisión 1.0; 655 listas de entreno).
 
 Calibración en toda España: cuando dice «X % de las listas» (2015-2024), qué % se vio en 2025 (celdas y meses con al menos 10 listas en los dos periodos):
 
 | Previsto | Casos | % previsto (media) | % visto en 2025 |
 |---|---|---|---|
-| 0-5 % | 308297 | 1.4 | 2.2 |
-| 5-10 % | 143123 | 6.8 | 7.4 |
-| 10-20 % | 169965 | 14.0 | 14.2 |
-| 20-40 % | 146372 | 27.7 | 27.1 |
-| 40-60 % | 42583 | 47.2 | 45.0 |
-| 60-100 % | 8482 | 66.5 | 61.4 |
+| 0-5 % | 306934 | 1.4 | 2.2 |
+| 5-10 % | 142712 | 6.8 | 7.4 |
+| 10-20 % | 169377 | 14.0 | 14.2 |
+| 20-40 % | 146176 | 27.7 | 27.1 |
+| 40-60 % | 42689 | 47.2 | 45.0 |
+| 60-100 % | 8550 | 66.5 | 61.6 |
 
 Orden de las aves en cada zona frente a la detección vista en 2025 (correlación de rangos de Spearman; 1 = mismo orden): detección de eBird frente al ‰ de su grupo en GBIF.
 
-- Doñana (mes 1, 152 especies): eBird 0.92, GBIF ‰ 0.89.
-- Sierra de Gredos (mes 5, 130 especies): eBird 0.93, GBIF ‰ 0.93.
-- Picos de Europa (mes 10, 110 especies): eBird 0.86, GBIF ‰ 0.75.
-- Laguna de Gallocanta (mes 11, 114 especies): eBird 0.82, GBIF ‰ 0.84.
+- Doñana (mes 1, 153 especies): eBird 0.92, GBIF ‰ sin datos.
+- Sierra de Gredos (mes 5, 129 especies): eBird 0.93, GBIF ‰ sin datos.
+- Picos de Europa (mes 10, 110 especies): eBird 0.85, GBIF ‰ sin datos.
+- Laguna de Gallocanta (mes 11, 114 especies): eBird 0.86, GBIF ‰ sin datos.
