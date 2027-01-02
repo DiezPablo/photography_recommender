@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-02T10:48:06+00:00",
+ "actualizado": "2027-01-02T10:48:18+00:00",
  "ficheros": {
   "safaris_recientes.json": "b5190e9cacfb",
   "safaris.json": "3843840dca83",
@@ -28,7 +28,7 @@
   "espana_especies_punto.json": "c68709151464",
   "fauna_recientes.json": "6da96f5bc400",
   "fauna_rarezas.json": "f77343b151eb",
-  "fauna_lugares.json": "d0ec0942a3b6",
+  "fauna_lugares.json": "a012d1292b6d",
   "fauna_listas.json": "becd8b00fb4f",
   "fauna_listas_dias.json": "a7b70767136f",
   "fauna_ebird_regiones.json": "93404493abca",
